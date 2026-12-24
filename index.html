@@ -203,4 +203,54 @@ if(e.target.closest('.row'))setTimeout(hide,100);
 if(e.target.innerText&&e.target.innerText.trim()=='←')setTimeout(show,100);
 });
 });
-</script></body></html>
+</script><style>
+#waPage{position:fixed;inset:0;bottom:68px;background:#fff;z-index:998;overflow:auto;padding:18px;display:none}
+body.dark #waPage{background:#111b21;color:#fff}
+#waPage h1{color:#008069;font-size:27px;margin:0 0 18px}
+.waItem{display:flex;align-items:center;gap:14px;padding:12px 0}
+.waAv{width:52px;height:52px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.waItem small{display:block;color:#667781;margin-top:3px}
+#waLang{position:fixed;top:14px;right:52px;z-index:1000;font-size:22px;background:none;border:none}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let L=localStorage.waLang||'en';
+let T={
+en:{dir:'ltr',nav:['Chats','Updates','Communities','Calls'],search:'🔍  Search',my:'My status',add:'Tap to add status update',recent:'Recent updates',view:'Tap to view status',newC:'New community',call:'Call',sch:'Schedule',key:'Keypad',rec:'Recent',tapCall:'Call from Chats'},
+ur:{dir:'rtl',nav:['چیٹس','اپ ڈیٹس','کمیونٹیز','کالز'],search:'🔍  تلاش کریں',my:'میری اسٹیٹس',add:'اسٹیٹس لگانے کے لیے دبائیں',recent:'حالیہ اپ ڈیٹس',view:'اسٹیٹس دیکھنے کے لیے دبائیں',newC:'نئی کمیونٹی',call:'کال',sch:'شیڈول',key:'کی پیڈ',rec:'حالیہ',tapCall:'چیٹس سے کال کریں'},
+ar:{dir:'rtl',nav:['الدردشات','التحديثات','المجتمعات','المكالمات'],search:'🔍  بحث',my:'حالتي',add:'اضغط لإضافة حالة',recent:'التحديثات الأخيرة',view:'اضغط لعرض الحالة',newC:'مجتمع جديد',call:'اتصال',sch:'جدولة',key:'لوحة المفاتيح',rec:'الأخيرة',tapCall:'اتصل من الدردشات'}
+};
+let p=document.createElement('div');p.id='waPage';document.body.append(p);
+let b=document.createElement('button');b.id='waLang';b.textContent='🌐';document.body.append(b);
+let cur=0;
+let names=()=>[...document.querySelectorAll('.row')].map(r=>r.innerText.split('\n')[0]);
+let item=(a,x,c)=>'<div class="waItem"><div class="waAv">'+a+'</div><div><b>'+x+'</b><small>'+c+'</small></div></div>';
+function page(){
+let t=T[L];
+if(cur==1)return '<h1>'+t.nav[1]+'</h1>'+item('+',t.my,t.add)+'<h3>'+t.recent+'</h3>'+names().map(n=>item(n[0],n,t.view)).join('');
+if(cur==2)return '<h1>'+t.nav[2]+'</h1>'+item('+',t.newC,'')+item('👥','AinaChat Family','Junaid, Maria javaid');
+if(cur==3)return '<h1>'+t.nav[3]+'</h1>'+item('📞',t.call,'')+item('📅',t.sch,'')+item('#',t.key,'')+'<h3>'+t.rec+'</h3>'+names().map(n=>item(n[0],n,t.tapCall)).join('');
+}
+function apply(){
+let t=T[L];localStorage.waLang=L;
+document.documentElement.dir=t.dir;
+waSearch.textContent=t.search;
+[...waNav.children].forEach((d,i)=>d.childNodes[1].textContent=t.nav[i]);
+if(cur>0)p.innerHTML=page();
+}
+b.onclick=()=>{L=L=='en'?'ur':L=='ur'?'ar':'en';apply()};
+waNav.addEventListener('click',e=>{
+let d=e.target.closest('div');if(!d)return;
+e.stopPropagation();e.preventDefault();
+cur=[...waNav.children].indexOf(d);
+waNav.querySelectorAll('div').forEach(x=>x.classList.remove('on'));d.classList.add('on');
+if(cur==0){p.style.display='none';waFab.style.display='flex';waSearch.style.display=''}
+else{p.innerHTML=page();p.style.display='block';waFab.style.display='none';waSearch.style.display='none'}
+},true);
+document.addEventListener('click',e=>{
+if(e.target.closest('.row'))setTimeout(()=>{waNav.style.display='none';waFab.style.display='none';waSearch.style.display='none';b.style.display='none';p.style.display='none'},100);
+if(e.target.innerText&&e.target.innerText.trim()=='←')setTimeout(()=>{waNav.style.display='flex';waFab.style.display='flex';waSearch.style.display='';b.style.display=''},100);
+});
+apply();
+});
+  </script></body></html>
