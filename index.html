@@ -654,4 +654,38 @@ msgs.scrollTop=msgs.scrollHeight;
 pg.querySelector('#aiSend').onclick=send;
 inp.onkeydown=e=>{if(e.key=='Enter')send();};
 });
+</script><<script>
+addEventListener('DOMContentLoaded',()=>{
+let oldFetch=window.fetch;
+window.fetch=async function(url,opt){
+if(String(url).includes('pollinations')&&opt&&opt.body){
+try{
+let b=JSON.parse(opt.body);
+b.messages[0].content='Tum Aina AI ho. Tumhein Admin Nahiz Abbasi ne AinaChat app mein add kia hai. Jawab hamesha sirf Roman Urdu mein do, English walay haroof mein, jaisay: Main theek hun, tum sunao. Urdu ya Arabic script bilkul istemal na karo. Asan aur chhotay jumlay likho. User English mein likhe to English mein jawab do.';
+opt.body=JSON.stringify(b);
+}catch(e){}
+let lastErr;
+for(let i=0;i<3;i++){
+try{
+let r=await oldFetch(url,opt);
+let c=r.clone();
+let j=await c.json();
+if(j.choices&&j.choices[0])return r;
+}catch(e){lastErr=e;}
+await new Promise(s=>setTimeout(s,1500));
+}
+throw lastErr||new Error('fail');
+}
+return oldFetch(url,opt);
+};
+if(navigator.geolocation){
+let oldGeo=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+let cache=null,denied=false;
+navigator.geolocation.getCurrentPosition=function(ok,err,o){
+if(cache)return ok(cache);
+if(denied)return err&&err({code:1,message:'denied'});
+oldGeo(p=>{cache=p;ok(p);},e=>{denied=true;err&&err(e);},o);
+};
+}
+});
 </script></body></html>
