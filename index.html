@@ -194,4 +194,13 @@ function clearChat(){if(!msgRef)return;if(confirm('Pora chat delete karun? Saare
 setInterval(function(){var h=document.querySelector('.chat-head');if(h&&!document.getElementById('clearBtn')){var s=document.createElement('span');s.id='clearBtn';s.innerHTML='🗑';s.style.cssText='font-size:20px;margin-left:14px;cursor:pointer';s.onclick=clearChat;h.appendChild(s)}},500);var _oldAdd=addMsg;addMsg=function(m,k){_oldAdd(m,k);var d=document.getElementById('m_'+k);if(d&&m.from==me.id)d.onclick=function(){if(confirm('Ye message delete karun?')){msgRef.child(k).update({text:'🚫 Ye message delete ho gaya',img:'',aud:''});d.innerHTML='🚫 Ye message delete ho gaya'}}}; </script><function delMsg(k,f){if(confirm('Ye message delete karun?')){msgRef.child(k).remove();var e=document.getElementById('m'+k);if(e)e.remove()}}
 function clearChat(){if(!msgRef)return;if(confirm('Pora chat delete karun? Saare message khatam ho jayenge')){msgRef.remove();document.getElementById('chatBox').innerHTML='';toast('Pora chat delete ho gaya')}}
 setInterval(function(){var h=document.querySelector('.chat-head');if(h&&!document.getElementById('clearBtn')){var s=document.createElement('span');s.id='clearBtn';s.innerHTML='🗑';s.style.cssText='font-size:20px;margin-left:14px;cursor:pointer';s.onclick=clearChat;h.appendChild(s)}},500);/script>
-</body></html>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let hide=()=>{waNav.style.display='none';waFab.style.display='none';waSearch.style.display='none'};
+let show=()=>{waNav.style.display='flex';waFab.style.display='flex';waSearch.style.display=''};
+document.addEventListener('click',e=>{
+if(e.target.closest('.row'))setTimeout(hide,100);
+if(e.target.innerText&&e.target.innerText.trim()=='←')setTimeout(show,100);
+});
+});
+</script></body></html>
