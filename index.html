@@ -736,4 +736,20 @@ bar.style.display='block';
 checkThunder();
 setInterval(checkThunder,900000);
 });
+</script><script>
+addEventListener('DOMContentLoaded',()=>{
+setInterval(()=>{
+let inChat=[...document.querySelectorAll('input')].some(i=>i.placeholder==='Message'&&i.offsetParent!==null);
+let aiBtn=document.getElementById('aiBtn');
+if(aiBtn)aiBtn.style.display=inChat?'none':'';
+document.querySelectorAll('button,span,div,a').forEach(el=>{
+if(el.children.length===0&&/🌦|⛈|🌤|🌍|🌐/.test(el.textContent)){
+el.style.display=inChat?'none':'';
+}
+if(el.children.length===0&&el.textContent.trim()==='<'){
+el.style.display='none';
+}
+});
+},500);
+});
 </script></body></html>
