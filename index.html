@@ -368,4 +368,91 @@ break;
 }
 }
 });
-</script></body></html>
+</script><style>
+#waFest{display:none!important}
+#waWxBtn{position:fixed;top:14px;right:88px;z-index:1000;font-size:22px;background:none;border:none}
+#wxPage{position:fixed;inset:0;bottom:68px;background:#f0f2f5;z-index:999;overflow:auto;padding:18px;display:none}
+body.dark #wxPage{background:#111b21;color:#fff}
+#wxPage h1{color:#008069;font-size:27px;margin:0 0 16px}
+#wxBack{font-size:26px;background:none;border:none;color:#008069;padding:0 10px 0 0}
+.wxCard{background:#fff;border-radius:16px;padding:16px;margin:0 0 12px;font-size:16px;line-height:26px}
+body.dark .wxCard{background:#1f2c34}
+.wxCard b{font-size:19px;color:#008069}
+.wxAlert{background:#fff3cd!important;color:#8a5a00;font-weight:bold}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let btn=document.createElement('button');btn.id='waWxBtn';btn.textContent='🌦️';document.body.append(btn);
+let pg=document.createElement('div');pg.id='wxPage';document.body.append(pg);
+let fest=document.getElementById('waFest');
+let wxHtml='<div class="wxCard">Mausam load ho raha hai...</div>';
+function festHtml(){
+let h='';
+if(fest&&fest.innerHTML)h+='<div class="wxCard"><b>🎉 Aaj ka tehwar</b><br>'+fest.innerText.replace('✕','').trim()+'</div>';
+let F=[['01-01','🎉 Naya Saal'],['02-05','🇵🇰 Youm-e-Kashmir'],['03-23','🇵🇰 Youm-e-Pakistan'],['05-01','🛠️ Youm-e-Mazdoor'],['08-14','🇵🇰 Youm-e-Azadi'],['09-06','🇵🇰 Youm-e-Difa'],['11-09','📚 Youm-e-Iqbal'],['12-25','🇵🇰 Quaid-e-Azam Day'],['2026-02-18','🌙 Ramadan'],['2026-03-20','🌙 Eid-ul-Fitr'],['2026-05-27','🐐 Eid-ul-Adha'],['2027-02-08','🌙 Ramadan'],['2027-03-10','🌙 Eid-ul-Fitr'],['2027-05-17','🐐 Eid-ul-Adha']];
+let today=new Date();today.setHours(0,0,0,0);
+let list=F.map(e=>{
+let d=e[0].length==5?new Date(today.getFullYear()+'-'+e[0]+'T00:00:00'):new Date(e[0]+'T00:00:00');
+if(e[0].length==5&&d<today)d.setFullYear(d.getFullYear()+1);
+return{name:e[1],diff:Math.round((d-today)/86400000)};
+}).filter(e=>e.diff>=0).sort((a,b)=>a.diff-b.diff).slice(0,5);
+h+='<div class="wxCard"><b>🎉 Aane wale tehwar</b><br>'+list.map(e=>e.name+' • '+(e.diff==0?'Aaj':e.diff==1?'Kal':e.diff+' din baad')).join('<br>')+'</div>';
+return h;
+}
+function show(){
+pg.innerHTML='<button id="wxBack">←</button><h1 style="display:inline">Mausam</h1><div style="height:16px"></div>'+wxHtml+festHtml();
+pg.style.display='block';
+document.getElementById('wxBack').onclick=()=>pg.style.display='none';
+}
+btn.onclick=show;
+async function getWx(lat,lon){
+try{
+let u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&timezone=auto&current=temperature_2m,dew_point_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,precipitation&hourly=precipitation_probability,precipitation';
+let j=await (await fetch(u)).json(),c=j.current;
+let temp=Math.round(c.temperature_2m),feel=Math.round(c.apparent_temperature);
+let wind=Math.round(c.wind_speed_10m),gust=Math.round(c.wind_gusts_10m);
+let base=Math.max(100,Math.round(125*(c.temperature_2m-c.dew_point_2m)));
+let hour=c.time.slice(0,13)+':00';
+let i=j.hourly.time.indexOf(hour);if(i<0)i=0;
+let chance=j.hourly.precipitation_probability[i]??0;
+let next3=Math.max(...j.hourly.precipitation_probability.slice(i,i+4));
+let rainMm=j.hourly.precipitation[i]??c.precipitation??0;
+let alert='';
+if(gust>=40)alert='<div class="wxCard wxAlert">⚠️ Alert: Tez hawa ka jhonka '+gust+' km/h hai</div>';
+if([95,96,99].includes(c.weather_code))alert+='<div class="wxCard wxAlert">⚠️ Alert: Garaj chamak ho rahi hai ⚡</div>';
+if([61,63,65,80,81,82].includes(c.weather_code))alert+='<div class="wxCard wxAlert">🌧️ Alert: Barish ho rahi hai</div>';
+if([71,73,75,85,86].includes(c.weather_code))alert+='<div class="wxCard wxAlert">❄️ Alert: Baraf gir rahi hai</div>';
+wxHtml=alert+
+'<div class="wxCard"><b>🌡️ Temperature '+temp+'°C</b><br>Mehsoos hota hai: '+feel+'°C<br>Nami: '+c.relative_humidity_2m+'%</div>'+
+'<div class="wxCard"><b>🌧️ Barish ke chances '+chance+'%</b><br>Agle 3 ghante mein zyada se zyada: '+next3+'%<br>Barish: '+rainMm+' mm</div>'+
+'<div class="wxCard"><b>💨 Hawa '+wind+' km/h</b><br>Jhonka: '+gust+' km/h tak</div>'+
+'<div class="wxCard"><b>☁️ Badal '+c.cloud_cover+'%</b><br>'+(c.cloud_cover<10?'Aasman saaf hai':'Badal takreeban '+base+' meter upar hain')+'</div>';
+if(pg.style.display=='block')show();
+}catch(e){wxHtml='<div class="wxCard">Mausam nahi mil saka, internet check karo</div>'}
+}
+function startWx(){
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(
+p=>getWx(p.coords.latitude,p.coords.longitude),
+()=>getWx(33.72,73.04),{timeout:5000});
+else getWx(33.72,73.04);
+}
+startWx();setInterval(startWx,1800000);
+let p=document.getElementById('waPage');
+function clean(){
+let seen=new Set();
+p.querySelectorAll('.waItem').forEach(it=>{
+let b=it.querySelector('b');if(!b)return;
+let n=b.textContent.trim();
+if(n.length>1){
+n=n.replace(/offline.*$/,'').replace(/📹|📞/g,'').trim();
+if(n.length>1&&n[0]==n[1].toUpperCase())n=n.slice(1);
+b.textContent=n;
+}
+if(n.length==1)it.remove();
+else if(seen.has(n)&&(n=='Junaid'||n=='Maria javaid'))it.remove();
+seen.add(n);
+});
+}
+new MutationObserver(clean).observe(p,{childList:true});
+});
+  </script></body></html>
