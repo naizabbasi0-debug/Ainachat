@@ -281,4 +281,91 @@ r.style.gap='14px';
 r.style.padding='12px 16px';
 });
 });
+</script><style>
+#waFx{position:fixed;inset:0;z-index:996;pointer-events:none}
+#waFlash{position:fixed;inset:0;background:#fff;opacity:0;z-index:995;pointer-events:none}
+#waFest{position:fixed;top:64px;left:14px;right:14px;z-index:1001;background:#008069;color:#fff;padding:12px 14px;border-radius:14px;font-size:15px;display:none;box-shadow:0 4px 14px #0003}
+#waFest b{font-size:17px}
+#waFest span{float:right;font-size:20px}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let c=document.createElement('canvas');c.id='waFx';document.body.append(c);
+let f=document.createElement('div');f.id='waFlash';document.body.append(f);
+let box=document.createElement('div');box.id='waFest';document.body.append(box);
+let x=c.getContext('2d'),mode='',drops=[];
+function size(){c.width=innerWidth;c.height=innerHeight}
+size();addEventListener('resize',size);
+for(let i=0;i<130;i++)drops.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:2+Math.random()*5,r:1+Math.random()*3});
+function draw(){
+x.clearRect(0,0,c.width,c.height);
+if(mode=='rain'||mode=='storm'){
+x.strokeStyle='rgba(70,140,200,.65)';x.lineWidth=2;x.beginPath();
+drops.forEach(d=>{x.moveTo(d.x,d.y);x.lineTo(d.x-3,d.y+16);d.y+=d.s*4;d.x-=1;if(d.y>c.height){d.y=-20;d.x=Math.random()*c.width}});
+x.stroke();
+}
+if(mode=='snow'){
+x.fillStyle='rgba(255,255,255,.95)';
+drops.forEach(d=>{x.beginPath();x.arc(d.x,d.y,d.r+1,0,7);x.fill();d.y+=d.s*.6;d.x+=Math.sin(d.y/30);if(d.y>c.height){d.y=-10;d.x=Math.random()*c.width}});
+}
+requestAnimationFrame(draw);
+}
+draw();
+setInterval(()=>{
+if(mode=='storm'&&Math.random()<.35){
+f.style.opacity=.85;
+setTimeout(()=>f.style.opacity=0,90);
+setTimeout(()=>{f.style.opacity=.6;setTimeout(()=>f.style.opacity=0,70)},180);
+}
+},900);
+async function weather(lat,lon){
+try{
+let r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=weather_code');
+let j=await r.json(),code=j.current.weather_code;
+if([95,96,99].includes(code))mode='storm';
+else if([71,73,75,77,85,86].includes(code))mode='snow';
+else if([51,53,55,61,63,65,66,67,80,81,82].includes(code))mode='rain';
+else mode='';
+}catch(e){}
+}
+function startWeather(){
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(
+p=>weather(p.coords.latitude,p.coords.longitude),
+()=>weather(33.72,73.04),{timeout:5000});
+else weather(33.72,73.04);
+}
+startWeather();setInterval(startWeather,1800000);
+let F=[
+['01-01','🎉 Naya Saal Mubarak','New Year'],
+['02-05','🇵🇰 Youm-e-Kashmir','Kashmir Day'],
+['03-23','🇵🇰 Youm-e-Pakistan','Pakistan Day'],
+['05-01','🛠️ Youm-e-Mazdoor','Labour Day'],
+['08-14','🇵🇰 Youm-e-Azadi Mubarak','Independence Day'],
+['09-06','🇵🇰 Youm-e-Difa','Defence Day'],
+['11-09','📚 Youm-e-Iqbal','Iqbal Day'],
+['12-25','🇵🇰 Quaid-e-Azam ka Youm-e-Paidaish','Quaid Day'],
+['2026-02-18','🌙 Ramadan Mubarak','Ramadan'],
+['2026-03-20','🌙 Eid-ul-Fitr Mubarak','Eid-ul-Fitr'],
+['2026-05-27','🐐 Eid-ul-Adha Mubarak','Eid-ul-Adha'],
+['2027-02-08','🌙 Ramadan Mubarak','Ramadan'],
+['2027-03-10','🌙 Eid-ul-Fitr Mubarak','Eid-ul-Fitr'],
+['2027-05-17','🐐 Eid-ul-Adha Mubarak','Eid-ul-Adha']
+];
+let today=new Date();today.setHours(0,0,0,0);
+for(let e of F){
+let d;
+if(e[0].length==5)d=new Date(today.getFullYear()+'-'+e[0]+'T00:00:00');
+else d=new Date(e[0]+'T00:00:00');
+let diff=Math.round((d-today)/86400000);
+if(diff>=0&&diff<=3){
+let lang=localStorage.waLang||'en';
+let when=diff==0?(lang=='ur'?'آج ہے':lang=='ar'?'اليوم':'Today'):
+diff==1?(lang=='ur'?'کل ہے':lang=='ar'?'غدا':'Tomorrow'):
+(lang=='ur'?diff+' دن بعد':lang=='ar'?'بعد '+diff+' أيام':'In '+diff+' days');
+box.innerHTML='<span onclick="this.parentNode.style.display=\'none\'">✕</span><b>'+e[1]+'</b><br>'+e[2]+' • '+when;
+box.style.display='block';
+break;
+}
+}
+});
 </script></body></html>
