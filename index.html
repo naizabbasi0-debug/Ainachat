@@ -455,4 +455,78 @@ seen.add(n);
 }
 new MutationObserver(clean).observe(p,{childList:true});
 });
-  </script></body></html>
+  </script><style>
+#quakeAlert{position:fixed;inset:0;z-index:2000;background:#c62828;color:#fff;display:none;text-align:center;padding:90px 24px;font-size:20px;line-height:32px}
+#quakeAlert b{font-size:34px}
+#quakeAlert button{margin-top:26px;font-size:18px;padding:12px 28px;border:none;border-radius:24px;background:#fff;color:#c62828;font-weight:bold}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let quakeHtml='<div class="wxCard">🌍 Zalzala check ho raha hai...</div>';
+let seenQuake=localStorage.lastQuake||'';
+let box=document.createElement('div');box.id='quakeAlert';document.body.append(box);
+function dist(lat1,lon1,lat2,lon2){
+let R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+let a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+return Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
+}
+function alarm(mag,d,place){
+box.innerHTML='⚠️<br><b>ZALZALA ALERT</b><br>Shiddat: <b>'+mag+'</b><br>'+d+' km door<br>'+place+'<br><br>Mez ke neeche ya khuli jagah par jao<br><button onclick="this.parentNode.style.display=\'none\'">Band karo</button>';
+box.style.display='block';
+if(navigator.vibrate)navigator.vibrate([500,200,500,200,1000]);
+try{
+let a=new (window.AudioContext||window.webkitAudioContext)();
+let o=a.createOscillator(),g=a.createGain();
+o.frequency.value=880;o.connect(g);g.connect(a.destination);
+o.start();g.gain.setValueAtTime(.4,a.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,a.currentTime+2);
+o.stop(a.currentTime+2);
+}catch(e){}
+}
+async function getQuake(lat,lon){
+try{
+let u='https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude='+lat+'&longitude='+lon+'&maxradiuskm=1000&minmagnitude=4&orderby=time&limit=5';
+let j=await (await fetch(u)).json();
+if(!j.features.length){
+quakeHtml='<div class="wxCard"><b>🌍 Zalzala Alert</b><br>✅ Aas paas 1000 km mein koi bara zalzala nahi aaya</div>';
+return;
+}
+let rows=j.features.map(f=>{
+let p=f.properties,c=f.geometry.coordinates;
+let d=dist(lat,lon,c[1],c[0]);
+let mins=Math.round((Date.now()-p.time)/60000);
+let when=mins<60?mins+' minute pehle':mins<1440?Math.round(mins/60)+' ghante pehle':Math.round(mins/1440)+' din pehle';
+return{id:f.id,mag:p.mag,place:p.place,d:d,when:when,mins:mins};
+});
+let first=rows[0];
+if(first.id!=seenQuake){
+seenQuake=first.id;localStorage.lastQuake=first.id;
+if(first.mins<=15&&first.d<=500&&first.mag>=4.5)alarm(first.mag,first.d,first.place);
+}
+quakeHtml='<div class="wxCard"><b>🌍 Zalzala Alert</b><br>'+
+rows.map(r=>'Shiddat <b>'+r.mag+'</b> • '+r.d+' km door<br>'+r.place+'<br>'+r.when).join('<hr>')+'</div>';
+}catch(e){
+quakeHtml='<div class="wxCard"><b>🌍 Zalzala Alert</b><br>Zalzala ki maloomat nahi mil saki</div>';
+}
+}
+function startQuake(){
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(
+p=>getQuake(p.coords.latitude,p.coords.longitude),
+()=>getQuake(33.72,73.04),{timeout:5000});
+else getQuake(33.72,73.04);
+}
+startQuake();setInterval(startQuake,30000);
+setInterval(()=>{
+let pg=document.getElementById('wxPage');
+if(pg&&pg.style.display=='block'&&!document.getElementById('adminWish')){
+let q=document.createElement('div');q.id='quakeBox';q.innerHTML=quakeHtml;pg.append(q);
+let d=document.createElement('div');
+d.id='adminWish';d.className='wxCard';d.style.textAlign='center';
+d.innerHTML='🤲 <b>Admin Nahiz Abbasi</b> ki taraf se<br>aane wale tehwaron ke liye<br><b>naik khwahishat</b> 🇵🇰';
+pg.append(d);
+}
+let q=document.getElementById('quakeBox');
+if(q&&q.innerHTML!=quakeHtml)q.innerHTML=quakeHtml;
+},500);
+});
+</script></body></html>
