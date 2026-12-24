@@ -7,6 +7,33 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
+*{user-select:none;-webkit-user-select:none}
+body{padding-bottom:78px!important}
+.header{padding:16px!important}
+.logo{font-size:27px!important}
+.row{padding:11px 16px!important}
+#waSearch{margin:4px 14px 10px;background:#f0f2f5;border-radius:28px;padding:12px 16px;color:#667781;font-size:16px}
+body.dark #waSearch{background:#1f2c34;color:#8696a0}
+#waNav{position:fixed;left:0;right:0;bottom:0;height:68px;background:#fff;display:flex;z-index:999;border-top:1px solid #e9edef}
+body.dark #waNav{background:#111b21;border-top-color:#222d34}
+#waNav div{flex:1;text-align:center;font-size:13px;padding-top:8px;color:#54656f}
+#waNav b{display:block;font-size:22px;line-height:26px;font-weight:normal}
+#waNav .on{color:#111}
+body.dark #waNav .on{color:#fff}
+#waNav .on b{background:#d9fdd3;border-radius:18px;width:58px;margin:0 auto}
+#waFab{position:fixed;right:18px;bottom:86px;width:58px;height:58px;border-radius:18px;background:#25d366;color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;z-index:999;box-shadow:0 3px 8px #0004}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let h=document.querySelector('.header');
+if(h){let s=document.createElement('div');s.id='waSearch';s.textContent='🔍  Search';s.onclick=()=>{let q=prompt('Naam likho');document.querySelectorAll('.row').forEach(r=>r.style.display=!q||r.innerText.toLowerCase().includes(q.toLowerCase())?'':'none')};h.after(s)}
+let n=document.createElement('div');n.id='waNav';
+n.innerHTML='<div class="on"><b>💬</b>Chats</div><div><b>◉</b>Updates</div><div><b>👥</b>Communities</div><div><b>📞</b>Calls</div>';
+n.querySelectorAll('div').forEach(d=>d.onclick=()=>{n.querySelectorAll('div').forEach(x=>x.classList.remove('on'));d.classList.add('on');if(!d.innerText.includes('Chats'))alert(d.innerText.trim()+' jald aa raha hai')});
+document.body.append(n);
+let f=document.createElement('div');f.id='waFab';f.textContent='✎';f.onclick=()=>scrollTo(0,0);document.body.append(f);
+});
+</script><style>
 *{-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
 body.dark{background:#0b141a;color:#e9edef}
