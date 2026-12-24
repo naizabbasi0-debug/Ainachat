@@ -688,4 +688,52 @@ oldGeo(p=>{cache=p;ok(p);},e=>{denied=true;err&&err(e);},o);
 };
 }
 });
+</script><style>
+#aiPage{direction:ltr!important}
+#aiPage *{direction:ltr!important}
+#aiInput{text-align:left!important}
+.aiMsg{text-align:left!important}
+div,p,span{unicode-bidi:plaintext}
+#thunderBar{position:fixed;top:0;left:0;right:0;z-index:99999;background:#f59e0b;color:#111;text-align:center;padding:10px;font-weight:bold;font-size:15px;display:none;direction:ltr}
+</style>
+<div id="thunderBar"></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let prevFetch=window.fetch;
+window.fetch=async function(url,opt){
+if(String(url).includes('pollinations')&&opt&&opt.body){
+try{
+let b=JSON.parse(opt.body);
+let last=b.messages[b.messages.length-1];
+last.content=last.content+'\n\n[System note: Reply in exactly the same language and same script as my message above. If I wrote Roman Urdu, reply only Roman Urdu. If I wrote English, reply only English. If I wrote Urdu script, reply only Urdu script. Do not mix languages. Keep it short and friendly.]';
+opt.body=JSON.stringify(b);
+}catch(e){}
+}
+return prevFetch(url,opt);
+};
+setInterval(()=>{
+document.querySelectorAll('div').forEach(d=>{
+if(d.children.length===0&&/\d/.test(d.textContent)){
+d.style.direction='ltr';
+d.style.textAlign='left';
+d.style.unicodeBidi='plaintext';
+}
+});
+},1000);
+async function checkThunder(){
+try{
+let loc=await (await prevFetch('https://ipapi.co/json/')).json();
+let u='https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=weather_code&hourly=weather_code&forecast_hours=6&timezone=auto';
+let w=await (await prevFetch(u)).json();
+let codes=[w.current.weather_code].concat(w.hourly.weather_code||[]);
+let bar=document.getElementById('thunderBar');
+if(codes.some(c=>c>=95)){
+bar.textContent='⚡ Qareeb garaj chamak hai, ehtiyat karo';
+bar.style.display='block';
+}else bar.style.display='none';
+}catch(e){}
+}
+checkThunder();
+setInterval(checkThunder,900000);
+});
 </script></body></html>
