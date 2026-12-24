@@ -271,4 +271,14 @@ if(e.target.closest('.row'))setTimeout(()=>m.style.display='none',100);
 if(e.target.innerText&&e.target.innerText.trim()=='←')setTimeout(()=>m.style.display='',100);
 });
 });
+</script><script>
+addEventListener('DOMContentLoaded',()=>{
+document.querySelectorAll('#settings .row').forEach(r=>{
+r.classList.remove('row');
+r.style.display='flex';
+r.style.alignItems='center';
+r.style.gap='14px';
+r.style.padding='12px 16px';
+});
+});
 </script></body></html>
