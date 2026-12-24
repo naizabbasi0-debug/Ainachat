@@ -253,4 +253,22 @@ if(e.target.innerText&&e.target.innerText.trim()=='←')setTimeout(()=>{waNav.st
 });
 apply();
 });
-  </script></body></html>
+  </script><style>
+#waMade{position:fixed;left:0;right:0;bottom:70px;text-align:center;font-size:12px;color:#8696a0;z-index:997;pointer-events:none;line-height:17px}
+#waMade b{color:#008069}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+let m=document.createElement('div');m.id='waMade';document.body.append(m);
+let T={
+en:'Made in <b>Pakistan</b> 🇵🇰<br>Created by <b>Nahiz Hussain</b>',
+ur:'<b>پاکستان</b> میں بنایا گیا 🇵🇰<br>بنانے والا: <b>ناہز حسین</b>',
+ar:'صنع في <b>باكستان</b> 🇵🇰<br>من إنشاء <b>ناهز حسين</b>'
+};
+setInterval(()=>{m.innerHTML=T[localStorage.waLang||'en']},500);
+document.addEventListener('click',e=>{
+if(e.target.closest('.row'))setTimeout(()=>m.style.display='none',100);
+if(e.target.innerText&&e.target.innerText.trim()=='←')setTimeout(()=>m.style.display='',100);
+});
+});
+</script></body></html>
