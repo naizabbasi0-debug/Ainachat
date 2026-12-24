@@ -1,24 +1,29 @@
 <!DOCTYPE html>
 <html><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
 <title>AinaChat</title>
 <style>
+*{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
 body.dark{background:#0b141a;color:#e9edef}
-.header{padding:14px;display:flex;justify-content:space-between}
+.header{padding:14px;display:flex;justify-content:space-between;align-items:center}
 .logo{color:#00a884;font-size:24px;font-weight:bold}
 .search{margin:0 14px 10px;background:#f0f2f5;border-radius:25px;padding:11px 16px;color:#666}
 body.dark .search{background:#202c33;color:#8696a0}
 .row{display:flex;align-items:center;gap:13px;padding:11px 14px;cursor:pointer}
-.avatar{width:50px;height:50px;flex:0 0 50px;border-radius:50%;background:#00a884;color:#fff;text-align:center;line-height:50px;font-weight:bold;font-size:20px;overflow:hidden}
+.avatar{width:50px;height:50px;flex:0 0 50px;border-radius:50%;background:#00a884;color:#fff;text-align:center;line-height:50px;font-weight:bold;font-size:20px;overflow:hidden;position:relative}
 .avatar img{width:50px;height:50px;object-fit:cover}
+.ring{box-shadow:0 0 0 3px #fff,0 0 0 6px #25d366}
+body.dark .ring{box-shadow:0 0 0 3px #0b141a,0 0 0 6px #25d366}
+.plus{position:absolute;right:0;bottom:0;background:#25d366;color:#fff;width:19px;height:19px;border-radius:50%;font-size:15px;line-height:19px;border:2px solid #fff}
 .info{flex:1;min-width:0}.sub{color:#666;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.dark .sub{color:#8696a0}
 .time{font-size:12px;color:#00a884;font-weight:bold;text-align:right}
 .badge{background:#25d366;color:#fff;border-radius:50%;min-width:21px;height:21px;display:inline-block;text-align:center;line-height:21px;font-size:12px;margin-top:4px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;padding:7px 0 9px}
-body.dark .bottom{background:#111b21}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;padding:7px 0 9px;z-index:5}
+body.dark .bottom{background:#111b21;border-color:#222}
 .bottom div{flex:1;text-align:center;font-size:12px;cursor:pointer}
 .bottom b{display:block;font-size:21px}
 .bottom .active{color:#00a884}
@@ -37,18 +42,25 @@ body.dark .input-bar{background:#0b141a}
 .send{width:50px;height:50px;border-radius:50%;background:#00a884;color:#fff;border:none;font-size:20px}
 .set-row{display:flex;align-items:center;gap:18px;padding:15px 18px;cursor:pointer}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:25px;display:none;z-index:99}
+#statusView{display:none;position:fixed;inset:0;background:#000;z-index:50}
+#statusView img{width:100%;height:100%;object-fit:contain}
+.bar{height:3px;background:#555;margin:12px;border-radius:3px;overflow:hidden}
+.bar div{height:100%;background:#fff;width:0;transition:width 5s linear}
 </style></head>
 <body>
 <div id="main">
 <div class="header"><div class="logo">AinaChat</div><div><span onclick="openSettings()" style="font-size:22px;cursor:pointer">&#8942;</span></div></div>
 <div class="search">&#128269; Ask Aina AI or Search</div>
 <div id="chats" class="page active"><div id="chatList"></div><div class="fab" onclick="newChat()">+</div></div>
-<div id="updates" class="page"><h3 style="padding:6px 16px">Status</h3><div class="row" onclick="toast('Status jald aa raha hai')"><div class="avatar">+</div><div class="info"><b>My Status</b><div class="sub">Tap to add status update</div></div></div></div>
+<div id="updates" class="page"><h3 style="padding:6px 16px">Status</h3>
+<div class="row" onclick="statusTap()"><div class="avatar" id="myStatusAv">+</div><div class="info"><b>My Status</b><div class="sub" id="myStatusSub">Tap to add status update</div></div></div>
+<div class="row" onclick="toast('Maryam ka status jald aa raha hai')"><div class="avatar ring"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200"></div><div class="info"><b>Maryam</b><div class="sub">12 minutes ago</div></div></div>
+</div>
 <div id="communities" class="page"><div class="row"><div class="avatar">P</div><div class="info"><b>Pakistan Tech</b><div class="sub">1,240 members</div></div></div></div>
 <div id="calls" class="page"><h3 style="padding:6px 16px">Calls</h3><div class="row"><div class="avatar">M</div><div class="info"><b>Maryam</b><div class="sub">Today, 11:20 AM</div></div><span onclick="toast('Call jald aa rahi hai')">&#128222;</span></div></div>
 <div id="settings" class="page"><h3 style="padding:6px 16px">Settings</h3>
-<div class="set-row" onclick="toggleDark()"><span>&#127769;</span><div class="info"><b>Dark Mode</b><div class="sub">On / Off karo</div></div></div>
-<div class="set-row" onclick="toast('Profile jald aa raha hai')"><span>&#128100;</span><div class="info"><b>Profile</b><div class="sub">Hey there! I am using AinaChat</div></div></div>
+<div class="row" onclick="editProfile()"><div class="avatar" id="profileAv">N</div><div class="info"><b id="profileName">Nahiz Abbasi</b><div class="sub" id="profileAbout">Hey there! I am using AinaChat</div></div><span>&#9998;</span></div>
+<div class="set-row" onclick="toggleDark()"><span>&#127769;</span><div class="info"><b>Dark Mode</b><div class="sub" id="darkSub">Off hai, dabao to on hoga</div></div></div>
 <div class="set-row" onclick="toast('Privacy on hai')"><span>&#128274;</span><div class="info"><b>Privacy</b></div></div>
 <p style="text-align:center;color:#888">from<br><b style="color:#00a884">Aina</b></p></div>
 <div class="bottom">
@@ -62,6 +74,9 @@ body.dark .input-bar{background:#0b141a}
 <div class="chat-bg" id="chatBox"></div>
 <div class="input-bar"><input id="msgInput" placeholder="Message"><button class="send" onclick="sendMsg()">&#10148;</button></div>
 </div>
+<div id="statusView" onclick="closeStatus()"><div class="bar"><div id="statusBar"></div></div><img id="statusImg"></div>
+<input type="file" id="statusFile" accept="image/*" style="display:none">
+<input type="file" id="profileFile" accept="image/*" style="display:none">
 <div class="toast" id="toast"></div>
 <script>
 var chats=JSON.parse(localStorage.getItem('ainaChats')||'null');
@@ -78,13 +93,22 @@ function av(c){return c.img?'<div class="avatar"><img src="'+c.img+'"></div>':'<
 function renderList(){var h='';for(var i=0;i<chats.length;i++){var c=chats[i],last=c.msgs.length?c.msgs[c.msgs.length-1].text:'';h+='<div class="row" onclick="openChat('+i+')">'+av(c)+'<div class="info"><b>'+c.name+'</b><div class="sub">'+last+'</div></div><div class="time">now<br>'+(c.unread?'<span class="badge">'+c.unread+'</span>':'')+'</div></div>'}document.getElementById('chatList').innerHTML=h}
 function openTab(id,el){var p=document.querySelectorAll('.page');for(var i=0;i<p.length;i++)p[i].classList.remove('active');document.getElementById(id).classList.add('active');var d=document.querySelectorAll('.bottom div');for(var i=0;i<d.length;i++)d[i].classList.remove('active');if(el)el.classList.add('active')}
 function openSettings(){openTab('settings',null)}
-function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('ainaDark',document.body.classList.contains('dark')?'1':'0')}
+function darkLabel(){document.getElementById('darkSub').innerText=document.body.classList.contains('dark')?'On hai, dabao to off hoga':'Off hai, dabao to on hoga'}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('ainaDark',document.body.classList.contains('dark')?'1':'0');darkLabel()}
 if(localStorage.getItem('ainaDark')=='1')document.body.classList.add('dark');
 function newChat(){var name=prompt('Naam likho');if(!name)return;chats.unshift({name:name,img:'',msgs:[{from:'them',text:'Assalamualaikum'}],unread:0});save();renderList();openChat(0)}
 function openChat(i){current=i;chats[i].unread=0;save();renderList();document.getElementById('main').style.display='none';document.getElementById('chatScreen').style.display='block';document.getElementById('chatName').innerText=chats[i].name;var a=document.getElementById('chatAvatar');a.innerHTML=chats[i].img?'<img src="'+chats[i].img+'">':chats[i].name.charAt(0);renderMsgs()}
 function closeChat(){document.getElementById('chatScreen').style.display='none';document.getElementById('main').style.display='block';renderList()}
 function renderMsgs(){var h='',msgs=chats[current].msgs;for(var i=0;i<msgs.length;i++)h+='<div class="msg '+(msgs[i].from=='me'?'me':'them')+'">'+msgs[i].text+'</div>';document.getElementById('chatBox').innerHTML=h}
 function sendMsg(){var input=document.getElementById('msgInput');if(!input.value)return;chats[current].msgs.push({from:'me',text:input.value});input.value='';save();renderMsgs();document.getElementById('chatStatus').innerText='typing...';setTimeout(function(){chats[current].msgs.push({from:'them',text:replies[Math.floor(Math.random()*replies.length)]});save();renderMsgs();document.getElementById('chatStatus').innerText='online'},1400)}
-renderList();
+function shrink(file,cb){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),s=Math.min(1,800/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.75))};img.src=URL.createObjectURL(file)}
+function showStatus(){var s=localStorage.getItem('ainaStatus'),a=document.getElementById('myStatusAv');if(s){a.innerHTML='<img src="'+s+'"><span class="plus">+</span>';a.classList.add('ring');document.getElementById('myStatusSub').innerText='Just now, tap to view'}else{a.innerHTML='+';a.classList.remove('ring')}}
+function statusTap(){var s=localStorage.getItem('ainaStatus');if(s){document.getElementById('statusImg').src=s;document.getElementById('statusView').style.display='block';var b=document.getElementById('statusBar');b.style.width='0';setTimeout(function(){b.style.width='100%'},50);setTimeout(closeStatus,5200)}else document.getElementById('statusFile').click()}
+function closeStatus(){document.getElementById('statusView').style.display='none'}
+document.getElementById('statusFile').onchange=function(){if(this.files[0])shrink(this.files[0],function(d){localStorage.setItem('ainaStatus',d);showStatus();toast('Status lag gaya ustad')})};
+function showProfile(){var n=localStorage.getItem('ainaName')||'Nahiz Abbasi',p=localStorage.getItem('ainaPhoto'),a=document.getElementById('profileAv');document.getElementById('profileName').innerText=n;a.innerHTML=p?'<img src="'+p+'">':n.charAt(0)}
+function editProfile(){var n=prompt('Apna naam likho',localStorage.getItem('ainaName')||'Nahiz Abbasi');if(n)localStorage.setItem('ainaName',n);showProfile();if(confirm('Photo bhi lagani hai?'))document.getElementById('profileFile').click()}
+document.getElementById('profileFile').onchange=function(){if(this.files[0])shrink(this.files[0],function(d){localStorage.setItem('ainaPhoto',d);showProfile();toast('Profile photo lag gayi')})};
+renderList();showStatus();showProfile();darkLabel();
 </script>
 </body></html>
