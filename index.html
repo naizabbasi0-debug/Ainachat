@@ -5,6 +5,7 @@
 <title>AinaChat</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
@@ -95,7 +96,7 @@ function startApp(){document.getElementById('login').style.display='none';docume
 document.getElementById('profileName').innerText=me.name;document.getElementById('profileAv').innerText=me.name.charAt(0);
 var myRef=db.ref('users/'+me.id);myRef.set({name:me.name,online:true});myRef.child('online').onDisconnect().set(false);
 db.ref('users').on('value',function(s){users=s.val()||{};renderUsers()});
-db.ref('calls/'+me.id).on('value',function(s){var c=s.val();if(c&&c.offer&&!pc)incomingCall(c)})}
+initPeer()}
 function renderUsers(){var h='',cl='';for(var id in users){if(id==me.id)continue;var u=users[id];
 h+='<div class="row" onclick="openChat(\''+id+'\')"><div class="avatar">'+u.name.charAt(0)+'</div><div class="info"><b>'+u.name+'</b><div class="sub">'+(u.online?'online':'offline')+'</div></div>'+(u.online?'<div class="dot"></div>':'')+'</div>';
 cl+='<div class="row"><div class="avatar">'+u.name.charAt(0)+'</div><div class="info"><b>'+u.name+'</b><div class="sub">'+(u.online?'online':'offline')+'</div></div><span onclick="currentId=\''+id+'\';currentName=\''+u.name+'\';startCall(true)" style="font-size:21px;cursor:pointer">&#128249;</span></div>'}
@@ -127,51 +128,39 @@ document.getElementById('chatPhoto').onchange=function(){if(this.files[0])shrink
 function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('ainaDark',document.body.classList.contains('dark')?'1':'0');darkLabel()}
 function darkLabel(){document.getElementById('darkSub').innerText=document.body.classList.contains('dark')?'On hai':'Off hai'}
 if(localStorage.getItem('ainaDark')=='1')document.body.classList.add('dark');darkLabel();
-var pc=null,localStream=null,remoteStream=null,callRef=null,otherId=null,pendingIce=[];
-function queueIce(v){var c=JSON.parse(v);if(pc&&pc.currentRemoteDescription)pc.addIceCandidate(c).catch(function(){});else pendingIce.push(c)}
-function flushIce(){pendingIce.forEach(function(c){if(pc)pc.addIceCandidate(c).catch(function(){})});pendingIce=[]}
-function makePc(){pendingIce=[];remoteStream=new MediaStream();document.getElementById('remoteVideo').srcObject=remoteStream;
-pc=new RTCPeerConnection({iceServers:[
-{urls:'stun:stun.l.google.com:19302'},
-{urls:'stun:stun1.l.google.com:19302'},
-{urls:'stun:stun2.l.google.com:19302'},
-{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
-{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
-{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
-]});
-pc.ontrack=function(e){e.streams[0].getTracks().forEach(function(t){remoteStream.addTrack(t)});if(!e.streams[0])remoteStream.addTrack(e.track);
-var rv=document.getElementById('remoteVideo');rv.play().catch(function(){});document.getElementById('callState').innerText='Call chal rahi hai'};
-pc.onicecandidate=function(e){if(e.candidate&&callRef)callRef.child('ice_'+me.id).push(JSON.stringify(e.candidate))};
-pc.onconnectionstatechange=function(){if(!pc)return;
-if(pc.connectionState=='connected')document.getElementById('callState').innerText='Call chal rahi hai';
-if(pc.connectionState=='connecting')document.getElementById('callState').innerText='Jor raha hai...';
-if(pc.connectionState=='failed')document.getElementById('callState').innerText='Rasta nahi mila, dobara try karo'};
-return pc}
+var peer=null,peerCall=null,localStream=null,otherId=null,peerReady=false;
+function peerId(id){return 'ainachat8e062-'+id}
+function initPeer(){if(peer)return;
+peer=new Peer(peerId(me.id),{debug:0});
+peer.on('open',function(){peerReady=true});
+peer.on('disconnected',function(){peerReady=false;try{peer.reconnect()}catch(e){}});
+peer.on('error',function(e){if(e.type=='unavailable-id'){toast('App dusri jagah khuli hai, wo band karo')}else if(e.type=='peer-unavailable'){toast('Dost ki app band hai, use link dobara kholne ko bolo');endCall()}});
+peer.on('call',function(call){var md=call.metadata||{};otherId=md.from||'';window._incomingCall=call;window._incomingVideo=md.video!==false;
+showCall(md.fromName||'Dost',(window._incomingVideo?'Video call aa rahi hai':'Call aa rahi hai'),
+'<div class="accept" onclick="acceptCall()">&#128222;</div><div class="end" onclick="endCall()">&#128222;</div>')})}
 function showCall(name,state,btns){document.getElementById('callScreen').style.display='block';document.getElementById('callName').innerText=name;document.getElementById('callState').innerText=state;document.getElementById('callBtns').innerHTML=btns}
 function camOpts(video){return {audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false}}
-function startCall(video){otherId=currentId;showCall(currentName,'Calling...','<div class="end" onclick="endCall()">&#128222;</div>');
+function bindCall(call){peerCall=call;
+call.on('stream',function(rs){var rv=document.getElementById('remoteVideo');rv.srcObject=rs;rv.play().catch(function(){});
+document.getElementById('callState').innerText='Call chal rahi hai'});
+call.on('close',function(){endCall()});
+call.on('error',function(){toast('Call mein masla aaya');endCall()})}
+function startCall(video){otherId=currentId;
+if(!peerReady){toast('Call wala rasta ban raha hai, 5 second ruk kar phir dabao');initPeer();return}
+showCall(currentName,'Calling...','<div class="end" onclick="endCall()">&#128222;</div>');
 navigator.mediaDevices.getUserMedia(camOpts(video)).then(function(s){localStream=s;document.getElementById('localVideo').srcObject=s;
-callRef=db.ref('calls/'+otherId);
-callRef.set({from:me.id,fromName:me.name,video:video}).then(function(){
-makePc();s.getTracks().forEach(function(t){pc.addTrack(t,s)});
-callRef.child('ice_'+otherId).on('child_added',function(sn){queueIce(sn.val())});
-callRef.child('answer').on('value',function(sn){if(sn.val()&&pc&&!pc.currentRemoteDescription)pc.setRemoteDescription(JSON.parse(sn.val())).then(flushIce)});
-return pc.createOffer()}).then(function(o){return pc.setLocalDescription(o)}).then(function(){callRef.child('offer').set(JSON.stringify(pc.localDescription))});
-}).catch(function(){toast('Camera mic ki ijazat do');endCall()})}
-function incomingCall(c){otherId=c.from;callRef=db.ref('calls/'+me.id);
-showCall(c.fromName,(c.video?'Video call aa rahi hai':'Call aa rahi hai'),
-'<div class="accept" onclick="acceptCall()">&#128222;</div><div class="end" onclick="endCall()">&#128222;</div>');
-window._incoming=c}
-function acceptCall(){var c=window._incoming;document.getElementById('callState').innerText='Jor raha hai...';
+var call=peer.call(peerId(otherId),s,{metadata:{from:me.id,fromName:me.name,video:video}});
+if(!call){toast('Call nahi lagi, dobara try karo');endCall();return}
+bindCall(call)}).catch(function(){toast('Camera mic ki ijazat do');endCall()})}
+function acceptCall(){var call=window._incomingCall;if(!call)return;
+document.getElementById('callState').innerText='Jor raha hai...';
 document.getElementById('callBtns').innerHTML='<div class="end" onclick="endCall()">&#128222;</div>';
-navigator.mediaDevices.getUserMedia(camOpts(c.video)).then(function(s){localStream=s;document.getElementById('localVideo').srcObject=s;
-makePc();s.getTracks().forEach(function(t){pc.addTrack(t,s)});
-callRef.child('ice_'+otherId).on('child_added',function(sn){queueIce(sn.val())});
-pc.setRemoteDescription(JSON.parse(c.offer)).then(function(){flushIce();return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)})
-.then(function(){callRef.child('answer').set(JSON.stringify(pc.localDescription))});
-}).catch(function(){toast('Camera mic ki ijazat do');endCall()})}
-function endCall(){if(localStream)localStream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close();pc=null;localStream=null;remoteStream=null;pendingIce=[];
-if(callRef){callRef.off();callRef.remove();callRef=null}document.getElementById('callScreen').style.display='none';document.getElementById('remoteVideo').srcObject=null;document.getElementById('localVideo').srcObject=null}
+navigator.mediaDevices.getUserMedia(camOpts(window._incomingVideo)).then(function(s){localStream=s;document.getElementById('localVideo').srcObject=s;
+bindCall(call);call.answer(s)}).catch(function(){toast('Camera mic ki ijazat do');endCall()})}
+function endCall(){if(peerCall){try{peerCall.close()}catch(e){}peerCall=null}
+window._incomingCall=null;
+if(localStream)localStream.getTracks().forEach(function(t){t.stop()});localStream=null;
+document.getElementById('callScreen').style.display='none';document.getElementById('remoteVideo').srcObject=null;document.getElementById('localVideo').srcObject=null}
 if(me)startApp();
 </script>
 </body></html>
