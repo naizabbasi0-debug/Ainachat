@@ -127,19 +127,36 @@ document.getElementById('chatPhoto').onchange=function(){if(this.files[0])shrink
 function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('ainaDark',document.body.classList.contains('dark')?'1':'0');darkLabel()}
 function darkLabel(){document.getElementById('darkSub').innerText=document.body.classList.contains('dark')?'On hai':'Off hai'}
 if(localStorage.getItem('ainaDark')=='1')document.body.classList.add('dark');darkLabel();
-var pc=null,localStream=null,callRef=null,otherId=null;
-function makePc(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-pc.ontrack=function(e){document.getElementById('remoteVideo').srcObject=e.streams[0];document.getElementById('callState').innerText='Call chal rahi hai'};
+var pc=null,localStream=null,remoteStream=null,callRef=null,otherId=null,pendingIce=[];
+function queueIce(v){var c=JSON.parse(v);if(pc&&pc.currentRemoteDescription)pc.addIceCandidate(c).catch(function(){});else pendingIce.push(c)}
+function flushIce(){pendingIce.forEach(function(c){if(pc)pc.addIceCandidate(c).catch(function(){})});pendingIce=[]}
+function makePc(){pendingIce=[];remoteStream=new MediaStream();document.getElementById('remoteVideo').srcObject=remoteStream;
+pc=new RTCPeerConnection({iceServers:[
+{urls:'stun:stun.l.google.com:19302'},
+{urls:'stun:stun1.l.google.com:19302'},
+{urls:'stun:stun2.l.google.com:19302'},
+{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+]});
+pc.ontrack=function(e){e.streams[0].getTracks().forEach(function(t){remoteStream.addTrack(t)});if(!e.streams[0])remoteStream.addTrack(e.track);
+var rv=document.getElementById('remoteVideo');rv.play().catch(function(){});document.getElementById('callState').innerText='Call chal rahi hai'};
 pc.onicecandidate=function(e){if(e.candidate&&callRef)callRef.child('ice_'+me.id).push(JSON.stringify(e.candidate))};
+pc.onconnectionstatechange=function(){if(!pc)return;
+if(pc.connectionState=='connected')document.getElementById('callState').innerText='Call chal rahi hai';
+if(pc.connectionState=='connecting')document.getElementById('callState').innerText='Jor raha hai...';
+if(pc.connectionState=='failed')document.getElementById('callState').innerText='Rasta nahi mila, dobara try karo'};
 return pc}
 function showCall(name,state,btns){document.getElementById('callScreen').style.display='block';document.getElementById('callName').innerText=name;document.getElementById('callState').innerText=state;document.getElementById('callBtns').innerHTML=btns}
+function camOpts(video){return {audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false}}
 function startCall(video){otherId=currentId;showCall(currentName,'Calling...','<div class="end" onclick="endCall()">&#128222;</div>');
-navigator.mediaDevices.getUserMedia({audio:true,video:video}).then(function(s){localStream=s;document.getElementById('localVideo').srcObject=s;
+navigator.mediaDevices.getUserMedia(camOpts(video)).then(function(s){localStream=s;document.getElementById('localVideo').srcObject=s;
+callRef=db.ref('calls/'+otherId);
+callRef.set({from:me.id,fromName:me.name,video:video}).then(function(){
 makePc();s.getTracks().forEach(function(t){pc.addTrack(t,s)});
-callRef=db.ref('calls/'+otherId);callRef.set({from:me.id,fromName:me.name,video:video});
-pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){callRef.child('offer').set(JSON.stringify(pc.localDescription))});
-callRef.child('answer').on('value',function(sn){if(sn.val()&&pc&&!pc.currentRemoteDescription)pc.setRemoteDescription(JSON.parse(sn.val()))});
-callRef.child('ice_'+otherId).on('child_added',function(sn){if(pc)pc.addIceCandidate(JSON.parse(sn.val())).catch(function(){})});
+callRef.child('ice_'+otherId).on('child_added',function(sn){queueIce(sn.val())});
+callRef.child('answer').on('value',function(sn){if(sn.val()&&pc&&!pc.currentRemoteDescription)pc.setRemoteDescription(JSON.parse(sn.val())).then(flushIce)});
+return pc.createOffer()}).then(function(o){return pc.setLocalDescription(o)}).then(function(){callRef.child('offer').set(JSON.stringify(pc.localDescription))});
 }).catch(function(){toast('Camera mic ki ijazat do');endCall()})}
 function incomingCall(c){otherId=c.from;callRef=db.ref('calls/'+me.id);
 showCall(c.fromName,(c.video?'Video call aa rahi hai':'Call aa rahi hai'),
@@ -147,14 +164,14 @@ showCall(c.fromName,(c.video?'Video call aa rahi hai':'Call aa rahi hai'),
 window._incoming=c}
 function acceptCall(){var c=window._incoming;document.getElementById('callState').innerText='Jor raha hai...';
 document.getElementById('callBtns').innerHTML='<div class="end" onclick="endCall()">&#128222;</div>';
-navigator.mediaDevices.getUserMedia({audio:true,video:c.video}).then(function(s){localStream=s;document.getElementById('localVideo').srcObject=s;
+navigator.mediaDevices.getUserMedia(camOpts(c.video)).then(function(s){localStream=s;document.getElementById('localVideo').srcObject=s;
 makePc();s.getTracks().forEach(function(t){pc.addTrack(t,s)});
-pc.setRemoteDescription(JSON.parse(c.offer)).then(function(){return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)})
+callRef.child('ice_'+otherId).on('child_added',function(sn){queueIce(sn.val())});
+pc.setRemoteDescription(JSON.parse(c.offer)).then(function(){flushIce();return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)})
 .then(function(){callRef.child('answer').set(JSON.stringify(pc.localDescription))});
-callRef.child('ice_'+otherId).on('child_added',function(sn){if(pc)pc.addIceCandidate(JSON.parse(sn.val())).catch(function(){})});
 }).catch(function(){toast('Camera mic ki ijazat do');endCall()})}
-function endCall(){if(localStream)localStream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close();pc=null;localStream=null;
-if(callRef)callRef.remove();document.getElementById('callScreen').style.display='none';document.getElementById('remoteVideo').srcObject=null}
+function endCall(){if(localStream)localStream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close();pc=null;localStream=null;remoteStream=null;pendingIce=[];
+if(callRef){callRef.off();callRef.remove();callRef=null}document.getElementById('callScreen').style.display='none';document.getElementById('remoteVideo').srcObject=null;document.getElementById('localVideo').srcObject=null}
 if(me)startApp();
 </script>
 </body></html>
