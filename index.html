@@ -841,4 +841,19 @@ el.style.justifyContent='center';
 },500);
 });
 })();
+</script><script>
+addEventListener('DOMContentLoaded',()=>{
+setInterval(()=>{
+let msg=document.querySelector('input[placeholder="Message"],textarea[placeholder="Message"]');
+let inChat=msg&&msg.offsetParent!==null;
+document.querySelectorAll('[data-pro-icon2]').forEach(el=>{
+el.style.display=inChat?'none':'inline-flex';
+});
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let n;
+while(n=walker.nextNode()){
+if(n.textContent.trim()==='<')n.textContent='';
+}
+},300);
+});
 </script></body></html>
