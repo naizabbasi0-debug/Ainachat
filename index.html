@@ -529,4 +529,75 @@ let q=document.getElementById('quakeBox');
 if(q&&q.innerHTML!=quakeHtml)q.innerHTML=quakeHtml;
 },500);
 });
+</script><script>
+addEventListener('DOMContentLoaded',()=>{
+let en={
+'Mausam':'Weather','Mehsoos hota hai':'Feels like','Nami':'Humidity',
+'Barish ke chances':'Rain chances','Agle 3 ghante mein zyada se zyada':'Max in next 3 hours',
+'Barish:':'Rain:','Hawa':'Wind','Jhonka':'Gust','km/h tak':'km/h',
+'Badal takreeban':'Clouds about','meter upar hain':'meters above','Badal':'Clouds',
+'Aaj ka tehwar':'Today\'s festival','Aane wale tehwar':'Upcoming festivals',
+'Quaid-e-Azam ka Youm-e-Paidaish':'Quaid-e-Azam Birthday',
+'Naya Saal':'New Year','din baad':'days later','Aaj':'Today',
+'Zalzala Alert':'Earthquake Alert','Shiddat':'Magnitude','km door':'km away',
+'ghante pehle':'hours ago','din pehle':'days ago','minute pehle':'minutes ago',
+'ki taraf se':'wishes you','aane wale tehwaron ke liye':'for the upcoming festivals',
+'naik khwahishat':'best wishes'
+};
+let ur={
+'Mausam':'موسم','Mehsoos hota hai':'محسوس ہوتا ہے','Nami':'نمی',
+'Barish ke chances':'بارش کے امکانات','Agle 3 ghante mein zyada se zyada':'اگلے 3 گھنٹے میں زیادہ سے زیادہ',
+'Barish:':'بارش:','Hawa':'ہوا','Jhonka':'جھونکا','km/h tak':'کلومیٹر فی گھنٹہ تک',
+'Badal takreeban':'بادل تقریباً','meter upar hain':'میٹر اوپر ہیں','Badal':'بادل',
+'Aaj ka tehwar':'آج کا تہوار','Aane wale tehwar':'آنے والے تہوار',
+'Quaid-e-Azam ka Youm-e-Paidaish':'قائد اعظم کا یوم پیدائش',
+'Naya Saal':'نیا سال','din baad':'دن بعد','Aaj':'آج',
+'Zalzala Alert':'زلزلہ الرٹ','Shiddat':'شدت','km door':'کلومیٹر دور',
+'ghante pehle':'گھنٹے پہلے','din pehle':'دن پہلے','minute pehle':'منٹ پہلے',
+'ki taraf se':'کی طرف سے','aane wale tehwaron ke liye':'آنے والے تہواروں کے لیے',
+'naik khwahishat':'نیک خواہشات'
+};
+let ar={
+'Mausam':'الطقس','Mehsoos hota hai':'يبدو وكأنه','Nami':'الرطوبة',
+'Barish ke chances':'فرص المطر','Agle 3 ghante mein zyada se zyada':'الأقصى في 3 ساعات',
+'Barish:':'المطر:','Hawa':'الرياح','Jhonka':'هبة','km/h tak':'كم/ساعة',
+'Badal takreeban':'الغيوم حوالي','meter upar hain':'متر فوق','Badal':'الغيوم',
+'Aaj ka tehwar':'مهرجان اليوم','Aane wale tehwar':'المهرجانات القادمة',
+'Quaid-e-Azam ka Youm-e-Paidaish':'عيد ميلاد القائد الأعظم',
+'Naya Saal':'السنة الجديدة','din baad':'يوم لاحقًا','Aaj':'اليوم',
+'Zalzala Alert':'تنبيه زلزال','Shiddat':'القوة','km door':'كم بعيدًا',
+'ghante pehle':'ساعة مضت','din pehle':'يوم مضى','minute pehle':'دقيقة مضت',
+'ki taraf se':'يتمنى لكم','aane wale tehwaron ke liye':'للمهرجانات القادمة',
+'naik khwahishat':'أطيب التمنيات'
+};
+let maps={en:en,ur:ur,ar:ar};
+function lang(){
+let t=document.body.innerText;
+if(t.includes('الدردشات'))return'ar';
+if(t.includes('چیٹس'))return'ur';
+return'en';
+}
+function apply(t,map){
+let keys=Object.keys(map).sort((a,b)=>b.length-a.length);
+for(let k of keys)if(t.includes(k))t=t.split(k).join(map[k]);
+return t;
+}
+function toRoman(t){
+for(let m of[en,ur,ar]){
+let rev={};for(let k in m)rev[m[k]]=k;
+t=apply(t,rev);
+}
+return t;
+}
+setInterval(()=>{
+let pg=document.getElementById('wxPage');
+if(!pg)return;
+let map=maps[lang()];
+let w=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT);
+let n;while(n=w.nextNode()){
+let t=apply(toRoman(n.nodeValue),map);
+if(t!=n.nodeValue)n.nodeValue=t;
+}
+},600);
+});
 </script></body></html>
