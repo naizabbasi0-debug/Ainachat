@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AinaChat</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
+body.dark{background:#0b141a;color:#e9edef}
+.header{padding:14px;display:flex;justify-content:space-between}
+.logo{color:#00a884;font-size:24px;font-weight:bold}
+.search{margin:0 14px 10px;background:#f0f2f5;border-radius:25px;padding:11px 16px;color:#666}
+body.dark .search{background:#202c33;color:#8696a0}
+.row{display:flex;align-items:center;gap:13px;padding:11px 14px;cursor:pointer}
+.avatar{width:50px;height:50px;flex:0 0 50px;border-radius:50%;background:#00a884;color:#fff;text-align:center;line-height:50px;font-weight:bold;font-size:20px;overflow:hidden}
+.avatar img{width:50px;height:50px;object-fit:cover}
+.info{flex:1;min-width:0}.sub{color:#666;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dark .sub{color:#8696a0}
+.time{font-size:12px;color:#00a884;font-weight:bold;text-align:right}
+.badge{background:#25d366;color:#fff;border-radius:50%;min-width:21px;height:21px;display:inline-block;text-align:center;line-height:21px;font-size:12px;margin-top:4px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;padding:7px 0 9px}
+body.dark .bottom{background:#111b21}
+.bottom div{flex:1;text-align:center;font-size:12px;cursor:pointer}
+.bottom b{display:block;font-size:21px}
+.bottom .active{color:#00a884}
+.page{display:none;padding-bottom:78px}.page.active{display:block}
+.fab{position:fixed;right:17px;bottom:92px;width:58px;height:58px;border-radius:17px;background:#25d366;color:#fff;font-size:27px;text-align:center;line-height:58px;cursor:pointer}
+.chat-head{background:#075e54;color:#fff;padding:9px 12px;display:flex;align-items:center;gap:10px}
+.chat-head .avatar{width:40px;height:40px;flex:0 0 40px;line-height:40px}
+.chat-head .avatar img{width:40px;height:40px}
+.chat-bg{background:#ece5dd;min-height:calc(100vh - 120px);padding:14px 10px 82px;overflow:hidden}
+body.dark .chat-bg{background:#0b141a}
+.msg{max-width:78%;padding:8px 11px;border-radius:9px;margin:5px 0;clear:both;color:#111}
+.me{background:#dcf8c6;float:right}.them{background:#fff;float:left}
+.input-bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px;background:#ece5dd}
+body.dark .input-bar{background:#0b141a}
+.input-bar input{flex:1;border:none;border-radius:25px;padding:13px 16px;font-size:15px;outline:none}
+.send{width:50px;height:50px;border-radius:50%;background:#00a884;color:#fff;border:none;font-size:20px}
+.set-row{display:flex;align-items:center;gap:18px;padding:15px 18px;cursor:pointer}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:25px;display:none;z-index:99}
+</style></head>
+<body>
+<div id="main">
+<div class="header"><div class="logo">AinaChat</div><div><span onclick="openSettings()" style="font-size:22px;cursor:pointer">&#8942;</span></div></div>
+<div class="search">&#128269; Ask Aina AI or Search</div>
+<div id="chats" class="page active"><div id="chatList"></div><div class="fab" onclick="newChat()">+</div></div>
+<div id="updates" class="page"><h3 style="padding:6px 16px">Status</h3><div class="row" onclick="toast('Status jald aa raha hai')"><div class="avatar">+</div><div class="info"><b>My Status</b><div class="sub">Tap to add status update</div></div></div></div>
+<div id="communities" class="page"><div class="row"><div class="avatar">P</div><div class="info"><b>Pakistan Tech</b><div class="sub">1,240 members</div></div></div></div>
+<div id="calls" class="page"><h3 style="padding:6px 16px">Calls</h3><div class="row"><div class="avatar">M</div><div class="info"><b>Maryam</b><div class="sub">Today, 11:20 AM</div></div><span onclick="toast('Call jald aa rahi hai')">&#128222;</span></div></div>
+<div id="settings" class="page"><h3 style="padding:6px 16px">Settings</h3>
+<div class="set-row" onclick="toggleDark()"><span>&#127769;</span><div class="info"><b>Dark Mode</b><div class="sub">On / Off karo</div></div></div>
+<div class="set-row" onclick="toast('Profile jald aa raha hai')"><span>&#128100;</span><div class="info"><b>Profile</b><div class="sub">Hey there! I am using AinaChat</div></div></div>
+<div class="set-row" onclick="toast('Privacy on hai')"><span>&#128274;</span><div class="info"><b>Privacy</b></div></div>
+<p style="text-align:center;color:#888">from<br><b style="color:#00a884">Aina</b></p></div>
+<div class="bottom">
+<div class="active" onclick="openTab('chats',this)"><b>&#128172;</b>Chats</div>
+<div onclick="openTab('updates',this)"><b>&#9713;</b>Updates</div>
+<div onclick="openTab('communities',this)"><b>&#128101;</b>Communities</div>
+<div onclick="openTab('calls',this)"><b>&#128222;</b>Calls</div>
+</div></div>
+<div id="chatScreen" style="display:none">
+<div class="chat-head"><span onclick="closeChat()" style="font-size:23px;cursor:pointer">&#8592;</span><div class="avatar" id="chatAvatar">A</div><div style="flex:1"><b id="chatName">Chat</b><br><small id="chatStatus">online</small></div><span onclick="toast('Call jald aa rahi hai')">&#128222;</span></div>
+<div class="chat-bg" id="chatBox"></div>
+<div class="input-bar"><input id="msgInput" placeholder="Message"><button class="send" onclick="sendMsg()">&#10148;</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var chats=JSON.parse(localStorage.getItem('ainaChats')||'null');
+if(!chats){chats=[
+{name:'Maryam',img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200',msgs:[{from:'them',text:'Assalamualaikum, kya haal hai?'},{from:'me',text:'Walaikum Assalam, theek hun'}],unread:1},
+{name:'Ahmed',img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200',msgs:[{from:'them',text:'Bhai app kab launch kar rahe ho?'}],unread:1},
+{name:'Sara Ahmed',img:'',msgs:[{from:'them',text:'Kal academy aa rahe ho?'}],unread:0}
+];save()}
+var current=-1;
+var replies=['Theek hai ustad','Acha, samajh gaya','Hahaha sahi hai','InshaAllah','Bohat khoob'];
+function save(){localStorage.setItem('ainaChats',JSON.stringify(chats))}
+function toast(m){var t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(function(){t.style.display='none'},2200)}
+function av(c){return c.img?'<div class="avatar"><img src="'+c.img+'"></div>':'<div class="avatar">'+c.name.charAt(0)+'</div>'}
+function renderList(){var h='';for(var i=0;i<chats.length;i++){var c=chats[i],last=c.msgs.length?c.msgs[c.msgs.length-1].text:'';h+='<div class="row" onclick="openChat('+i+')">'+av(c)+'<div class="info"><b>'+c.name+'</b><div class="sub">'+last+'</div></div><div class="time">now<br>'+(c.unread?'<span class="badge">'+c.unread+'</span>':'')+'</div></div>'}document.getElementById('chatList').innerHTML=h}
+function openTab(id,el){var p=document.querySelectorAll('.page');for(var i=0;i<p.length;i++)p[i].classList.remove('active');document.getElementById(id).classList.add('active');var d=document.querySelectorAll('.bottom div');for(var i=0;i<d.length;i++)d[i].classList.remove('active');if(el)el.classList.add('active')}
+function openSettings(){openTab('settings',null)}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('ainaDark',document.body.classList.contains('dark')?'1':'0')}
+if(localStorage.getItem('ainaDark')=='1')document.body.classList.add('dark');
+function newChat(){var name=prompt('Naam likho');if(!name)return;chats.unshift({name:name,img:'',msgs:[{from:'them',text:'Assalamualaikum'}],unread:0});save();renderList();openChat(0)}
+function openChat(i){current=i;chats[i].unread=0;save();renderList();document.getElementById('main').style.display='none';document.getElementById('chatScreen').style.display='block';document.getElementById('chatName').innerText=chats[i].name;var a=document.getElementById('chatAvatar');a.innerHTML=chats[i].img?'<img src="'+chats[i].img+'">':chats[i].name.charAt(0);renderMsgs()}
+function closeChat(){document.getElementById('chatScreen').style.display='none';document.getElementById('main').style.display='block';renderList()}
+function renderMsgs(){var h='',msgs=chats[current].msgs;for(var i=0;i<msgs.length;i++)h+='<div class="msg '+(msgs[i].from=='me'?'me':'them')+'">'+msgs[i].text+'</div>';document.getElementById('chatBox').innerHTML=h}
+function sendMsg(){var input=document.getElementById('msgInput');if(!input.value)return;chats[current].msgs.push({from:'me',text:input.value});input.value='';save();renderMsgs();document.getElementById('chatStatus').innerText='typing...';setTimeout(function(){chats[current].msgs.push({from:'them',text:replies[Math.floor(Math.random()*replies.length)]});save();renderMsgs();document.getElementById('chatStatus').innerText='online'},1400)}
+renderList();
+</script>
+</body></html>
