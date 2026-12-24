@@ -161,6 +161,6 @@ function endCall(){if(peerCall){try{peerCall.close()}catch(e){}peerCall=null}
 window._incomingCall=null;
 if(localStream)localStream.getTracks().forEach(function(t){t.stop()});localStream=null;
 document.getElementById('callScreen').style.display='none';document.getElementById('remoteVideo').srcObject=null;document.getElementById('localVideo').srcObject=null}
-if(me)startApp();
+function addMsg(m,k){var body=m.img?'<img src="'+m.img+'">':m.audio?'<audio controls src="'+m.audio+'"></audio>':m.text;var t=new Date(m.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});document.getElementById('chatBox').innerHTML+='<div id="m_'+k+'" onclick="delMsg(\''+k+'\',\''+m.from+'\')" class="msg '+(m.from==me.id?'me':'them')+'">'+body+'<div style="font-size:10px;opacity:.6;text-align:right">'+t+'</div></div><div style="clear:both"></div>';window.scrollTo(0,document.body.scrollHeight);}function delMsg(k,f){if(f!=me.id){toast('Sirf apna message delete hoga');return;}if(confirm('Ye message delete karun?'))msgRef.child(k).remove();}var lastRef=null;setInterval(function(){if(msgRef&&msgRef!==lastRef){lastRef=msgRef;msgRef.on('child_removed',function(s){var e=document.getElementById('m_'+s.key);if(e)e.remove();});}},500);if(me)startApp();
 </script>
 </body></html>
