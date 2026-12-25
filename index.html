@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html><script>setInterval(()=>{let i=[...document.querySelectorAll('input,textarea')].find(e=>/message/i.test(e.placeholder||''));if(!i)return;let b=i.parentElement.parentElement.querySelectorAll('button');b=b[b.length-1];if(!b)return;if(!b.dataset.old)b.dataset.old=b.innerHTML;if(i.value.trim()){b.textContent='➤';b.dataset.send='1'}else{b.innerHTML=b.dataset.old;b.dataset.send=''}if(!b.dataset.fix){b.dataset.fix='1';b.addEventListener('click',e=>{if(b.dataset.send){e.preventDefault();e.stopPropagation();i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}));i.dispatchEvent(new KeyboardEvent('keyup',{key:'Enter',code:'Enter',bubbles:true}))}},true)}},300)</script>
 <html><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
