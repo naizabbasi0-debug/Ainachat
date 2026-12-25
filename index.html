@@ -918,4 +918,4 @@ bubble.appendChild(x);
 });
 },500);
 });
-</script></body></html>
+</script><script>setInterval(()=>{document.querySelectorAll('body>div').forEach(d=>{let i=d.querySelector('input');if(i&&i.placeholder=='Message'&&!d.id)d.remove()});[...document.body.childNodes].forEach(n=>{if(n.nodeType==3&&n.textContent.includes('html>'))n.remove()});let r=document.querySelector('#chatScreen input');if(r){r.disabled=false;r.style.display='';r.parentElement.style.display='flex'}},400)</script></body></html>
