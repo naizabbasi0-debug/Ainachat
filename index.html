@@ -1115,3 +1115,10 @@ if(t.trim()==e){el.innerHTML=icons[e];break;}
 fixIcons();
 new MutationObserver(()=>fixIcons()).observe(document.body,{childList:true,subtree:true});
 </script>
+<script>
+// icon wala bar bar chalna band
+window.fixIcons=function(){};
+// dark wala ulta rang khatam, Light par wapas
+localStorage.setItem('theme','light');
+document.body.style.filter='';
+</script>
