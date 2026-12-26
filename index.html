@@ -333,4 +333,44 @@ el('profPhone').innerText=myNum;
 startPeer();show('home')}
 else show('login');
 </script>
-</body></html>
+</body></html><script>
+var imgs=document.querySelectorAll('img');
+for(var i=0;i<imgs.length;i++)
+if(imgs[i].src.indexOf('IMG-')>=0)
+imgs[i].src='https://raw.githubusercontent.com/naizabbasi0-debug/Ainachat/main/IMG-20261226-WA0028.jpg';
+var hasAina=false;
+for(var i=0;i<contacts.length;i++)
+if(contacts[i].n=='Aina AI')hasAina=true;
+if(!hasAina){
+contacts.unshift({n:'Aina AI',p:'AI Assistant',last:'Assalam o Alaikum ustad',time:'',unread:1});
+save()}
+var chatPage=document.createElement('div');
+chatPage.style.cssText='position:fixed;inset:0;background:#ece5dd;z-index:99;display:none;flex-direction:column';
+document.body.appendChild(chatPage);
+openChat=function(i){
+cur=contacts[i];cur.unread=0;save();
+chatPage.innerHTML=
+'<div style="background:#fff;display:flex;align-items:center;gap:10px;padding:12px">'+
+'<span onclick="chatPage.style.display=\'none\';renderChats()" style="font-size:24px">←</span>'+
+'<div class="dp" style="width:42px;height:42px">'+cur.n[0]+'</div>'+
+'<div style="flex:1"><b>'+cur.n+'</b><br><span style="color:#666;font-size:13px">'+(cur.n=='Aina AI'?'online':'')+'</span></div>'+
+'<span onclick="startCall(true)" style="font-size:20px">🎥</span>'+
+'<span onclick="startCall(false)" style="font-size:20px">📞</span></div>'+
+'<div id="myMsgs" style="flex:1;overflow:auto;padding:12px"></div>'+
+'<div class="sendbar"><input id="myInp" placeholder="Message">'+
+'<button onclick="mySend()">➤</button></div>';
+chatPage.style.display='flex';myRender()};
+function myRender(){
+var list=chats[cur.n]||[],h='';
+for(var i=0;i<list.length;i++)
+h+='<div class="'+(list[i].me?'me':'them')+'"><span>'+list[i].t+'</span></div>';
+el('myMsgs').innerHTML=h}
+function mySend(){
+var t=el('myInp').value.trim();if(!t)return;
+el('myInp').value='';
+pushMsg(cur.n,t,1);myRender();
+if(cur.n=='Aina AI')setTimeout(function(){
+pushMsg('Aina AI','Ustad, mein Aina AI hun. Tum ne kaha: '+t,0);myRender()},700);
+else sendPeer(cur.p,{type:'msg',from:myNum,t:t})}
+renderChats();
+</script>
