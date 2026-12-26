@@ -988,3 +988,76 @@ break;
 }
 },true);
 </script>
+<script>
+let oldAlert2=window.alert;
+window.alert=function(m){if(String(m).indexOf('setting save')>-1)return;oldAlert2(m);};
+if(localStorage.getItem('theme')=='dark')document.body.style.filter='invert(1) hue-rotate(180deg)';
+
+let wp=document.createElement('div');
+wp.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10004;font-family:sans-serif;align-items:center;justify-content:center';
+document.body.appendChild(wp);
+function closeWP(){wp.style.display='none';}
+function dialog(html){
+wp.innerHTML='<div style="background:#fff;width:86%;max-width:340px;border-radius:18px;padding:22px;color:#111;box-shadow:0 8px 30px rgba(0,0,0,.3)">'+html+'</div>';
+wp.style.display='flex';
+}
+function radioRow(label,val,sel){
+return '<div class="rrow" data-v="'+val+'" style="display:flex;align-items:center;gap:16px;padding:13px 2px;cursor:pointer;font-size:16px">'+
+'<span class="rc" style="width:21px;height:21px;border-radius:50%;border:2px solid '+(sel?'#008069':'#8696a0')+';display:flex;align-items:center;justify-content:center">'+
+(sel?'<span style="width:11px;height:11px;border-radius:50%;background:#008069"></span>':'')+'</span>'+label+'</div>';
+}
+function doThemePro(){
+let sel=localStorage.getItem('theme')||'light';
+function draw(){
+dialog('<div style="font-size:19px;font-weight:bold;margin-bottom:10px">Choose theme</div>'+
+radioRow('Light','light',sel=='light')+radioRow('Dark','dark',sel=='dark')+
+'<div style="display:flex;justify-content:flex-end;gap:26px;margin-top:16px;font-weight:bold;color:#008069"><span id="tCancel" style="cursor:pointer">Cancel</span><span id="tOk" style="cursor:pointer">OK</span></div>');
+wp.querySelectorAll('.rrow').forEach(r=>r.onclick=()=>{sel=r.dataset.v;draw();});
+document.getElementById('tCancel').onclick=closeWP;
+document.getElementById('tOk').onclick=()=>{
+localStorage.setItem('theme',sel);
+document.body.style.filter=sel=='dark'?'invert(1) hue-rotate(180deg)':'';
+closeWP();
+};
+}
+draw();
+}
+function doWallpaperPro(){
+let cur=localStorage.getItem('wallpaper')||'#ece5dd';
+let colors=[['Default','#ece5dd'],['Hara','#d9fdd3'],['Neela','#dbeafe'],['Gulabi','#fce7f3'],['Peela','#fef9c3'],['Safed','#ffffff'],['Jamni','#ede9fe'],['Narangi','#ffedd5']];
+function draw(){
+dialog('<div style="font-size:19px;font-weight:bold;margin-bottom:14px">Chat wallpaper</div>'+
+'<div style="background:'+cur+';border-radius:12px;padding:14px;margin-bottom:16px">'+
+'<div style="background:#fff;border-radius:8px;padding:7px 10px;width:62%;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.15)">Assalamualaikum 👋</div>'+
+'<div style="background:#d9fdd3;border-radius:8px;padding:7px 10px;width:62%;margin:8px 0 0 auto;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.15)">Walaikum assalam ✓✓</div></div>'+
+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
+colors.map(c=>'<div class="tile" data-c="'+c[1]+'" style="height:52px;border-radius:10px;background:'+c[1]+';border:'+(cur==c[1]?'3px solid #008069':'1px solid #ccc')+';cursor:pointer"></div>').join('')+'</div>'+
+'<div style="display:flex;justify-content:flex-end;gap:26px;margin-top:18px;font-weight:bold;color:#008069"><span id="wCancel" style="cursor:pointer">Cancel</span><span id="wOk" style="cursor:pointer">Set wallpaper</span></div>');
+wp.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{cur=t.dataset.c;draw();});
+document.getElementById('wCancel').onclick=closeWP;
+document.getElementById('wOk').onclick=()=>{
+localStorage.setItem('wallpaper',cur);
+let m=document.getElementById('msgs');if(m)m.style.background=cur;
+closeWP();
+};
+}
+draw();
+}
+function doClearPro(){
+dialog('<div style="font-size:18px;line-height:1.45">Clear this chat?</div>'+
+'<div style="color:#667781;font-size:14px;margin-top:8px">Sab messages mit jayenge. Ye wapas nahi ayenge.</div>'+
+'<div style="display:flex;justify-content:flex-end;gap:26px;margin-top:20px;font-weight:bold;color:#008069"><span id="cCancel" style="cursor:pointer">Cancel</span><span id="cOk" style="cursor:pointer">Clear chat</span></div>');
+document.getElementById('cCancel').onclick=closeWP;
+document.getElementById('cOk').onclick=()=>{
+let m=document.getElementById('msgs');if(m)m.innerHTML='';
+closeWP();
+};
+}
+document.addEventListener('click',function(e){
+let t=e.target.innerText||'';
+if(t.length>120)return;
+if(t.indexOf('Theme')>-1)setTimeout(doThemePro,80);
+else if(t.indexOf('Wallpaper')>-1)setTimeout(doWallpaperPro,80);
+else if(t.indexOf('Clear all chats')>-1)setTimeout(doClearPro,80);
+},true);
+</script>
