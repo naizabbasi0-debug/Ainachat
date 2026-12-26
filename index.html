@@ -1352,3 +1352,17 @@ let s=document.getElementById('splash');
 if(s)s.style.display='none';
 },2200);
 </script>
+<script>
+setTimeout(function(){
+document.querySelectorAll('img').forEach(function(im){
+if(im.offsetWidth>150){
+let p=im;
+while(p&&p!==document.body){
+if(getComputedStyle(p).position==='fixed'){p.style.display='none';return;}
+p=p.parentNode;
+}
+im.style.display='none';
+}
+});
+},2000);
+</script>
