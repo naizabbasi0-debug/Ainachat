@@ -1061,3 +1061,57 @@ else if(t.indexOf('Wallpaper')>-1)setTimeout(doWallpaperPro,80);
 else if(t.indexOf('Clear all chats')>-1)setTimeout(doClearPro,80);
 },true);
 </script>
+<style>*{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<script>
+// 1) Har setting ka apna naam
+window.showToggle=function(title,desc,key){
+let labels={'Security notifications':'Show notifications','Disappearing messages':'Disappearing messages','Last seen and online':'Last seen and online','Message tone':'Play message tone','Call tone':'Play call tone','Auto-download':'Auto-download media'};
+let on=localStorage.getItem(key)!='off';
+let tp=document.querySelectorAll('body>div')[0];
+document.querySelectorAll('body>div').forEach(d=>{if(d.style.zIndex=='10002')tp=d;});
+function draw(){
+tp.innerHTML='<div style="padding:16px 18px;font-size:22px;font-weight:bold"><span id="tBack2" style="cursor:pointer;margin-right:22px">←</span>'+title+'</div>'+
+'<div style="display:flex;align-items:center;gap:16px;padding:20px 18px"><div style="flex:1"><div style="font-size:17px">'+(labels[title]||title)+'</div><div style="color:#667781;font-size:14px;margin-top:5px">'+desc+'</div></div>'+
+'<div id="sw2" style="width:52px;height:30px;border-radius:20px;cursor:pointer;background:'+(on?'#008069':'#cbd5d1')+';position:relative;flex-shrink:0"><div style="width:24px;height:24px;border-radius:50%;background:#fff;position:absolute;top:3px;left:'+(on?'25px':'3px')+';transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div></div></div>';
+tp.style.display='block';
+document.getElementById('tBack2').onclick=()=>tp.style.display='none';
+document.getElementById('sw2').onclick=()=>{on=!on;localStorage.setItem(key,on?'on':'off');draw();};
+}
+draw();
+};
+// 2) Professional line icon, emoji khatam
+function svg(p){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#54656f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle">'+p+'</svg>';}
+let icons={
+'🔑':svg('<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.2 2.2"/>'),
+'🔒':svg('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>'),
+'💬':svg('<path d="M21 11.5a8.5 8.5 0 01-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1121 11.5z"/>'),
+'🔔':svg('<path d="M18 16H6c1.2-1.6 2-3 2-6a4 4 0 018 0c0 3 .8 4.4 2 6z"/><path d="M10 19a2.2 2.2 0 004 0"/>'),
+'💾':svg('<ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-13M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"/>'),
+'❓':svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1112 12v1.5"/><circle cx="12" cy="17" r=".6" fill="#54656f"/>'),
+'🛡️':svg('<path d="M12 3l7 2.5V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.5z"/>'),
+'📱':svg('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'),
+'🚫':svg('<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>'),
+'⏳':svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+'👁️':svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
+'🌙':svg('<path d="M20 14.5A8.5 8.5 0 1110 4a7 7 0 0010 10.5z"/>'),
+'🖼️':svg('<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 3.5 3.5L16 12l4.5 4.5"/>'),
+'🗑️':svg('<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>'),
+'📊':svg('<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>'),
+'⬇️':svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+'👤':svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0115 0"/>'),
+'ℹ️':svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="#54656f"/>'),
+'📞':svg('<path d="M5 4h4l1.5 4.5L8 10a12 12 0 006 6l1.5-2.5L20 15v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'),
+'📷':svg('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')
+};
+function fixIcons(){
+document.querySelectorAll('div,span').forEach(el=>{
+if(el.children.length)return;
+let t=el.innerText||'';
+for(let e in icons){
+if(t.trim()==e){el.innerHTML=icons[e];break;}
+}
+});
+}
+fixIcons();
+new MutationObserver(()=>fixIcons()).observe(document.body,{childList:true,subtree:true});
+</script>
