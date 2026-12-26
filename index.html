@@ -656,4 +656,27 @@ var list=chats[before];
 var last=list[list.length-1];
 if(last)last.seen=0;
 save();myRender()}};
+  </script><script>
+var logoSvg=
+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+
+'<circle cx="50" cy="50" r="48" fill="#25D366"/>'+
+'<path d="M50 18a30 30 0 1 0 18 54L82 76l-5-13A30 30 0 0 0 50 18z" fill="#fff"/>'+
+'<text x="50" y="62" font-size="34" font-family="Arial" font-weight="bold" fill="#008069" text-anchor="middle">A</text></svg>';
+var logoUrl='data:image/svg+xml;utf8,'+encodeURIComponent(logoSvg);
+var allImgs=document.querySelectorAll('img');
+for(var i=0;i<allImgs.length;i++)
+if(allImgs[i].src.indexOf('IMG-')>=0||allImgs[i].src.indexOf('raw.github')>=0)
+allImgs[i].src=logoUrl;
+var fav=document.createElement('link');
+fav.rel='icon';fav.href=logoUrl;
+document.head.appendChild(fav);
+var touch=document.createElement('link');
+touch.rel='apple-touch-icon';touch.href=logoUrl;
+document.head.appendChild(touch);
+document.title='AinaChat';
+setInterval(function(){
+var im=document.querySelectorAll('img');
+for(var i=0;i<im.length;i++)
+if(im[i].src.indexOf('IMG-')>=0)
+im[i].src=logoUrl},1000);
   </script>
