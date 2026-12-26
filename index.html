@@ -679,4 +679,16 @@ var im=document.querySelectorAll('img');
 for(var i=0;i<im.length;i++)
 if(im[i].src.indexOf('IMG-')>=0)
 im[i].src=logoUrl},1000);
+  </script><script>
+var myLogo='IMG-20261226-WA0067.jpg';
+var allImgs=document.querySelectorAll('img');
+for(var i=0;i<allImgs.length;i++)
+allImgs[i].src=myLogo;
+var fav=document.querySelector('link[rel=icon]');
+if(fav)fav.href=myLogo;
+var splash=document.createElement('div');
+splash.style.cssText='position:fixed;inset:0;background:#fff;z-index:200;display:flex;align-items:center;justify-content:center';
+splash.innerHTML='<img src="'+myLogo+'" style="width:82%;max-width:380px;border-radius:24px">';
+document.body.appendChild(splash);
+setTimeout(function(){splash.style.display='none'},2200);
   </script>
