@@ -1405,3 +1405,27 @@ document.addEventListener('click',e=>{
  if(PAGES[t])openPage(t);
 },true);
 </script>
+<script>
+PAGES['Help centre']=[
+['Call nahi lag rahi?','Dono taraf internet on rakho, phir dobara call karo'],
+['Msg nahi ja raha?','Internet check karo, msg ke sath ✓ ana chahiye'],
+['Photo kaise bhejun?','Chat mein 📎 dabao, phir Photo chuno'],
+['Msg copy ya delete kaise karun?','Msg ko daba kar rakho, upar Copy aur Delete aye ga'],
+['Status kaise lagaun?','Neeche Updates dabao, phir Add status'],
+['Group kaise banaun?','Upar 3 dot dabao, phir New group'],
+['Dark mode kaise karun?','Settings > Chats > Theme > Dark']
+];
+PAGES['Help']=[
+['Help centre','Madad lo'],
+['Contact us','Nahiz Abbasi se rabta karo'],
+['Terms and Privacy Policy','AinaChat ke usool'],
+['App info','AinaChat version 1.0']
+];
+let oldOpen=openPage;
+openPage=function(t){
+ oldOpen(t);
+ if(t=='Help centre'){
+  sub.querySelector('h2').innerHTML='<span onclick="sub.style.display=\'none\'">⬅️</span> AinaChat Help Centre';
+ }
+};
+</script>
