@@ -1335,3 +1335,20 @@ b.appendChild(btn);
 }
 },2500);
 </script>
+<script>
+setTimeout(function(){
+document.querySelectorAll('div').forEach(function(el){
+let t=el.innerText||'';
+if(t.indexOf('Nahiz Abbasi')>-1&&t.indexOf('Made in Pakistan')>-1&&t.length<120){
+let p=el;
+while(p&&p!==document.body){
+if(getComputedStyle(p).position==='fixed'||p.id.toLowerCase().indexOf('splash')>-1){p.style.display='none';break;}
+p=p.parentNode;
+}
+el.style.display='none';
+}
+});
+let s=document.getElementById('splash');
+if(s)s.style.display='none';
+},2200);
+</script>
