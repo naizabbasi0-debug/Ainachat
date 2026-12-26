@@ -1305,3 +1305,33 @@ allUsers[id]=1;updateTotal();
 }catch(e){}
 setInterval(updateTotal,2000);
 </script>
+<script>
+// purane saare bar bar chalne walay band
+for(let i=1;i<10000;i++){clearInterval(i);}
+// halka wala: sirf badge aur reply button, wo bhi aram se
+let badgeEl=null;
+setInterval(function(){
+if(!badgeEl||!document.body.contains(badgeEl)){
+badgeEl=null;
+document.querySelectorAll('div,span').forEach(function(el){
+if(!badgeEl&&el.children.length===0&&el.innerText&&el.innerText.indexOf('log use kar rahe hain')>-1)badgeEl=el;
+});
+}
+if(badgeEl&&window.allUsers){
+let t=Object.keys(window.allUsers).length+' log use kar rahe hain';
+if(badgeEl.innerText!==t)badgeEl.innerText=t;
+}
+let m=document.getElementById('msgs');
+if(m&&m.offsetParent!==null){
+Array.from(m.children).forEach(function(b){
+if(b.dataset.rBtn||!b.innerText.trim())return;
+b.dataset.rBtn='1';b.style.position='relative';
+let btn=document.createElement('span');
+btn.innerText='↩';
+btn.style.cssText='position:absolute;top:-8px;right:-6px;background:#fff;color:#008069;border:1px solid #ddd;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;z-index:5';
+btn.onclick=function(e){e.stopPropagation();if(window.setReply)setReply(b.innerText.replace('↩','').trim());};
+b.appendChild(btn);
+});
+}
+},2500);
+</script>
