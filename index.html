@@ -283,4 +283,16 @@ el('chatName').parentNode.appendChild(s)}
 el('onlineTxt').innerText='';checkPresence()};
 setInterval(checkPresence,8000);
 setTimeout(checkPresence,2000);
+</script><script>
+contacts=[{n:'Aina AI',p:''},{n:'Junaid',p:'03001234567'}];
+renderChats=function(){var h='';
+for(var i=0;i<contacts.length;i++){
+h+='<div class="row" onclick="openChat(\''+contacts[i].n+'\')">';
+h+='<div class="dp">'+contacts[i].n[0]+'</div>';
+h+='<div><b>'+contacts[i].n+'</b><br><span>'+(contacts[i].p||'AI Assistant')+'</span></div></div>'}
+el('chatList').innerHTML=h};
+addContact=function(){var n=prompt('Name');if(!n)return;
+var p=prompt('Number');contacts.push({n:n,p:p||''});
+saveContacts();renderChats()};
+renderChats();
 </script>
