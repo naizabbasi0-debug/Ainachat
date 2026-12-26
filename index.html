@@ -472,4 +472,58 @@ callPage.innerHTML='<h2 style="margin-top:40px">Call</h2>'+
 callPage.style.display='block';
 el('localV').srcObject=s;
 call.on('stream',function(rs){el('remoteV').srcObject=rs})})});
+</script><script>
+startCall=function(video){
+callPage.innerHTML='<h2 style="margin-top:40px">'+cur.n+'</h2>'+
+'<p id="callTxt">'+(video?'Video call':'Audio call')+' ja rahi hai...</p>'+
+'<video id="remoteV" autoplay playsinline style="width:100%;height:52vh;background:#000"></video>'+
+'<video id="localV" autoplay muted playsinline style="width:110px;position:absolute;right:12px;top:110px;border-radius:10px"></video>'+
+'<br><button onclick="endCall()" style="background:red;color:#fff;border:0;width:64px;height:64px;border-radius:50%;font-size:26px">📞</button>';
+callPage.style.display='block';
+navigator.mediaDevices.getUserMedia({audio:true,video:video})
+.then(function(s){
+myStream=s;el('localV').srcObject=s;
+if(!cur.p||cur.n=='Aina AI'){
+el('callTxt').innerText='Is bande ka number nahi hai ustad, dusre mobile par app kholo to call lage gi';
+return}
+if(!peer)initPeer();
+setTimeout(function(){
+myCall=peer.call('ainachat'+cur.p,s);
+if(myCall){
+myCall.on('stream',function(rs){
+el('remoteV').srcObject=rs;
+el('callTxt').innerText='Call lag gayi ✅'});
+myCall.on('close',endCall)}},800)})
+.catch(function(){
+el('callTxt').innerText='Camera ya mic ki ijazat do ustad'})};
+var rec=null,chunks=[];
+setInterval(function(){
+var inp=el('myInp');
+if(inp&&!el('micBtn')){
+var b=document.createElement('button');
+b.id='micBtn';b.innerText='🎤';
+b.style.cssText='border:0;background:#008069;color:#fff;width:46px;height:46px;border-radius:50%;font-size:20px';
+b.onclick=voiceMsg;
+inp.parentNode.insertBefore(b,inp.nextSibling)}},500);
+function voiceMsg(){
+if(rec&&rec.state=='recording'){rec.stop();return}
+navigator.mediaDevices.getUserMedia({audio:true})
+.then(function(s){
+rec=new MediaRecorder(s);chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+el('micBtn').innerText='🎤';
+s.getTracks().forEach(function(t){t.stop()});
+var blob=new Blob(chunks,{type:'audio/webm'});
+var fr=new FileReader();
+fr.onload=function(){
+var h='🎤 <audio controls src="'+fr.result+'"></audio>';
+pushMsg(cur.n,h,1);myRender();
+if(cur.n!='Aina AI')
+sendPeer(cur.p,{type:'msg',from:myNum,t:h})};
+fr.readAsDataURL(blob)};
+rec.start();
+el('micBtn').innerText='⏹';
+alert('Bolna shuru karo ustad, khatam ho to ⏹ dabana')})
+.catch(function(){alert('Mic ki ijazat do ustad')})}
 </script>
