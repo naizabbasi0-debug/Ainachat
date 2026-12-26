@@ -1473,3 +1473,21 @@ if(!localStorage.getItem('saafV1')){
  location.reload();
 }
 </script>
+<script>
+document.addEventListener('click',e=>{
+ let r=e.target.closest('.row');if(!r)return;
+ let t=r.innerText||'';
+ if(t.indexOf('Aina AI')<0&&t.indexOf('aba jan')<0)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(!me){me=(prompt('Apna mobile number likho')||'').replace(/\D/g,'');myName=prompt('Apna naam likho')||'Nahiz';localStorage.setItem('fbNum',me);localStorage.setItem('fbName',myName);db.ref('users/'+me).set({name:myName,num:me})}
+ fbBox.style.display='block';
+ if(t.indexOf('Aina AI')>=0){
+  other='aina';fbTitle.textContent='Aina AI';fbList.style.display='none';fbMsgs.style.display='block';fbSend.style.display='block';
+  fbMsgs.innerHTML='<div style="margin:6px"><span style="display:inline-block;padding:10px 14px;border-radius:14px;background:#fff">Assalam o Alaikum ustad, main Aina AI hun</span></div>';
+  fbGo.onclick=()=>{let v=fbIn.value.trim();if(!v)return;fbMsgs.innerHTML+='<div style="text-align:right;margin:6px"><span style="display:inline-block;padding:10px 14px;border-radius:14px;background:#dcf8c6">'+v+'</span></div><div style="margin:6px"><span style="display:inline-block;padding:10px 14px;border-radius:14px;background:#fff">Ustad, tum ne kaha: '+v+'</span></div>';fbIn.value=''};
+ }else{
+  let num=(t.match(/\d{10,}/)||['03075517711'])[0];
+  fbGo.onclick=sendM;openChat(num,'aba jan');
+ }
+},true);
+</script>
