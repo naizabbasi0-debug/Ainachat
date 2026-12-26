@@ -1208,3 +1208,71 @@ if(Date.now()-lastType<900)return;lastType=Date.now();
 let c=findConn();if(c&&c.open)c.send('__typing__');
 },true);
               </script>
+<script>
+// 1) Tune message ke bad
+let toneBlockUntil=0;
+let oldPlay=HTMLAudioElement.prototype.play;
+HTMLAudioElement.prototype.play=function(){
+if(Date.now()<toneBlockUntil)return Promise.resolve();
+return oldPlay.apply(this,arguments);
+};
+function beep(){
+try{
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+let o=ctx.createOscillator(),g=ctx.createGain();
+o.frequency.value=880;g.gain.value=.08;
+o.connect(g);g.connect(ctx.destination);
+o.start();o.stop(ctx.currentTime+.15);
+}catch(e){}
+}
+// 2) Reply / mention
+let replyText='';
+let replyBar=document.createElement('div');
+replyBar.style.cssText='display:none;background:#f0f2f5;padding:8px 12px;border-left:4px solid #008069;font-size:14px;color:#333;position:relative';
+document.body.appendChild(replyBar);
+function setReply(txt){
+replyText=txt;
+replyBar.innerHTML='<b style="color:#008069">Reply</b><br>'+txt.slice(0,80)+'<span id="rClose" style="position:absolute;right:12px;top:8px;cursor:pointer;font-size:18px">✕</span>';
+replyBar.style.display='block';
+let inp=document.querySelector('#chatScreen input, input[placeholder*="Message"], input[placeholder*="message"]');
+if(inp){inp.parentNode.parentNode.insertBefore(replyBar,inp.parentNode);inp.focus();}
+document.getElementById('rClose').onclick=()=>{replyText='';replyBar.style.display='none';};
+}
+let sx=0,pressTimer=null;
+document.addEventListener('touchstart',function(e){
+let b=e.target.closest('#msgs > div');if(!b)return;
+sx=e.touches[0].clientX;
+pressTimer=setTimeout(()=>setReply(b.innerText.trim()),550);
+},true);
+document.addEventListener('touchend',function(e){
+clearTimeout(pressTimer);
+let b=e.target.closest('#msgs > div');if(!b)return;
+let dx=e.changedTouches[0].clientX-sx;
+if(dx>60)setReply(b.innerText.trim());
+},true);
+// bhejte waqt reply chipkana
+document.addEventListener('click',function(e){
+if(!replyText)return;
+let inp=document.querySelector('input[placeholder*="Message"], input[placeholder*="message"]');
+if(!inp||!inp.value.trim())return;
+if(e.target.closest('#msgs'))return;
+inp.value='↩ '+replyText.slice(0,80)+'\n---\n'+inp.value;
+replyText='';replyBar.style.display='none';
+},true);
+// ane walay message mein reply wala hissa alag dikhana + tune bad mein
+let oldAdd2=window.addMsg;
+if(oldAdd2)window.addMsg=function(txt,who){
+toneBlockUntil=Date.now()+300;
+let r=oldAdd2(txt,who);
+let m=document.getElementById('msgs');
+if(m&&typeof txt=='string'&&txt.indexOf('\n---\n')>-1){
+let last=m.lastElementChild;
+if(last){
+let p=txt.split('\n---\n');
+last.innerHTML='<div style="background:rgba(0,0,0,.06);border-left:4px solid #008069;border-radius:6px;padding:6px 8px;margin-bottom:5px;font-size:13px;color:#555">'+p[0].replace('↩ ','')+'</div>'+p.slice(1).join('<br>');
+}
+}
+if(who=='in'||who=='left')setTimeout(beep,50);
+return r;
+};
+</script>
