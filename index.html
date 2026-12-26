@@ -795,4 +795,25 @@ function rejectCall(){
 ringStop();
 if(window.incomingCall)window.incomingCall.close();
 callPage.style.display='none'}
+  </script><script>
+for(var i=0;i<contacts.length;i++){
+if(!contacts[i].p&&/^[0-9]+$/.test(contacts[i].n))
+contacts[i].p=contacts[i].n;
+if(contacts[i].last){
+if(contacts[i].last.indexOf('<audio')>=0)
+contacts[i].last='🎤 Voice message';
+if(contacts[i].last.indexOf('<video')>=0)
+contacts[i].last='📹 Video';
+if(contacts[i].last.indexOf('<img')>=0)
+contacts[i].last='📷 Photo'}}
+save();renderChats();
+var oldPush2=pushMsg;
+pushMsg=function(n,t,me){
+oldPush2(n,t,me);
+for(var i=0;i<contacts.length;i++)
+if(contacts[i].n==n){
+if(t.indexOf('<audio')>=0)contacts[i].last='🎤 Voice message';
+if(t.indexOf('<video')>=0)contacts[i].last='📹 Video';
+if(t.indexOf('<img')>=0)contacts[i].last='📷 Photo'}
+save()};
   </script>
