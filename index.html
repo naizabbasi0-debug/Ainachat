@@ -826,3 +826,53 @@ localStorage.setItem('ainaCounted','1');
 document.getElementById('uc').innerText='👥 '+d.count+' log use kar rahe hain';
 }).catch(()=>{document.getElementById('uc').style.display='none'});
 </script>
+<script>
+fetch('https://api.counterapi.dev/v1/ainachat-naiz/users/up').then(r=>r.json()).then(d=>{
+let n=(d.data&&d.data.up_count)||d.count||1;
+document.getElementById('uc').innerText='👥 '+n+' log use kar rahe hain';
+}).catch(()=>{});
+let panel=document.createElement('div');
+panel.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:10000;padding:16px;overflow:auto;font-family:sans-serif';
+document.body.appendChild(panel);
+function openPanel(title,html){
+panel.innerHTML='<div style="display:flex;align-items:center;gap:16px"><span id="backBtn" style="font-size:24px;cursor:pointer">←</span><h2 style="margin:0">'+title+'</h2></div><hr>'+html;
+panel.style.display='block';
+document.getElementById('backBtn').onclick=()=>panel.style.display='none';
+}
+function btn(t){return '<div class="mbtn" style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+t+'</div>'}
+function listItems(key){
+let a=JSON.parse(localStorage.getItem(key)||'[]');
+return a.length?a.map(x=>btn('• '+x)).join(''):'<p style="color:#888">Abhi kuch nahi hai</p>';
+}
+function addItem(key,label){
+let v=prompt(label); if(!v)return;
+let a=JSON.parse(localStorage.getItem(key)||'[]'); a.push(v);
+localStorage.setItem(key,JSON.stringify(a)); alert('Ban gaya: '+v); panel.style.display='none';
+}
+let actions={
+'New group':()=>{openPanel('New group',btn('➕ Group banao')+listItems('groups'));
+panel.querySelector('.mbtn').onclick=()=>addItem('groups','Group ka naam likho');},
+'New community':()=>{openPanel('New community',btn('➕ Community banao')+listItems('communities'));
+panel.querySelector('.mbtn').onclick=()=>addItem('communities','Community ka naam likho');},
+'Broadcast lists':()=>{openPanel('Broadcast lists',btn('➕ Nayi list banao')+btn('📢 Sab ko message bhejo')+listItems('broadcast'));
+let b=panel.querySelectorAll('.mbtn');
+b[0].onclick=()=>addItem('broadcast','List ka naam likho');
+b[1].onclick=()=>{let m=prompt('Message likho'); if(m)alert('Message bhej diya: '+m);};},
+'Linked devices':()=>{openPanel('Linked devices',btn('💻 Ye mobile linked hai')+btn('➕ Naya device link karo'));
+panel.querySelectorAll('.mbtn')[1].onclick=()=>alert('Code: '+Math.floor(1000+Math.random()*9000));},
+'Starred':()=>openPanel('Starred messages',listItems('starred')),
+'Read all':()=>{document.querySelectorAll('*').forEach(e=>e.style.fontWeight='normal');alert('Sab chats read ho gayi ✅');},
+'Events':()=>{openPanel('Events',btn('➕ Event banao')+listItems('events'));
+panel.querySelector('.mbtn').onclick=()=>addItem('events','Event ka naam aur date likho');},
+'Settings':()=>{openPanel('Settings',btn('👤 Profile naam badlo')+btn('🌙 Dark mode on/off')+btn('🔔 Notifications on/off')+btn('ℹ️ AinaChat version 1.0'));
+let b=panel.querySelectorAll('.mbtn');
+b[0].onclick=()=>{let n=prompt('Apna naam likho'); if(n){localStorage.setItem('myName',n);alert('Naam ho gaya: '+n);}};
+b[1].onclick=()=>{let d=document.body.style.background=='rgb(17, 17, 17)';document.body.style.background=d?'#fff':'#111';document.body.style.color=d?'#000':'#fff';};
+b[2].onclick=()=>alert('Notifications setting save ho gayi ✅');
+b[3].onclick=()=>alert('AinaChat v1.0\nBanaya: Nahiz Abbasi');}
+};
+document.addEventListener('click',function(e){
+let t=e.target.innerText&&e.target.innerText.trim();
+if(actions[t]){e.preventDefault();actions[t]();}
+},true);
+                             </script>
