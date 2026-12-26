@@ -1308,3 +1308,10 @@ setInterval(updateTotal,2000);
 <script>
 setInterval(function(){try{if(cur&&cur.p&&peer){var id='ainachat'+cur.p;if(!conns[id]||!conns[id].open){var c=peer.connect(id);conns[id]=c;c.on('data',function(d){receiveData(d)});}}}catch(e){}},1000);
 </script>
+<script>
+var sp=document.createElement('div');
+sp.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center';
+sp.innerHTML='<div style="font-size:44px;font-weight:bold;color:#008069">AinaChat</div><div style="margin-top:8px;color:#555">Made in Pakistan 🇵🇰</div><div style="margin-top:4px;color:#888">Nahiz Abbasi</div>';
+document.body.appendChild(sp);
+setTimeout(function(){sp.remove()},2200);
+</script>
