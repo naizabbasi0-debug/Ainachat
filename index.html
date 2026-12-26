@@ -1,356 +1,336 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>AinaChat</title>
+<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AinaChat</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#ece5dd}
-.screen{display:none;height:100vh;flex-direction:column}.active{display:flex}
-.top{background:#075e54;color:#fff;padding:15px;font-size:20px;font-weight:bold;display:flex;justify-content:space-between;position:relative}
-.center{flex:1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.logo{width:90px;height:90px;border-radius:50%;background:#25d366;color:#fff;font-size:45px;display:flex;align-items:center;justify-content:center;margin-bottom:15px}
-input,select{width:100%;max-width:340px;padding:14px;border:1px solid #ccc;border-radius:8px;margin:10px 0;font-size:17px}
-.btn{width:100%;max-width:340px;padding:14px;border:0;border-radius:24px;background:#25d366;color:#fff;font-weight:bold;margin:8px 0}
-.list{flex:1;overflow:auto;background:#fff}.row{display:flex;gap:12px;align-items:center;padding:14px;border-bottom:1px solid #eee;cursor:pointer}
-.dp{width:52px;height:52px;border-radius:50%;background:#128c7e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;flex:none;overflow:hidden}
-.dp img{width:100%;height:100%;object-fit:cover}.row span{color:#777;font-size:14px;display:block}
-.nav{display:flex;background:#075e54;color:#fff}.nav div{flex:1;text-align:center;padding:11px 2px;font-size:13px;cursor:pointer}
-.card{background:#fff;margin:12px;padding:16px;border-radius:12px;box-shadow:0 1px 4px #ccc}.card h3{color:#075e54;margin-bottom:8px}
-.lang{display:flex;gap:8px}.lang button{flex:1;padding:12px;border:0;border-radius:20px;background:#dcf8c6;font-weight:bold}
-#msgs{flex:1;overflow:auto;padding:12px}.msg{max-width:78%;background:#fff;padding:10px;border-radius:10px;margin:7px 0;width:fit-content}
-.me{margin-inline-start:auto;background:#dcf8c6}.msg img,.msg video{max-width:220px;border-radius:8px}
-.send{display:flex;gap:6px;padding:8px;background:#f0f0f0}.send input{flex:1;margin:0;border-radius:24px;max-width:none}
-.icon{width:46px;height:46px;border-radius:50%;border:0;background:#128c7e;color:#fff;font-size:19px;flex:none}
-#cam{width:100%;height:65vh;background:#000;object-fit:cover}
-#search{max-width:none;margin:10px;width:calc(100% - 20px);border-radius:24px;background:#f0f2f5;border:0}
-#fab{position:fixed;bottom:78px;inset-inline-end:18px;width:58px;height:58px;border-radius:16px;border:0;background:#25d366;color:#fff;font-size:30px;z-index:5}
-#menu{display:none;position:absolute;top:52px;inset-inline-end:8px;background:#fff;color:#111;border-radius:10px;box-shadow:0 2px 10px #999;z-index:9;min-width:210px}
-#menu div{padding:13px 16px;font-size:16px;font-weight:normal;cursor:pointer}
-.big{width:130px;height:130px;border-radius:50%;background:#128c7e;color:#fff;font-size:55px;display:flex;align-items:center;justify-content:center;margin:18px auto;overflow:hidden}
-.big img{width:100%;height:100%;object-fit:cover}.pad{padding:18px}
-.sw{margin-inline-start:auto;width:24px;height:24px;flex:none}
-.dark .list,.dark .center{background:#111;color:#fff}.dark .card{background:#222;color:#fff}
-</style>
-<script>
-function show(id){var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.remove('active');document.getElementById(id).classList.add('active');var m=document.getElementById('menu');if(m)m.style.display='none'}
-function verify(){var c=document.getElementById('code');if(c.value!='1234'){c.value='';c.placeholder='1234';return}try{localStorage.setItem('login','1')}catch(e){}show('home')}
-</script></head><body>
-<div id="login" class="screen active"><div class="top">AinaChat</div><div class="center">
-<div class="logo">A</div><h2 data-k="welcome">Welcome to AinaChat</h2><p data-k="enterNum">Enter your phone number</p>
-<input id="num" type="tel" placeholder="03xx xxxxxxx"><button class="btn" data-k="next" onclick="show('otp')">NEXT</button></div></div>
-<div id="otp" class="screen"><div class="top">AinaChat</div><div class="center">
-<h2 data-k="otp">Enter OTP Code</h2><p><span data-k="testCode">Test code:</span> <b>1234</b></p><input id="code" type="number" placeholder="1234">
-<button class="btn" data-k="verify" onclick="verify()">VERIFY</button></div></div>
-<div id="home" class="screen"><div class="top"><span>AinaChat</span><span onclick="toggleMenu()">⋮</span><div id="menu"></div></div>
-<input id="search" placeholder="Search" oninput="renderChats()">
-<div class="list" id="chatList"></div><button id="fab" onclick="addContact()">+</button><div class="nav" id="nav"></div></div>
-<div id="more" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="more">More</span></span></div><div class="list">
-<div class="card"><h3>🌐 <span data-k="language">Language</span></h3><div class="lang">
-<button onclick="setLang('en')">English (US)</button><button onclick="setLang('ur')">اردو</button><button onclick="setLang('ar')">العربية</button></div></div>
-<div class="card"><h3>🌤️ <span data-k="weather">Weather - Islamabad</span></h3><p id="weather">...</p></div>
-<div class="card"><h3>🎉 <span data-k="festivals">Upcoming Festivals</span></h3><p id="fest">🌙 Ramadan<br>🎉 Eid al-Fitr<br>🐐 Eid al-Adha<br>🕌 Mawlid</p></div>
-<div class="card"><h3>⚠️ <span data-k="quake">Earthquake Alert</span></h3><p id="quakeTxt">...</p></div></div></div>
-<div id="status" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="status">Status</span></span></div><div class="list">
-<div class="row" onclick="document.getElementById('statusFile').click()"><div class="dp">+</div><div><b data-k="myStatus">My Status</b><span data-k="addStatus">Add photo or video</span></div></div>
-<div id="statusBox"></div><input id="statusFile" type="file" accept="image/*,video/*" hidden onchange="addStatus(this)"></div></div>
-<div id="calls" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="calls">Calls</span></span></div><div class="list" id="callList"></div></div>
-<div id="settings" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="settings">Settings</span></span></div><div class="list">
-<div class="big" id="bigDp" onclick="show('profile')">N</div><div id="setList"></div></div></div>
-<div id="detail" class="screen"><div class="top"><span onclick="show(backTo)">← <span id="dTitle"></span></span></div>
-<div class="list"><div class="pad" id="dBody"></div></div></div><div id="profile" class="screen"><div class="top"><span onclick="show('settings')">← <span data-k="profile">Profile</span></span></div><div class="list">
-<div class="big" id="profDp" onclick="document.getElementById('dpFile').click()">📷</div>
-<input id="dpFile" type="file" accept="image/*" hidden onchange="setDp(this)">
-<div class="pad"><label data-k="name">Name</label><input id="pName" value="Nahiz Abbasi">
-<label data-k="about">About</label><input id="pAbout" value="Hey there!">
-<label data-k="username">Username</label><input id="pUser" placeholder="@username">
-<label data-k="phone">Phone</label><input id="pPhone" placeholder="03xx xxxxxxx">
-<label data-k="links">Links</label><input id="pLink" placeholder="https://">
-<button class="btn" data-k="save" onclick="saveProfile()">SAVE</button><p id="saved"></p></div></div></div>
-<div id="chat" class="screen"><div class="top"><span onclick="show('home')">← <span id="chatName"></span></span>
-<span><span onclick="startCall(false)">📞</span>&nbsp;&nbsp;<span onclick="startCall(true)">📹</span></span></div>
-<div id="msgs"></div><div class="send">
-<button class="icon" onclick="addEmoji()">😊</button><button class="icon" onclick="document.getElementById('file').click()">📎</button>
-<input id="file" type="file" accept="image/*,video/*,audio/*" hidden onchange="sendFile(this)">
-<input id="text" placeholder="Type a message" onkeydown="if(event.key=='Enter')sendText()">
-<button class="icon" id="mic" onclick="voice()">🎤</button><button class="icon" onclick="sendText()">➤</button></div></div>
-<div id="callScreen" class="screen"><div class="top"><span id="callName"></span></div>
-<video id="cam" autoplay playsinline muted></video>
-<div class="center"><button class="btn" style="background:red" data-k="endCall" onclick="endCall()">END CALL</button></div></div>
-<script>
-function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function sset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var T={
-en:{welcome:'Welcome to AinaChat',enterNum:'Enter your phone number',next:'NEXT',otp:'Enter OTP Code',testCode:'Test code:',verify:'VERIFY',chats:'Chats',status:'Status',calls:'Calls',more:'More',settings:'Settings',search:'Search',language:'Language',weather:'Weather - Islamabad',festivals:'Upcoming Festivals',quake:'Earthquake Alert',myStatus:'My Status',addStatus:'Add photo or video',profile:'Profile',name:'Name',about:'About',username:'Username',phone:'Phone',links:'Links',save:'SAVE',saved:'Saved ✅',type:'Type a message',endCall:'END CALL',askAI:'Ask me anything 🤖',hello:'Hello, I am Aina AI 🤖',salam:'Assalamualaikum 👋',create:'CREATE',copy:'Copy link',copied:'Copied ✅',everyone:'Everyone',contacts:'My contacts',nobody:'Nobody',dark:'Dark theme',tone:'Message tone',lastSeen:'Last seen',readReceipts:'Read receipts',menu:['New group','New community','Broadcast lists','Linked devices','Starred','Read all','Events','Settings'],set:[['💎','Subscriptions','Explore premium benefits'],['💻','Linked devices','Use AinaChat on other devices'],['🔑','Account','Security notifications, change number'],['🔒','Privacy','Blocked accounts, disappearing messages'],['📍','Live location','Share or request locations'],['📋','Lists','Manage people and groups'],['💬','Chats','Chat history, backup'],['🎨','Appearance','Chat theme, app icon, app theme'],['🔔','Notifications','Message tone'],['🌐','App language','English (US), Urdu, Arabic'],['🔗','Login Link','Tap to copy link'],['🚪','Log Out','']],fest:'🌙 Ramadan<br>🎉 Eid al-Fitr<br>🐐 Eid al-Adha<br>🕌 Mawlid'}ur:{welcome:'AinaChat میں خوش آمدید',enterNum:'اپنا فون نمبر لکھیں',next:'اگلا',otp:'OTP کوڈ لکھیں',testCode:'ٹیسٹ کوڈ:',verify:'تصدیق کریں',chats:'چیٹس',status:'اسٹیٹس',calls:'کالز',more:'مزید',settings:'ترتیبات',search:'تلاش کریں',language:'زبان',weather:'موسم - اسلام آباد',festivals:'آنے والے تہوار',quake:'زلزلے کی اطلاع',myStatus:'میرا اسٹیٹس',addStatus:'تصویر یا ویڈیو لگائیں',profile:'پروفائل',name:'نام',about:'تعارف',username:'صارف نام',phone:'فون',links:'لنکس',save:'محفوظ کریں',saved:'محفوظ ہو گیا ✅',type:'پیغام لکھیں',endCall:'کال ختم کریں',askAI:'مجھ سے کچھ بھی پوچھیں 🤖',hello:'السلام علیکم، میں Aina AI ہوں 🤖',salam:'السلام علیکم 👋',create:'بنائیں',copy:'لنک کاپی کریں',copied:'کاپی ہو گیا ✅',everyone:'سب',contacts:'میرے رابطے',nobody:'کوئی نہیں',dark:'ڈارک تھیم',tone:'پیغام کی آواز',lastSeen:'آخری بار دیکھا',readReceipts:'پڑھنے کی رسید',menu:['نیا گروپ','نئی کمیونٹی','براڈکاسٹ فہرست','منسلک ڈیوائسز','ستارہ والے','سب پڑھا ہوا','تقریبات','ترتیبات'],set:[['💎','سبسکرپشن','پریمیم فائدے دیکھیں'],['💻','منسلک ڈیوائسز','دوسری ڈیوائس پر AinaChat چلائیں'],['🔑','اکاؤنٹ','حفاظتی اطلاع، نمبر بدلیں'],['🔒','رازداری','بلاک اکاؤنٹ، غائب پیغام'],['📍','لائیو لوکیشن','لوکیشن بھیجیں یا مانگیں'],['📋','فہرستیں','لوگ اور گروپ سنبھالیں'],['💬','چیٹس','چیٹ ہسٹری، بیک اپ'],['🎨','ظاہری شکل','چیٹ تھیم، ایپ آئیکن'],['🔔','اطلاعات','پیغام کی آواز'],['🌐','ایپ کی زبان','انگریزی، اردو، عربی'],['🔗','لاگ ان لنک','کاپی کرنے کے لیے دبائیں'],['🚪','لاگ آؤٹ','']],fest:'🌙 رمضان<br>🎉 عید الفطر<br>🐐 عید الاضحیٰ<br>🕌 میلاد'},
-ar:{welcome:'مرحباً بك في AinaChat',enterNum:'أدخل رقم هاتفك',next:'التالي',otp:'أدخل رمز OTP',testCode:'رمز الاختبار:',verify:'تحقق',chats:'الدردشات',status:'الحالة',calls:'المكالمات',more:'المزيد',settings:'الإعدادات',search:'بحث',language:'اللغة',weather:'الطقس - إسلام آباد',festivals:'المناسبات القادمة',quake:'تنبيه الزلازل',myStatus:'حالتي',addStatus:'أضف صورة أو فيديو',profile:'الملف الشخصي',name:'الاسم',about:'نبذة',username:'اسم المستخدم',phone:'الهاتف',links:'الروابط',save:'حفظ',saved:'تم الحفظ ✅',type:'اكتب رسالة',endCall:'إنهاء المكالمة',askAI:'اسألني أي شيء 🤖',hello:'السلام عليكم، أنا Aina AI 🤖',salam:'السلام عليكم 👋',create:'إنشاء',copy:'نسخ الرابط',copied:'تم النسخ ✅',everyone:'الجميع',contacts:'جهات اتصالي',nobody:'لا أحد',dark:'السمة الداكنة',tone:'نغمة الرسائل',lastSeen:'آخر ظهور',readReceipts:'إيصالات القراءة',menu:['مجموعة جديدة','مجتمع جديد','قوائم البث','الأجهزة المرتبطة','المميزة بنجمة','قراءة الكل','الفعاليات','الإعدادات'],set:[['💎','الاشتراكات','استكشف المزايا المميزة'],['💻','الأجهزة المرتبطة','استخدم AinaChat على أجهزة أخرى'],['🔑','الحساب','إشعارات الأمان، تغيير الرقم'],['🔒','الخصوصية','الحسابات المحظورة، الرسائل المختفية'],['📍','الموقع المباشر','مشاركة أو طلب المواقع'],['📋','القوائم','إدارة الأشخاص والمجموعات'],['💬','الدردشات','سجل الدردشة، النسخ الاحتياطي'],['🎨','المظهر','سمة الدردشة، أيقونة التطبيق'],['🔔','الإشعارات','نغمة الرسائل'],['🌐','لغة التطبيق','الإنجليزية، الأردية، العربية'],['🔗','رابط تسجيل الدخول','اضغط للنسخ'],['🚪','تسجيل الخروج','']],fest:'🌙 رمضان<br>🎉 عيد الفطر<br>🐐 عيد الأضحى<br>🕌 المولد'}};
-var lang=sget('lang')||'en';if(!T[lang])lang='en';
-var current='',rec=null,chunks=[],aiCount=0,backTo='home';
-var contacts=[{n:'Friend',p:''},{n:'Family',p:''}];
-try{var savedC=JSON.parse(sget('contacts')||'null');if(savedC&&savedC.length)contacts=savedC}catch(e){}
-function el(id){return document.getElementById(id)}
-function toggleMenu(){var m=el('menu');m.style.display=m.style.display=='block'?'none':'block'}
-function setLang(l){lang=l;sset('lang',l);applyLang()},function applyLang(){var t=T[lang];document.documentElement.lang=lang;document.dir=lang=='en'?'ltr':'rtl';
-var els=document.querySelectorAll('[data-k]');for(var i=0;i<els.length;i++){var k=els[i].getAttribute('data-k');if(t[k])els[i].innerText=t[k]}
-el('search').placeholder=t.search;el('text').placeholder=t.type;el('fest').innerHTML=t.fest;
-var navItems=[['home','💬',t.chats],['status','⭕',t.status],['calls','📞',t.calls],['more','🌍',t.more],['settings','⚙️',t.settings]],h='';
-for(var i=0;i<navItems.length;i++)h+='<div onclick="show(\''+navItems[i][0]+'\')">'+navItems[i][1]+'<br>'+navItems[i][2]+'</div>';
-el('nav').innerHTML=h;h='';
-for(var i=0;i<t.menu.length;i++)h+='<div onclick="menuTap('+i+')">'+t.menu[i]+'</div>';
-el('menu').innerHTML=h;h='';
-for(var i=0;i<t.set.length;i++)h+='<div class="row" onclick="setTap('+i+')"><div>'+t.set[i][0]+'</div><div><b>'+t.set[i][1]+'</b><span>'+t.set[i][2]+'</span></div></div>';
-el('setList').innerHTML=h;renderChats()}
-function rowToggle(label){return '<div class="row"><div><b>'+label+'</b></div><input class="sw" type="checkbox" checked></div>'}
-function openDetail(title,html,back){el('dTitle').innerText=title;el('dBody').innerHTML=html;backTo=back;show('detail')}
-function createBox(){return '<input id="dName" placeholder="'+T[lang].name+'"><button class="btn" onclick="createChat()">'+T[lang].create+'</button><p id="dMsg"></p>'}
-function createChat(){var n=el('dName').value.trim();if(!n)return;contacts.unshift({n:n,p:''});sset('contacts',JSON.stringify(contacts));renderChats();openChat(n)}
-function copyLink(){if(navigator.clipboard)navigator.clipboard.writeText(location.href);var e=el('dMsg');if(e)e.innerText=T[lang].copied}
-function dSaved(){var e=el('dMsg');if(e)e.innerText=T[lang].saved}
-function setTap(i){var t=T[lang];
-if(i==9){show('more');return}
-if(i==11){try{localStorage.removeItem('login')}catch(e){}show('login');return}
-var pages=[];
-pages[0]='<div class="card"><h3>⭐ Premium</h3><p>✔ No ads<br>✔ Special themes</p><button class="btn" onclick="dSaved()">Premium</button><p id="dMsg"></p></div>';
-pages[1]='<p>'+location.href+'</p><button class="btn" onclick="copyLink()">'+t.copy+'</button><p id="dMsg"></p>';
-pages[2]='<label>'+t.phone+'</label><input placeholder="03xx xxxxxxx"><button class="btn" onclick="dSaved()">'+t.save+'</button><p id="dMsg"></p>'+rowToggle('Security notifications');
-pages[3]='<label>'+t.lastSeen+'</label><select><option>'+t.everyone+'</option><option>'+t.contacts+'</option><option>'+t.nobody+'</option></select>'+rowToggle(t.readReceipts);
-pages[4]='<button class="btn" onclick="getLoc()">📍 Live location</button><p id="dMsg"></p>';
-pages[5]=createBox();for(var j=0;j<contacts.length;j++)pages[5]+='<div class="row"><div class="dp">'+contacts[j].n[0]+'</div><div><b>'+contacts[j].n+'</b></div></div>';
-pages[6]=rowToggle('Enter is send')+'<button class="btn" onclick="dSaved()">Backup</button><p id="dMsg"></p>';
-pages[7]='<div class="row"><div><b>'+t.dark+'</b></div><input class="sw" type="checkbox" onchange="document.body.classList.toggle(\'dark\',this.checked)"></div>';
-pages[8]=rowToggle(t.tone)+rowToggle('Vibrate');
-pages[10]=pages[1];
-openDetail(t.set[i][1],pages[i]||'','settings')}
-function menuTap(i){var t=T[lang];if(i==7){show('settings');return}
-var pages=[createBox(),createBox(),createBox(),'<p>'+location.href+'</p><button class="btn" onclick="copyLink()">'+t.copy+'</button><p id="dMsg"></p>','<p>⭐ Aina AI</p>','<p>✔✔ '+t.chats+'</p>','<p>'+t.fest+'</p>'];
-openDetail(t.menu[i],pages[i],'home')}
-function getLoc(){navigator.geolocation.getCurrentPosition(function(p){el('dMsg').innerText='📍 '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)},function(){el('dMsg').innerText='📍 -'})}
-function renderChats(){var q=(el('search').value||'').toLowerCase(),t=T[lang],all=[{n:'Aina AI',p:t.askAI}].concat(contacts),h='',c='';
-for(var i=0;i<all.length;i++){if(all[i].n.toLowerCase().indexOf(q)<0)continue;h+='<div class="row" onclick="openChat(\''+all[i].n.replace(/'/g,'')+'\')"><div class="dp">'+all[i].n[0]+'</div><div><b>'+all[i].n+'</b><span>'+(all[i].p||t.salam)+'</span></div></div>'}
-el('chatList').innerHTML=h;
-for(var i=0;i<contacts.length;i++)c+='<div class="row" onclick="openChat(\''+contacts[i].n.replace(/'/g,'')+'\')"><div class="dp">'+contacts[i].n[0]+'</div><div><b>'+contacts[i].n+'</b><span>📞 '+t.calls+'</span></div></div>';
-el('callList').innerHTML=c}
-function addContact(){openDetail(T[lang].name,'<input id="dName" placeholder="'+T[lang].name+'"><input id="dPhone" placeholder="'+T[lang].phone+'"><button class="btn" onclick="saveContact()">'+T[lang].save+'</button>','home')}
-function saveContact(){var n=el('dName').value.trim();if(!n)return;contacts.unshift({n:n,p:el('dPhone').value});sset('contacts',JSON.stringify(contacts));renderChats();openChat(n)}
-function openChat(n){current=n;el('chatName').innerText=n;el('msgs').innerHTML='';add(n=='Aina AI'?T[lang].hello:T[lang].salam);show('chat')}
-function add(h,me){var d=document.createElement('div');d.className='msg '+(me?'me':'');d.innerHTML=h;el('msgs').appendChild(d);el('msgs').scrollTop=99999;return d}
-function addEmoji(){el('text').value+='😊'}
-function sendText(){var v=el('text').value;if(!v.trim())return;add(v,true);el('text').value='';
-if(current=='Aina AI'){var x=add('...');setTimeout(function(){x.innerHTML=ai(v)},700)}}function ai(t){var id='ai'+(++aiCount);
-var prompt='You are Aina AI in AinaChat. Reply in the same language as the user: Roman Urdu, Urdu, Arabic or English (US). Answer any question: word meanings, science, Islam, health, daily life. Keep it short and clear. For medicine give general information only, no specific dose, and advise seeing a doctor. Question: '+t;
-fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)).then(function(r){return r.text()}).then(function(txt){
-var e=document.getElementById(id);if(e)e.innerText=txt}).catch(function(){
-var e=document.getElementById(id);if(e)e.innerText='Internet slow hai ustad, dobara pocho 😊'});
-return '<span id="'+id+'">Soch rahi hun... 🤖</span>'}
-function sendFile(inp){var f=inp.files[0];if(!f)return;var u=URL.createObjectURL(f);
-if(f.type.indexOf('image')==0)add('<img src="'+u+'">',true);
-else if(f.type.indexOf('video')==0)add('<video src="'+u+'" controls></video>',true);
-else add('<audio src="'+u+'" controls></audio>',true)}
-function voice(){if(rec&&rec.state=='recording'){rec.stop();el('mic').innerText='🎤';return}
-navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){rec=new MediaRecorder(s);chunks=[];
-rec.ondataavailable=function(e){chunks.push(e.data)};
-rec.onstop=function(){add('<audio src="'+URL.createObjectURL(new Blob(chunks))+'" controls></audio>',true)};
-rec.start();el('mic').innerText='⏹️'})}
-function startCall(v){el('callName').innerText=current+(v?' 📹':' 📞');show('callScreen');
-navigator.mediaDevices.getUserMedia({video:v,audio:true}).then(function(s){el('cam').srcObject=s}).catch(function(){})}
-function endCall(){var c=el('cam');if(c.srcObject){var tr=c.srcObject.getTracks();for(var i=0;i<tr.length;i++)tr[i].stop()}show('chat')}
-function addStatus(inp){var f=inp.files[0];if(!f)return;var u=URL.createObjectURL(f);
-el('statusBox').innerHTML=f.type.indexOf('video')==0?'<video src="'+u+'" controls style="width:100%"></video>':'<img src="'+u+'" style="width:100%">'}
-function setDp(inp){if(!inp.files[0])return;var u=URL.createObjectURL(inp.files[0]);el('profDp').innerHTML='<img src="'+u+'">';el('bigDp').innerHTML='<img src="'+u+'">'}
-function saveProfile(){sset('pName',el('pName').value);el('saved').innerText=T[lang].saved}
-applyLang();
-if(sget('login'))show('home');
-fetch('https://api.open-meteo.com/v1/forecast?latitude=33.72&longitude=73.04&current=temperature_2m,wind_speed_10m').then(function(r){return r.json()}).then(function(d){el('weather').innerText=d.current.temperature_2m+'°C, '+d.current.wind_speed_10m+' km/h'}).catch(function(){el('weather').innerText='-'});
-fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson').then(function(r){return r.json()}).then(function(d){var f=d.features[0];el('quakeTxt').innerText=f?'M '+f.properties.mag+' - '+f.properties.place:'-'}).catch(function(){el('quakeTxt').innerText='-'});
-</script></body></html><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script>
-var peer=null,conns={},myNum=sget('myNum')||'';
-function digits(s){return (s||'').replace(/\D/g,'')}
-function myId(){return 'ainachat-'+digits(myNum)}
-function initPeer(){
-if(!myNum){myNum=digits(el('num').value)||digits(el('pPhone').value)||prompt('Apna number likho')||'';sset('myNum',myNum)}
-if(!myNum||peer)return;
-peer=new Peer(myId());
-peer.on('connection',function(c){conns[c.peer]=c;bindConn(c)});
-peer.on('call',function(call){
-if(!confirm('Call aa rahi hai, uthaoon?'))return;
-navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){
-el('cam').srcObject=s;show('callScreen');el('callName').innerText='Call 📹';
-call.answer(s);call.on('stream',function(rs){el('cam').srcObject=rs})})});
-}
-function bindConn(c){
-c.on('data',function(d){
-if(d.type=='msg'){openChat(d.fromName||d.from);add(d.text)}});
-c.on('open',function(){conns[c.peer]=c})}
-function remoteNum(){
-for(var i=0;i<contacts.length;i++)if(contacts[i].n==current)return digits(contacts[i].p);
-return digits(current)}
-function getConn(){
-initPeer();var rn=remoteNum();if(!rn)return null;
-var id='ainachat-'+rn;
-if(conns[id]&&conns[id].open)return conns[id];
-var c=peer.connect(id);conns[id]=c;bindConn(c);return c}
-var oldOpenChat=openChat;
-openChat=function(n){oldOpenChat(n);initPeer();
-var rn=remoteNum();
-if(rn&&current!='Aina AI'){
-var link=location.href.split('?')[0];
-add('Link bhejo: <a href="https://wa.me/'+rn+'?text='+encodeURIComponent('AinaChat par ao, ye link kholo aur apna number '+rn+' likho: '+link)+'" target="_blank">WhatsApp par link bhejo 📩</a>');
-getConn()}};
-sendText=function(){var v=el('text').value;if(!v.trim())return;add(v,true);el('text').value='';
-if(current=='Aina AI'){var x=add('...');setTimeout(function(){x.innerHTML=ai(v)},300);return}
-var c=getConn();
-if(c&&c.open)c.send({type:'msg',text:v,from:myNum,fromName:myNum});
-else if(c)c.on('open',function(){c.send({type:'msg',text:v,from:myNum,fromName:myNum})});
-else add('Pehle contact mein us ka number likho 📞')};
-startCall=function(video){initPeer();var rn=remoteNum();
-if(!rn){add('Pehle contact mein number likho 📞');return}
-navigator.mediaDevices.getUserMedia({video:video,audio:true}).then(function(s){
-el('cam').srcObject=s;el('callName').innerText=current+(video?' 📹':' 📞');show('callScreen');
-var call=peer.call('ainachat-'+rn,s);
-call.on('stream',function(rs){el('cam').srcObject=rs})}).catch(function(){add('Camera / mic allow karo')})};
-setTimeout(initPeer,1500);
-</script><script>
-var statusImg='';
-addStatus=function(inp){var f=inp.files[0];if(!f)return;
-if(f.type.indexOf('video')==0){el('statusBox').innerHTML='<video src="'+URL.createObjectURL(f)+'" controls style="width:100%"></video>';return}
-var img=new Image();img.onload=function(){
-var cv=document.createElement('canvas'),sc=Math.min(1,800/img.width);
-cv.width=img.width*sc;cv.height=img.height*sc;
-cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-statusImg=cv.toDataURL('image/jpeg',0.7);showStatusPrivacy()};
-img.src=URL.createObjectURL(f)};
-function showStatusPrivacy(){
-var h='<p><b>Status kis ko dikhay?</b></p>';
-h+='<label><input type="radio" name="stMode" value="all" checked style="width:auto"> Sab contacts ko</label><br>';
-h+='<label><input type="radio" name="stMode" value="only" style="width:auto"> Sirf chune hue ko</label><br>';
-h+='<label><input type="radio" name="stMode" value="hide" style="width:auto"> Chune hue ko chhupao</label><br><br>';
-for(var i=0;i<contacts.length;i++){
-if(!digits(contacts[i].p))continue;
-h+='<label><input type="checkbox" class="stc" value="'+digits(contacts[i].p)+'" style="width:auto"> '+contacts[i].n+' '+contacts[i].p+'</label><br>'}
-h+='<img src="'+statusImg+'" style="width:100%;margin:12px 0">';
-h+='<button class="btn" onclick="sendStatus()">STATUS LAGAO</button><p id="dMsg"></p>';
-openDetail('Status Privacy',h,'status')}
-function sendStatus(){
-initPeer();
-var mode=document.querySelector('input[name=stMode]:checked').value;
-var boxes=document.querySelectorAll('.stc'),chosen=[],all=[];
-for(var i=0;i<boxes.length;i++){all.push(boxes[i].value);if(boxes[i].checked)chosen.push(boxes[i].value)}
-var sendTo=mode=='all'?all:mode=='only'?chosen:all.filter(function(n){return chosen.indexOf(n)<0});
-el('statusBox').innerHTML='<img src="'+statusImg+'" style="width:100%">';
-for(var i=0;i<sendTo.length;i++){
-(function(rn){var c=peer.connect('ainachat-'+rn);
-c.on('open',function(){c.send({type:'status',img:statusImg,from:myNum})})})(sendTo[i])}
-el('dMsg').innerText='Status lag gaya ✅ '+sendTo.length+' logo ko bheja';
-setTimeout(function(){show('status')},1200)}
-setInterval(function(){
-if(peer&&!peer._statusHook){peer._statusHook=1;
-peer.on('connection',function(c){
-c.on('data',function(d){
-if(d.type=='status')el('statusBox').innerHTML='<p><b>'+d.from+'</b></p><img src="'+d.img+'" style="width:100%">'})})}},1000);
-</script><script>
-function presId(n){return 'pres-'+digits(n)}
-var oldRender=renderChats;
-renderChats=function(){oldRender();
-var rows=el('chatList').querySelectorAll('.row');
-for(var i=0;i<rows.length;i++){
-var name=rows[i].querySelector('b').innerText;
-for(var j=0;j<contacts.length;j++){
-if(contacts[j].n==name&&digits(contacts[j].p)){
-var s=document.createElement('span');s.id=presId(contacts[j].p);
-s.style.color='#25d366';s.style.fontWeight='bold';
-rows[i].querySelector('div:last-child').appendChild(s)}}}
-checkPresence()};
-function markOnline(num,on){
-var e=el(presId(num));if(e)e.innerText=on?'● Online':'';
-var h=el('onlineTxt');
-if(h&&digits(current)==digits(num))h.innerText=on?' ● Online':'';
-for(var i=0;i<contacts.length;i++)
-if(contacts[i].n==current&&digits(contacts[i].p)==digits(num)&&h)
-h.innerText=on?' ● Online':''}
-function checkPresence(){
-initPeer();if(!peer)return;
-for(var i=0;i<contacts.length;i++){
-var rn=digits(contacts[i].p);if(!rn||rn==digits(myNum))continue;
-(function(rn){
-var id='ainachat-'+rn;
-if(conns[id]&&conns[id].open){markOnline(rn,true);return}
-var c=peer.connect(id);conns[id]=c;bindConn(c);
-c.on('open',function(){markOnline(rn,true)});
-setTimeout(function(){if(!c.open)markOnline(rn,false)},3000);
-})(rn)}}
-var oldOpen2=openChat;
-openChat=function(n){oldOpen2(n);
-if(!el('onlineTxt')){
-var s=document.createElement('span');s.id='onlineTxt';
-s.style.color='#b9f6ca';s.style.fontSize='14px';
-el('chatName').parentNode.appendChild(s)}
-el('onlineTxt').innerText='';checkPresence()};
-setInterval(checkPresence,8000);
-setTimeout(checkPresence,2000);
-</script><script>
-contacts=[{n:'Aina AI',p:''},{n:'Junaid',p:'03001234567'}];
-renderChats=function(){var h='';
-for(var i=0;i<contacts.length;i++){
-h+='<div class="row" onclick="openChat(\''+contacts[i].n+'\')">';
-h+='<div class="dp">'+contacts[i].n[0]+'</div>';
-h+='<div><b>'+contacts[i].n+'</b><br><span>'+(contacts[i].p||'AI Assistant')+'</span></div></div>'}
-el('chatList').innerHTML=h};
-addContact=function(){var n=prompt('Name');if(!n)return;
-var p=prompt('Number');contacts.push({n:n,p:p||''});
-saveContacts();renderChats()};
-renderChats();
-</script>
-<script>
-var box=document.createElement('div');
-box.id='myList';
-box.style.cssText='position:fixed;top:150px;left:0;right:0;bottom:70px;background:#fff;overflow:auto;z-index:50';
-document.body.appendChild(box);
-renderChats=function(){var h='';
-for(var i=0;i<contacts.length;i++){
-h+='<div onclick="openChat(\''+contacts[i].n+'\')" style="display:flex;gap:12px;padding:14px;border-bottom:1px solid #eee;color:#000;background:#fff">';
-h+='<div style="width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">'+contacts[i].n[0]+'</div>';
-h+='<div><b>'+contacts[i].n+'</b><br><span>'+(contacts[i].p||'AI Assistant')+'</span></div></div>'}
-box.innerHTML=h};
-setInterval(function(){
-box.style.display=el('home').style.display=='none'?'none':'block'},500);
-renderChats();
-</script><script>
-box.style.top='118px';box.style.bottom='64px';
-box.style.userSelect='none';
-var topBar=document.createElement('div');
-topBar.style.cssText='position:fixed;top:56px;left:0;right:0;background:#075e54;padding:8px;z-index:60';
-topBar.innerHTML='<input id="mySearch" placeholder="Search" style="width:100%;padding:10px;border-radius:20px;border:0">';
-document.body.appendChild(topBar);
-var navBar=document.createElement('div');
-navBar.style.cssText='position:fixed;bottom:0;left:0;right:0;height:64px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:60';
-navBar.innerHTML=
-'<div onclick="show(\'home\')" style="flex:1;text-align:center;padding:8px">💬<br>Chats</div>'+
-'<div onclick="show(\'status\')" style="flex:1;text-align:center;padding:8px">⭕<br>Updates</div>'+
-'<div onclick="openDetail(\'Communities\',\'<p>Community jald aye gi</p>\',\'home\')" style="flex:1;text-align:center;padding:8px">👥<br>Communities</div>'+
-'<div onclick="show(\'calls\')" style="flex:1;text-align:center;padding:8px">📞<br>Calls</div>';
-document.body.appendChild(navBar);
-setInterval(function(){
-var on=el('home').style.display!='none';
-topBar.style.display=on?'block':'none';
-navBar.style.display=on?'flex':'none'},500);
-el('mySearch').oninput=function(){renderChats()};
-renderChats=function(){
-var q=el('mySearch').value.toLowerCase(),h='';
-var time=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-for(var i=0;i<contacts.length;i++){
-if(contacts[i].n.toLowerCase().indexOf(q)<0)continue;
-h+='<div onclick="openChat(\''+contacts[i].n+'\')" style="display:flex;gap:12px;padding:14px;border-bottom:1px solid #eee;color:#000">';
-h+='<div style="width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">'+contacts[i].n[0]+'</div>';
-h+='<div style="flex:1"><b>'+contacts[i].n+'</b><br><span style="color:#666">'+(contacts[i].p||'AI Assistant')+'</span></div>';
-h+='<div style="color:#25d366;font-size:12px">'+time+'</div></div>'}
-box.innerHTML=h};
-renderChats();
-   </script><script>
-setInterval(function(){
-var on=getComputedStyle(el('home')).display!='none';
-box.style.display=on?'block':'none';
-topBar.style.display=on?'block':'none';
-navBar.style.display=on?'flex':'none'},200);
-   </script><script>
-show=function(id){
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+.screen{display:none;height:100vh;flex-direction:column;background:#fff}
+.head{display:flex;align-items:center;padding:16px;font-size:24px}
+.head b{flex:1;color:#008069}
+.head span{margin-left:22px;font-size:20px}
+.search{margin:0 14px 10px;background:#f0f2f5;border-radius:24px;padding:12px 16px;color:#666}
+.search input{border:0;background:none;outline:0;font-size:16px;width:85%}
+.list{flex:1;overflow:auto}
+.row{display:flex;gap:14px;padding:12px 16px;align-items:center}
+.dp{width:54px;height:54px;border-radius:50%;background:#dfe5e7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;overflow:hidden}
+.dp img{width:100%;height:100%;object-fit:cover}
+.mid{flex:1;min-width:0}
+.mid b{font-size:17px}
+.mid p{color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right{text-align:right;color:#008069;font-size:13px}
+.badge{background:#25d366;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;margin-top:4px}
+.nav{display:flex;border-top:1px solid #eee;padding:6px 0}
+.nav div{flex:1;text-align:center;font-size:14px}
+.nav i{display:block;font-style:normal;font-size:22px;width:58px;margin:auto;border-radius:18px;padding:2px}
+.nav .on i{background:#d9fdd3}
+.fab{position:fixed;right:18px;bottom:86px;width:60px;height:60px;border-radius:18px;background:#008069;color:#fff;border:0;font-size:28px;z-index:5}.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.center img{width:170px;border-radius:28px}
+.inp{width:100%;max-width:340px;padding:14px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.btn{width:100%;max-width:340px;padding:14px;background:#008069;color:#fff;border:0;border-radius:24px;font-size:16px}
+h2{padding:8px 16px}
+label{display:block;padding:10px 16px}
+#menu{position:fixed;top:54px;right:10px;background:#fff;box-shadow:0 4px 18px #999;border-radius:12px;padding:8px 0;display:none;z-index:9;width:220px}
+#menu div{padding:13px 18px;font-size:17px}
+#msgs{flex:1;overflow:auto;padding:12px;background:#ece5dd}
+.me{text-align:right;margin:8px}.me span{background:#d9fdd3;padding:10px;border-radius:12px;display:inline-block}
+.them{margin:8px}.them span{background:#fff;padding:10px;border-radius:12px;display:inline-block}
+.sendbar{display:flex;gap:8px;padding:8px;background:#f0f0f0}
+.sendbar input{flex:1;padding:13px;border-radius:24px;border:0;font-size:16px}
+.sendbar button{width:50px;border-radius:50%;background:#008069;color:#fff;border:0;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:3px}
+.grid div{height:110px;background:#f0f2f5;display:flex;align-items:center;justify-content:center}
+.pill{display:inline-block;background:#f0f2f5;border-radius:18px;padding:8px 14px;margin:4px}
+.setrow{padding:15px 16px}
+.setrow p{color:#666;font-size:14px}
+</style></head><body>
+<div class="screen" id="login"><div class="center">
+<img src="IMG-20261226-WA0028.jpg">
+<h1>AinaChat</h1><p>Baat har pal, apno ke saath</p>
+<input class="inp" id="myNumber" placeholder="Apna number likho" type="tel">
+<button class="btn" onclick="nextStep()">NEXT</button>
+<p style="color:#666">Made in Pakistan<br>Nahiz Abbasi</p>
+</div></div><div class="screen" id="otp"><div class="center">
+<img src="IMG-20261226-WA0028.jpg" style="width:110px">
+<h2>Code likho</h2><p>Code hai: 1234</p>
+<input class="inp" id="otpCode" placeholder="1234" type="tel">
+<button class="btn" onclick="verify()">VERIFY</button>
+</div></div>
+<div class="screen" id="home">
+<div class="head"><b>AinaChat</b><span>📷</span><span onclick="toggleMenu()">⋮</span></div>
+<div class="search">🔍 <input id="search" placeholder="Ask Aina AI or Search" oninput="renderChats()"></div>
+<div class="list" id="chatList"></div>
+<button class="fab" onclick="addContact()">💬</button>
+<div class="nav" id="nav1"></div></div>
+<div id="menu">
+<div>New group</div><div>New community</div>
+<div>Broadcast lists</div><div>Linked devices</div>
+<div>Starred</div><div>Read all</div><div>Events</div>
+<div onclick="toggleMenu();show('settings')"><b>Settings</b></div><<div class="screen" id="chat">
+<div class="head" style="font-size:19px">
+<span onclick="show('home')" style="margin:0 10px 0 0">←</span>
+<div class="dp" style="width:42px;height:42px" id="chatDp">A</div>
+<div style="flex:1;margin-left:10px"><b id="chatName" style="color:#000"></b>
+<p id="onlineTxt" style="color:#666;font-size:13px"></p></div>
+<span onclick="startCall(true)">🎥</span><span onclick="startCall(false)">📞</span><span>⋮</span></div>
+<video id="remoteVideo" autoplay playsinline style="width:100%;display:none"></video>
+<div id="msgs"></div>
+<div class="sendbar"><input id="msgInput" placeholder="Message">
+<button onclick="sendMsg()">➤</button></div></div>
+<div class="screen" id="updates">
+<div class="head"><b style="color:#000">Updates</b><span>🔍</span><span>⋮</span></div>
+<div class="list">
+<h2>Status <span style="float:right">🔒</span></h2>
+<div class="row" onclick="show('addStatus')"><div class="dp" id="myDp">+</div>
+<div class="mid"><b>Add status</b><p>Last photo you took?</p></div></div>
+<p style="padding:10px 16px;color:#666">Recent updates</p>
+<div id="statusList"></div>
+<h2>Channels <span class="pill" style="float:right;font-size:14px">Explore</span></h2>
+<div class="row"><div class="dp">A</div><div class="mid">
+<b>AinaChat Official</b><p>Made in Pakistan 🇵🇰</p></div></div>
+</div><div class="nav" id="nav2"></div>
+<button class="fab" onclick="show('addStatus')">📷</button></div><div class="screen" id="addStatus">
+<div class="head"><span onclick="show('updates')" style="margin:0">✕</span>
+<b style="color:#000;text-align:center">Add status</b></div>
+<div style="text-align:center;padding:10px">
+<span class="pill">✏️ Text</span><span class="pill">🎵 Music</span>
+<span class="pill">▦ Layout</span><span class="pill">🎤 Voice</span></div>
+<p style="padding:10px 16px"><b>Recents ▾</b></p>
+<div class="grid"><div>📷<br>Camera</div>
+<div><input type="file" accept="image/*" onchange="addStatus(this)" style="width:90px"></div>
+<div></div><div></div><div></div><div></div></div></div>
+<div class="screen" id="statusPrivacy">
+<div class="head"><span onclick="show('updates')" style="margin:0 12px 0 0">←</span>
+<b style="color:#000;font-size:20px">Status kis ko dikhay?</b></div>
+<div class="list">
+<label><input type="radio" name="stMode" value="all" checked> Sab contacts ko</label>
+<label><input type="radio" name="stMode" value="only"> Sirf chune hue ko</label>
+<label><input type="radio" name="stMode" value="hide"> Chune hue ko chhupao</label>
+<div id="stContacts"></div>
+<img id="stPreview" style="width:100%;padding:12px">
+<button class="btn" style="margin:12px" onclick="sendStatus()">STATUS LAGAO</button>
+</div></div><div class="screen" id="communities">
+<div class="head"><b style="color:#000">Communities</b><span>⋮</span></div>
+<div class="list">
+<div class="row"><div class="dp">👥</div><div class="mid"><b>New community</b></div></div>
+<div class="row"><div class="dp"><img src="IMG-20261226-WA0028.jpg"></div>
+<div class="mid"><b>AinaChat Community</b><p>Announcements</p></div></div>
+</div><div class="nav" id="nav3"></div></div>
+<div class="screen" id="calls">
+<div class="head"><b style="color:#000">Calls</b><span>🔍</span><span>⋮</span></div>
+<div style="display:flex;text-align:center;padding:8px">
+<div style="flex:1">📞<br>Call</div><div style="flex:1">📅<br>Schedule</div>
+<div style="flex:1">▦<br>Keypad</div><div style="flex:1">♡<br>Favourites</div></div>
+<h2>Recent</h2><div class="list" id="callList">
+<p style="padding:16px;color:#666">Abhi koi call nahi</p></div>
+<div class="nav" id="nav4"></div>
+<button class="fab">📞</button></div><div class="screen" id="settings">
+<div class="head"><span onclick="show('home')" style="margin:0">←</span>
+<span>🔍</span><span>▦</span><span>✏️</span></div>
+<div class="list">
+<div style="text-align:center" onclick="show('profile')">
+<p class="pill">Share a thought!</p><br>
+<img src="IMG-20261226-WA0028.jpg" style="width:130px;border-radius:50%">
+<p><b id="setName">Nahiz Abbasi</b></p></div>
+<div class="setrow"><b>Linked devices</b><p>Use AinaChat on other devices</p></div>
+<div class="setrow"><b>Account</b><p>Security notifications, change number</p></div>
+<div class="setrow" onclick="show('privacy')"><b>Privacy</b><p>Blocked accounts, disappearing messages</p></div>
+<div class="setrow"><b>Lists</b><p>Manage people and groups</p></div>
+<div class="setrow"><b>Chats</b><p>Chat history, backup</p></div>
+<div class="setrow"><b>Appearance</b><p>Chat theme, app icon, app theme</p></div>
+<div class="setrow"><b>Notifications</b><p>Message, group & call tones</p></div>
+<div class="setrow"><b>Storage and data</b><p>Network usage, auto-download</p></div>
+<div class="setrow"><b>App language</b><p>English (device's language)</p></div>
+<div class="setrow"><b>Help and feedback</b><p>Help Centre, contact us, privacy policy</p></div>
+</div></div><div class="screen" id="privacy">
+<div class="head"><span onclick="show('settings')" style="margin:0 12px 0 0">←</span>
+<b style="color:#000">Privacy</b></div>
+<div class="list">
+<p style="padding:12px 16px;color:#666">Who can see my personal info</p>
+<div class="setrow"><b>Last seen and online</b><p>Everyone</p></div>
+<div class="setrow"><b>Profile picture</b><p>My contacts</p></div>
+<div class="setrow"><b>About</b><p>Everyone</p></div>
+<div class="setrow"><b>Links</b><p>My contacts</p></div>
+<div class="setrow" onclick="show('statusPrivacy')"><b>Status</b><p>My contacts</p></div>
+<div class="setrow"><b>Read receipts</b>
+<span style="float:right;background:#008069;color:#fff;border-radius:16px;padding:4px 12px">✓</span>
+<p>If turned off, you won't send or receive Read receipts.</p></div>
+<div class="setrow"><b>Groups</b><p>Everyone</p></div>
+</div></div>
+<div class="screen" id="profile">
+<div class="head"><span onclick="show('settings')" style="margin:0 12px 0 0">←</span>
+<b style="color:#000">Profile</b></div>
+<div class="list" style="text-align:center">
+<img src="IMG-20261226-WA0028.jpg" style="width:170px;border-radius:50%;margin:16px">
+<div class="setrow" style="text-align:left"><p>Name</p><b id="profName">Nahiz Abbasi</b></div>
+<div class="setrow" style="text-align:left"><p>About</p><b style="color:#008069">Set About</b></div>
+<div class="setrow" style="text-align:left"><p>Username</p><b style="color:#008069">Reserve username</b></div>
+<div class="setrow" style="text-align:left"><p>Phone</p><b id="profPhone"></b></div>
+<div class="setrow" style="text-align:left"><p>Links</p><b style="color:#008069">Add links</b></div>
+</div></div><script>
+var el=function(id){return document.getElementById(id)};
+var myNum=localStorage.getItem('myNum')||'';
+var contacts=JSON.parse(localStorage.getItem('contacts')||'[{"n":"Aina AI","p":"AI Assistant","last":"Assalam o Alaikum ustad","time":"2:10 pm","unread":1}]');
+var chats=JSON.parse(localStorage.getItem('chats')||'{}');
+var cur=null,peer=null,conns={},statusImg='';
+function save(){
+localStorage.setItem('contacts',JSON.stringify(contacts));
+localStorage.setItem('chats',JSON.stringify(chats))}
+function show(id){
 var s=document.querySelectorAll('.screen');
 for(var i=0;i<s.length;i++)s[i].style.display='none';
-el(id).style.display='flex'};
-show('login');
-   </script>
+el(id).style.display='flex';
+if(id=='home')renderChats()}
+function toggleMenu(){
+el('menu').style.display=el('menu').style.display=='block'?'none':'block'}
+function navHTML(on){
+var items=[['home','💬','Chats'],['updates','⭕','Updates'],
+['communities','👥','Communities'],['calls','📞','Calls']],h='';
+for(var i=0;i<4;i++)
+h+='<div class="'+(items[i][0]==on?'on':'')+'" onclick="show(\''+items[i][0]+'\')"><i>'+items[i][1]+'</i>'+items[i][2]+'</div>';
+return h}
+el('nav1').innerHTML=navHTML('home');
+el('nav2').innerHTML=navHTML('updates');
+el('nav3').innerHTML=navHTML('communities');
+el('nav4').innerHTML=navHTML('calls');
+function nextStep(){
+myNum=el('myNumber').value.replace(/[^0-9]/g,'');
+if(myNum.length<10){alert('Sahi number likho');return}
+show('otp')}
+function verify(){
+if(el('otpCode').value!='1234'){alert('Code galat hai, 1234 likho');return}
+localStorage.setItem('myNum',myNum);
+el('profPhone').innerText=myNum;
+startPeer();show('home')}
+</script><script>
+function renderChats(){
+var q=el('search').value.toLowerCase(),h='';
+for(var i=0;i<contacts.length;i++){
+var c=contacts[i];
+if(c.n.toLowerCase().indexOf(q)<0)continue;
+h+='<div class="row" onclick="openChat('+i+')">';
+h+='<div class="dp">'+(c.n=='Aina AI'?'<img src="IMG-20261226-WA0028.jpg">':c.n[0])+'</div>';
+h+='<div class="mid"><b>'+c.n+'</b><p>'+(c.last||c.p||'')+'</p></div>';
+h+='<div class="right">'+(c.time||'')+'<br>';
+if(c.unread)h+='<span class="badge">'+c.unread+'</span>';
+h+='</div></div>'}
+el('chatList').innerHTML=h}
+function addContact(){
+var n=prompt('Contact ka naam likho');if(!n)return;
+var p=prompt('Us ka number likho');if(!p)return;
+contacts.push({n:n,p:p.replace(/[^0-9]/g,''),last:'',time:'',unread:0});
+save();renderChats()}
+function openChat(i){
+cur=contacts[i];cur.unread=0;save();
+el('chatName').innerText=cur.n;
+el('chatDp').innerHTML=cur.n=='Aina AI'?'<img src="IMG-20261226-WA0028.jpg">':cur.n[0];
+el('onlineTxt').innerText=cur.n=='Aina AI'?'online':'';
+renderMsgs();show('chat');checkOnline()}
+function renderMsgs(){
+var list=chats[cur.n]||[],h='';
+for(var i=0;i<list.length;i++)
+h+='<div class="'+(list[i].me?'me':'them')+'"><span>'+list[i].t+'</span></div>';
+el('msgs').innerHTML=h;
+el('msgs').scrollTop=99999}
+</script><script>
+function pushMsg(name,t,me){
+if(!chats[name])chats[name]=[];
+chats[name].push({t:t,me:me});
+for(var i=0;i<contacts.length;i++)
+if(contacts[i].n==name){
+contacts[i].last=t;
+contacts[i].time=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+if(!me&&(!cur||cur.n!=name))contacts[i].unread=(contacts[i].unread||0)+1}
+save()}
+function sendMsg(){
+var t=el('msgInput').value.trim();if(!t||!cur)return;
+el('msgInput').value='';
+pushMsg(cur.n,t,1);renderMsgs();
+if(cur.n=='Aina AI'){
+setTimeout(function(){
+pushMsg('Aina AI','Ustad, mein Aina AI hun. Tum ne kaha: '+t,0);
+if(cur&&cur.n=='Aina AI')renderMsgs()},700);
+return}
+sendPeer(cur.p,{type:'msg',from:myNum,t:t})}
+function sendPeer(num,data){
+if(!peer||!num)return;
+var id='ainachat'+num;
+if(conns[id]&&conns[id].open){conns[id].send(data);return}
+var c=peer.connect(id);conns[id]=c;
+c.on('open',function(){c.send(data)})}
+function startPeer(){
+if(peer||!myNum)return;
+peer=new Peer('ainachat'+myNum);
+peer.on('connection',function(c){
+conns[c.peer]=c;
+c.on('data',function(d){receiveData(d)})});
+peer.on('call',function(call){
+if(!confirm('Call aa rahi hai, uthao?'))return;
+navigator.mediaDevices.getUserMedia({audio:true,video:true})
+.then(function(s){call.answer(s);showRemote(call)})})}
+function receiveData(d){
+var name=d.from;
+for(var i=0;i<contacts.length;i++)
+if(contacts[i].p==d.from)name=contacts[i].n;
+if(d.type=='msg'){
+pushMsg(name,d.t,0);
+if(cur&&cur.n==name)renderMsgs();else renderChats()}
+if(d.type=='status'){
+el('statusList').innerHTML+=
+'<div class="row"><div class="dp"><img src="'+d.img+'"></div>'+
+'<div class="mid"><b>'+name+'</b><p>Status</p></div></div>'}}
+function checkOnline(){
+if(!cur||cur.n=='Aina AI'||!peer)return;
+var c=peer.connect('ainachat'+cur.p);
+c.on('open',function(){el('onlineTxt').innerText='online';conns[c.peer]=c});
+c.on('error',function(){el('onlineTxt').innerText=''})}
+</script><script>
+function showRemote(call){
+call.on('stream',function(s){
+var v=el('remoteVideo');
+v.srcObject=s;v.style.display='block'})}
+function startCall(video){
+if(!cur||cur.n=='Aina AI'){alert('Aina AI ko call nahi hoti');return}
+if(!peer){alert('Pehle login karo');return}
+navigator.mediaDevices.getUserMedia({audio:true,video:video})
+.then(function(s){
+var call=peer.call('ainachat'+cur.p,s);
+showRemote(call);
+el('callList').innerHTML=
+'<div class="row"><div class="dp">'+cur.n[0]+'</div>'+
+'<div class="mid"><b>'+cur.n+'</b><p>Outgoing call</p></div>'+
+'<span>'+(video?'🎥':'📞')+'</span></div>'})
+.catch(function(){alert('Camera ya mic ki ijazat do')})}
+function addStatus(input){
+var f=input.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){
+statusImg=r.result;
+el('stPreview').src=statusImg;
+var h='';
+for(var i=0;i<contacts.length;i++)
+if(contacts[i].n!='Aina AI')
+h+='<label><input type="checkbox" class="stCheck" value="'+i+'"> '+contacts[i].n+'</label>';
+el('stContacts').innerHTML=h;
+show('statusPrivacy')};
+r.readAsDataURL(f)}
+function sendStatus(){
+var mode=document.querySelector('input[name=stMode]:checked').value;
+var checks=document.querySelectorAll('.stCheck');
+for(var i=0;i<contacts.length;i++){
+var c=contacts[i];
+if(c.n=='Aina AI'||!c.p)continue;
+var ticked=false;
+for(var j=0;j<checks.length;j++)
+if(checks[j].value==i&&checks[j].checked)ticked=true;
+if(mode=='only'&&!ticked)continue;
+if(mode=='hide'&&ticked)continue;
+sendPeer(c.p,{type:'status',from:myNum,img:statusImg})}
+el('myDp').innerHTML='<img src="'+statusImg+'">';
+alert('Status lag gaya');
+show('updates')}
+if(myNum){
+el('profPhone').innerText=myNum;
+startPeer();show('home')}
+else show('login');
+</script>
+</body></html>
