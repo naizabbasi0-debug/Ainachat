@@ -817,3 +817,12 @@ if(t.indexOf('<video')>=0)contacts[i].last='📹 Video';
 if(t.indexOf('<img')>=0)contacts[i].last='📷 Photo'}
 save()};
   </script>
+<div id="uc" style="position:fixed;top:8px;right:8px;background:#008069;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;z-index:9999">👥 ...</div>
+<script>
+let counted=localStorage.getItem('ainaCounted');
+fetch('https://api.counterapi.dev/v1/ainachat-naiz/users/'+(counted?'':'up'))
+.then(r=>r.json()).then(d=>{
+localStorage.setItem('ainaCounted','1');
+document.getElementById('uc').innerText='👥 '+d.count+' log use kar rahe hain';
+}).catch(()=>{document.getElementById('uc').style.display='none'});
+</script>
