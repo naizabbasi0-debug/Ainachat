@@ -1172,3 +1172,39 @@ el.innerHTML=sIcons[name];el.dataset.done='1';
 }
 setInterval(fixSettings,800);
 </script>
+<script>
+let tBubble=null,tTimer=null;
+function showTyping(){
+let m=document.getElementById('msgs');if(!m)return;
+if(!tBubble){
+tBubble=document.createElement('div');
+tBubble.innerHTML='<span class="tdot">●</span><span class="tdot">●</span><span class="tdot">●</span>';
+tBubble.style.cssText='background:#fff;border-radius:10px;padding:9px 13px;width:52px;margin:6px;box-shadow:0 1px 1px rgba(0,0,0,.15);color:#8696a0;font-size:9px;letter-spacing:3px';
+let st=document.createElement('style');
+st.innerHTML='@keyframes tblink{0%,100%{opacity:.25}50%{opacity:1}}.tdot{animation:tblink 1s infinite}.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}';
+document.head.appendChild(st);
+}
+m.appendChild(tBubble);m.scrollTop=m.scrollHeight;
+let o=document.getElementById('onlineTxt');if(o)o.innerText='typing...';
+clearTimeout(tTimer);
+tTimer=setTimeout(()=>{if(tBubble)tBubble.remove();if(o)o.innerText='online';},2500);
+}
+let oldAdd=window.addMsg;
+if(oldAdd)window.addMsg=function(txt,who){
+if(txt=='__typing__'){showTyping();return;}
+if(tBubble)tBubble.remove();
+return oldAdd(txt,who);
+};
+function findConn(){
+for(let k in window){try{let v=window[k];
+if(v&&typeof v=='object'&&typeof v.send=='function'&&'open' in v&&v.peer)return v;
+}catch(e){}}
+return null;
+}
+let lastType=0;
+document.addEventListener('input',function(e){
+if(!e.target||e.target.tagName!='INPUT'&&e.target.tagName!='TEXTAREA')return;
+if(Date.now()-lastType<900)return;lastType=Date.now();
+let c=findConn();if(c&&c.open)c.send('__typing__');
+},true);
+              </script>
