@@ -1379,3 +1379,29 @@ mm.innerHTML=
 '<div onclick="cp()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></div>'+
 '<div onclick="delMsg()"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></svg></div>';
 </script>
+<style>
+#sub{position:fixed;inset:0;background:#fff;z-index:2147483646;display:none;overflow:auto;font-family:sans-serif}
+#sub h2{margin:0;padding:18px;font-size:22px}
+.srow{padding:16px 20px;border-bottom:1px solid #eee;font-size:17px}
+.srow small{display:block;color:#667781;margin-top:3px}
+</style>
+<div id="sub"></div>
+<script>
+let sub=document.getElementById('sub');
+let PAGES={
+'Account':[['Security notifications','On'],['Two-step verification','PIN lagao'],['Change number','Number badlo'],['Delete my account','Account khatam karo']],
+'Privacy':[['Last seen and online','Everyone'],['Profile photo','Everyone'],['About','Everyone'],['Blocked contacts','0'],['Disappearing messages','Off'],['Read receipts','On']],
+'Chats':[['Theme','Light'],['Wallpaper','Default'],['Chat backup','Backup lo'],['Chat history','Export / Clear']],
+'Notifications':[['Message tone','Default'],['Group tone','Default'],['Call tone','Default'],['Vibrate','On']],
+'Storage and data':[['Manage storage','Jagah dekho'],['Auto-download photos','Wi-Fi par'],['Auto-download videos','Off']]
+};
+function openPage(t){
+ let h='<h2><span onclick="sub.style.display=\'none\'">⬅️</span> '+t+'</h2>';
+ (PAGES[t]||[]).forEach(r=>h+='<div class="srow">'+r[0]+'<small>'+r[1]+'</small></div>');
+ sub.innerHTML=h;sub.style.display='block';
+}
+document.addEventListener('click',e=>{
+ let t=e.target.innerText?e.target.innerText.trim().split('\n')[0]:'';
+ if(PAGES[t])openPage(t);
+},true);
+</script>
