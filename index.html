@@ -392,4 +392,84 @@ pushMsg('Aina AI',jawab,0);myRender()})
 .catch(function(){
 chats['Aina AI'].pop();
 pushMsg('Aina AI','Ustad, net slow hai, dobara bhejo',0);myRender()})};
+</script><script>
+if(myNum&&!peer)initPeer();
+var page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;bottom:58px;background:#fff;z-index:90;display:none;overflow:auto';
+document.body.appendChild(page);
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:0;right:0;bottom:0;height:58px;background:#fff;border-top:1px solid #eee;display:flex;z-index:95';
+bar.innerHTML=
+'<div onclick="tab2(\'chats\')" style="flex:1;text-align:center;padding:6px">💬<br><small>Chats</small></div>'+
+'<div onclick="tab2(\'updates\')" style="flex:1;text-align:center;padding:6px">⭕<br><small>Updates</small></div>'+
+'<div onclick="tab2(\'comm\')" style="flex:1;text-align:center;padding:6px">👥<br><small>Communities</small></div>'+
+'<div onclick="tab2(\'calls\')" style="flex:1;text-align:center;padding:6px">📞<br><small>Calls</small></div>';
+document.body.appendChild(bar);
+function tab2(t){
+if(t=='chats'){page.style.display='none';show('home');renderChats();return}
+page.style.display='block';
+var h='<h2 style="color:#008069">'+
+(t=='updates'?'Updates':t=='comm'?'Communities':'Calls')+'</h2>';
+if(t=='updates'){
+h+='<div class="row" onclick="addStatus()"><div class="dp">+</div>'+
+'<div class="mid"><b>My status</b><p>Tap to add status update</p></div></div>';
+for(var i=0;i<contacts.length;i++)
+h+='<div class="row"><div class="dp">'+contacts[i].n[0]+'</div>'+
+'<div class="mid"><b>'+contacts[i].n+'</b><p>'+(contacts[i].last||'')+'</p></div></div>'}
+if(t=='comm'){
+h+='<div class="row" onclick="newComm()"><div class="dp">+</div>'+
+'<div class="mid"><b>New community</b><p>Apni community banao</p></div></div>'+
+'<div class="row"><div class="dp">A</div><div class="mid"><b>AinaChat Family</b><p>Sab dost yahan</p></div></div>'}
+if(t=='calls'){
+for(var i=0;i<contacts.length;i++)
+h+='<div class="row"><div class="dp">'+contacts[i].n[0]+'</div>'+
+'<div class="mid"><b>'+contacts[i].n+'</b><p>'+(contacts[i].p||'')+'</p></div>'+
+'<span onclick="callTo('+i+',false)" style="font-size:22px;padding:8px">📞</span>'+
+'<span onclick="callTo('+i+',true)" style="font-size:22px;padding:8px">🎥</span></div>'}
+page.innerHTML=h}
+function addStatus(){
+var t=prompt('Status likho');if(!t)return;
+alert('Status lag gaya: '+t)}
+function newComm(){
+var t=prompt('Community ka naam');if(!t)return;
+alert('Community ban gayi: '+t)}
+var callPage=document.createElement('div');
+callPage.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:120;display:none;text-align:center';
+document.body.appendChild(callPage);
+var myStream=null,myCall=null;
+function callTo(i,video){cur=contacts[i];startCall(video)}
+startCall=function(video){
+if(!cur.p||cur.n=='Aina AI'){
+alert('Ustad, is bande ka number nahi hai, pehle number wala contact banao');return}
+if(!peer)initPeer();
+navigator.mediaDevices.getUserMedia({audio:true,video:video})
+.then(function(s){
+myStream=s;
+callPage.innerHTML='<h2 style="margin-top:40px">'+cur.n+'</h2>'+
+'<p>'+(video?'Video call':'Audio call')+' ja rahi hai...</p>'+
+'<video id="remoteV" autoplay playsinline style="width:100%;height:55vh;background:#000"></video>'+
+'<video id="localV" autoplay muted playsinline style="width:110px;position:absolute;right:12px;top:110px;border-radius:10px"></video>'+
+'<br><button onclick="endCall()" style="background:red;color:#fff;border:0;width:64px;height:64px;border-radius:50%;font-size:26px">📞</button>';
+callPage.style.display='block';
+el('localV').srcObject=s;
+myCall=peer.call('ainachat'+cur.p,s);
+myCall.on('stream',function(rs){el('remoteV').srcObject=rs});
+myCall.on('close',endCall)})
+.catch(function(){alert('Camera ya mic ki ijazat do ustad')})};
+function endCall(){
+if(myCall)myCall.close();
+if(myStream)myStream.getTracks().forEach(function(t){t.stop()});
+callPage.style.display='none'}
+if(peer)peer.on('call',function(call){
+if(!confirm('Call aa rahi hai, uthaoon?'))return;
+navigator.mediaDevices.getUserMedia({audio:true,video:true})
+.then(function(s){
+myStream=s;myCall=call;call.answer(s);
+callPage.innerHTML='<h2 style="margin-top:40px">Call</h2>'+
+'<video id="remoteV" autoplay playsinline style="width:100%;height:55vh;background:#000"></video>'+
+'<video id="localV" autoplay muted playsinline style="width:110px;position:absolute;right:12px;top:110px;border-radius:10px"></video>'+
+'<br><button onclick="endCall()" style="background:red;color:#fff;border:0;width:64px;height:64px;border-radius:50%;font-size:26px">📞</button>';
+callPage.style.display='block';
+el('localV').srcObject=s;
+call.on('stream',function(rs){el('remoteV').srcObject=rs})})});
 </script>
