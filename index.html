@@ -341,4 +341,10 @@ h+='<div style="flex:1"><b>'+contacts[i].n+'</b><br><span style="color:#666">'+(
 h+='<div style="color:#25d366;font-size:12px">'+time+'</div></div>'}
 box.innerHTML=h};
 renderChats();
+   </script><script>
+setInterval(function(){
+var on=getComputedStyle(el('home')).display!='none';
+box.style.display=on?'block':'none';
+topBar.style.display=on?'block':'none';
+navBar.style.display=on?'flex':'none'},200);
    </script>
