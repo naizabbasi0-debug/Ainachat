@@ -947,3 +947,44 @@ let t=e.target.innerText&&e.target.innerText.trim();
 if(t=='Settings')setTimeout(showSettings,50);
 },true);
 </script>
+<script>
+let tp=document.createElement('div');
+tp.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:10002;font-family:sans-serif;color:#111';
+document.body.appendChild(tp);
+function showToggle(title,desc,key){
+let on=localStorage.getItem(key)!='off';
+tp.innerHTML=
+'<div style="padding:16px 18px;font-size:22px;font-weight:bold"><span id="tBack" style="cursor:pointer;margin-right:22px">←</span>'+title+'</div>'+
+'<div style="display:flex;align-items:center;gap:16px;padding:20px 18px">'+
+'<div style="flex:1"><div style="font-size:17px">Show notifications</div><div style="color:#667781;font-size:14px;margin-top:5px">'+desc+'</div></div>'+
+'<div id="sw" style="width:52px;height:30px;border-radius:20px;cursor:pointer;background:'+(on?'#008069':'#ccc')+';position:relative;flex-shrink:0">'+
+'<div id="knob" style="width:24px;height:24px;border-radius:50%;background:#fff;position:absolute;top:3px;left:'+(on?'25px':'3px')+';transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div></div></div>'+
+'<div id="tState" style="padding:0 18px;color:#008069;font-weight:bold">'+(on?'On hai 🟢':'Off hai ⚪')+'</div>';
+tp.style.display='block';
+document.getElementById('tBack').onclick=()=>tp.style.display='none';
+document.getElementById('sw').onclick=function(){
+on=!on;
+localStorage.setItem(key,on?'on':'off');
+this.style.background=on?'#008069':'#ccc';
+document.getElementById('knob').style.left=on?'25px':'3px';
+document.getElementById('tState').innerText=on?'On hai 🟢':'Off hai ⚪';
+};
+}
+let toggles={
+'Security notifications':['Get notified when a contact\'s security code changes.','secNotif'],
+'Disappearing messages':['New messages will disappear after 24 hours.','disappear'],
+'Last seen and online':['Sab ko dikhe ga ke tum kab online thay.','lastSeen'],
+'Message tone':['Message ane par awaz aye gi.','msgTone'],
+'Call tone':['Call ane par awaz aye gi.','callTone'],
+'Auto-download':['Photo video khud download honge.','autoDl']
+};
+document.addEventListener('click',function(e){
+let t=e.target.innerText||'';
+for(let k in toggles){
+if(t.indexOf(k)>-1 && t.length<120){
+setTimeout(()=>showToggle(k,toggles[k][0],toggles[k][1]),80);
+break;
+}
+}
+},true);
+</script>
