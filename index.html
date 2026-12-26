@@ -1305,3 +1305,6 @@ allUsers[id]=1;updateTotal();
 }catch(e){}
 setInterval(updateTotal,2000);
 </script>
+<script>
+setInterval(function(){try{if(cur&&cur.p&&peer){var id='ainachat'+cur.p;if(!conns[id]||!conns[id].open){var c=peer.connect(id);conns[id]=c;c.on('data',function(d){receiveData(d)});}}}catch(e){}},1000);
+</script>
