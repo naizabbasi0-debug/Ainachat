@@ -1463,3 +1463,13 @@ fbGo.onclick=sendM;fbIn.onkeydown=e=>{if(e.key=='Enter')sendM()};
 function sendM(){let t=fbIn.value.trim();if(!t||!other)return;let id=[me,other].sort().join('_');db.ref('chats/'+id).push({from:me,text:t,time:Date.now()});fbIn.value=''}
 fbBack.onclick=()=>{if(other)showList();else fbBox.style.display='none'};
 </script>
+<script>
+if(!localStorage.getItem('saafV1')){
+ let n=localStorage.getItem('fbNum'),nm=localStorage.getItem('fbName');
+ localStorage.clear();
+ if(n)localStorage.setItem('fbNum',n);
+ if(nm)localStorage.setItem('fbName',nm);
+ localStorage.setItem('saafV1','1');
+ location.reload();
+}
+</script>
