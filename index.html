@@ -1122,3 +1122,26 @@ window.fixIcons=function(){};
 localStorage.setItem('theme','light');
 document.body.style.filter='';
 </script>
+<script>
+function svgW(p,color,size){
+return '<svg width="'+(size||27)+'" height="'+(size||27)+'" viewBox="0 0 24 24" fill="none" stroke="'+(color||'#111b21')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;pointer-events:none">'+p+'</svg>';
+}
+let chatIcons={
+'🎥':svgW('<rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.8l6-3.6v9.6l-6-3.6"/>'),
+'📹':svgW('<rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.8l6-3.6v9.6l-6-3.6"/>'),
+'📞':svgW('<path d="M5.5 3.5h3.6l1.4 4.2-2.2 1.7a13 13 0 005.3 5.3l1.7-2.2 4.2 1.4v3.6a2 2 0 01-2.1 2A17.5 17.5 0 013.5 5.6a2 2 0 012-2.1z"/>'),
+'🎤':svgW('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>','#ffffff',24),
+'📎':svgW('<path d="M20 12.5l-8.2 8.2a5.2 5.2 0 01-7.4-7.4l8.5-8.5a3.5 3.5 0 015 5l-8.3 8.3a1.8 1.8 0 01-2.5-2.5l7.4-7.4"/>','#54656f',25),
+'➤':svgW('<path d="M4 12L20 4l-4.5 16-3.2-6.8z"/><path d="M12.3 13.2L20 4"/>','#ffffff',24),
+'😊':svgW('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0"/><circle cx="9" cy="9.5" r=".7" fill="#54656f"/><circle cx="15" cy="9.5" r=".7" fill="#54656f"/>','#54656f',26)
+};
+function fixChatIcons(){
+document.querySelectorAll('span,button,div').forEach(el=>{
+if(el.children.length)return;
+let t=(el.innerText||'').trim();
+if(chatIcons[t])el.innerHTML=chatIcons[t];
+});
+}
+fixChatIcons();
+setInterval(fixChatIcons,1200);
+</script>
