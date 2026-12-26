@@ -1276,3 +1276,32 @@ if(who=='in'||who=='left')setTimeout(beep,50);
 return r;
 };
 </script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+let allUsers={};
+let myId2=localStorage.getItem('myPhone')||localStorage.getItem('phone')||localStorage.getItem('ainaId');
+if(!myId2){myId2='user'+Math.random().toString(36).slice(2,10);localStorage.setItem('ainaId',myId2);}
+allUsers[myId2]=1;
+function updateTotal(){
+let count=Object.keys(allUsers).length;
+document.querySelectorAll('div,span').forEach(function(el){
+if(el.children.length===0&&el.innerText&&el.innerText.indexOf('log use kar rahe hain')>-1){
+el.innerText=count+' log use kar rahe hain';
+}
+});
+}
+try{
+let mq2=mqtt.connect('wss://broker.emqx.io:8084/mqtt');
+mq2.on('connect',function(){
+mq2.subscribe('ainachat/users/+');
+// retain:true matlab band karne ke bad bhi naam yaad rahe ga
+mq2.publish('ainachat/users/'+myId2,'1',{retain:true});
+updateTotal();
+});
+mq2.on('message',function(topic){
+let id=topic.split('/').pop();
+allUsers[id]=1;updateTotal();
+});
+}catch(e){}
+setInterval(updateTotal,2000);
+</script>
