@@ -1333,3 +1333,22 @@ function shr(){if(navigator.share)navigator.share({title:'AinaChat',url:location
 function more(){alert('Share screen\nSend message')}
 function endc(){document.querySelectorAll('button,div').forEach(e=>{if(e.id!='cb'&&e.innerText=='📞')e.click()})}
 </script>
+<style>
+.tm{font-size:11px;color:#667781;margin-left:8px}
+#mm{position:fixed;left:20px;right:20px;bottom:90px;background:#fff;border-radius:16px;box-shadow:0 4px 20px #0005;display:none;z-index:2147483647;overflow:hidden;font-family:sans-serif}
+#mm div{padding:16px;font-size:17px;border-bottom:1px solid #eee}
+#rq{display:none;background:#e7ffdb;padding:8px 14px;font-size:14px;color:#333}
+</style>
+<div id="mm"><div onclick="cp()">📋 Copy</div><div onclick="rp()">↩️ Reply</div><div onclick="hm()">❌ Band karo</div></div>
+<script>
+let sel='',mm=document.getElementById('mm');
+function bubbles(){return document.querySelectorAll('div')}
+function addTime(e){if(e.querySelector&&!e.querySelector('.tm')&&e.innerText&&e.innerText.includes('✓')&&e.children.length<4){let s=document.createElement('span');s.className='tm';let t=e.dataset.time||e.title||'';s.innerText=t?new Date(+t||t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});e.appendChild(s)}}
+setInterval(()=>bubbles().forEach(addTime),1000);
+let timer;
+document.addEventListener('pointerdown',e=>{let b=e.target.closest('div');if(!b||!b.innerText||b.innerText.length>300)return;timer=setTimeout(()=>{sel=b.innerText.replace(/[✓✔]/g,'').trim();mm.style.display='block'},500)});
+document.addEventListener('pointerup',()=>clearTimeout(timer));
+function hm(){mm.style.display='none'}
+function cp(){navigator.clipboard.writeText(sel);hm();alert('Copy ho gaya ✅')}
+function rp(){hm();let i=document.querySelector('input[placeholder="Message"],textarea');if(i){i.value='↩ '+sel+'\n';i.focus()}}
+</script>
