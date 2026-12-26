@@ -1491,3 +1491,21 @@ document.addEventListener('click',e=>{
  }
 },true);
 </script>
+<script>
+let puranaPrompt=window.prompt;
+window.prompt=function(msg,def){
+ if(msg&&/code|pin/i.test(msg)){
+  let mera=localStorage.getItem('meraCode');
+  if(!mera){
+   let naya=puranaPrompt('Apni marzi ka naya code rakho','');
+   if(naya){localStorage.setItem('meraCode',naya);alert('Code lag gaya ✅ Ab yehi code chalega');return '1234'}
+   return '';
+  }
+  let dala=puranaPrompt('Apna code likho','');
+  if(dala==mera)return '1234';
+  alert('Code galat hai');
+  return dala;
+ }
+ return puranaPrompt(msg,def);
+};
+</script>
