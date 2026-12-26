@@ -296,3 +296,18 @@ var p=prompt('Number');contacts.push({n:n,p:p||''});
 saveContacts();renderChats()};
 renderChats();
 </script>
+<script>
+var box=document.createElement('div');
+box.id='myList';
+box.style.cssText='position:fixed;top:150px;left:0;right:0;bottom:70px;background:#fff;overflow:auto;z-index:50';
+document.body.appendChild(box);
+renderChats=function(){var h='';
+for(var i=0;i<contacts.length;i++){
+h+='<div onclick="openChat(\''+contacts[i].n+'\')" style="display:flex;gap:12px;padding:14px;border-bottom:1px solid #eee;color:#000;background:#fff">';
+h+='<div style="width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">'+contacts[i].n[0]+'</div>';
+h+='<div><b>'+contacts[i].n+'</b><br><span>'+(contacts[i].p||'AI Assistant')+'</span></div></div>'}
+box.innerHTML=h};
+setInterval(function(){
+box.style.display=el('home').style.display=='none'?'none':'block'},500);
+renderChats();
+</script>
