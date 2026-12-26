@@ -526,4 +526,134 @@ rec.start();
 el('micBtn').innerText='⏹';
 alert('Bolna shuru karo ustad, khatam ho to ⏹ dabana')})
 .catch(function(){alert('Mic ki ijazat do ustad')})}
-</script>
+</script><script>
+openChat=function(i){
+cur=contacts[i];cur.unread=0;save();
+chatPage.innerHTML=
+'<div style="background:#fff;display:flex;align-items:center;gap:10px;padding:12px">'+
+'<span onclick="chatPage.style.display=\'none\';renderChats()" style="font-size:24px">←</span>'+
+'<div class="dp" style="width:42px;height:42px">'+cur.n[0]+'</div>'+
+'<div style="flex:1"><b>'+cur.n+'</b><br><span style="color:#666;font-size:13px">'+
+(cur.n=='Aina AI'?'online':(cur.p||''))+'</span></div>'+
+'<span onclick="startCall(true)" style="font-size:20px">🎥</span>'+
+'<span onclick="startCall(false)" style="font-size:20px">📞</span></div>'+
+'<div id="myMsgs" style="flex:1;overflow:auto;padding:12px"></div>'+
+'<div class="sendbar">'+
+'<button onclick="el(\'photoInp\').click()" style="border:0;background:none;font-size:22px">📎</button>'+
+'<input type="file" id="photoInp" accept="image/*" style="display:none" onchange="sendPhoto(this)">'+
+'<input id="myInp" placeholder="Message" onkeydown="if(event.key==\'Enter\')mySend()">'+
+'<button onclick="voiceMsg()" id="micBtn" style="border:0;background:#008069;color:#fff;width:46px;height:46px;border-radius:50%;font-size:19px">🎤</button>'+
+'<button onclick="mySend()">➤</button></div>';
+chatPage.style.display='flex';myRender()};
+myRender=function(){
+var list=chats[cur.n]||[],h='';
+for(var i=0;i<list.length;i++)
+h+='<div class="'+(list[i].me?'me':'them')+'"><span>'+list[i].t+
+'<br><small style="color:#888">'+(list[i].time||'')+(list[i].me?' ✓✓':'')+
+'</small></span></div>';
+el('myMsgs').innerHTML=h;
+el('myMsgs').scrollTop=999999};
+function sendPhoto(inp){
+var f=inp.files[0];if(!f)return;
+var fr=new FileReader();
+fr.onload=function(){
+var h='<img src="'+fr.result+'" style="max-width:220px;border-radius:10px">';
+pushMsg(cur.n,h,1);myRender();
+if(cur.n!='Aina AI')
+sendPeer(cur.p,{type:'msg',from:myNum,t:h})};
+fr.readAsDataURL(f)}
+voiceMsg=function(){
+if(rec&&rec.state=='recording'){rec.stop();return}
+navigator.mediaDevices.getUserMedia({audio:true})
+.then(function(s){
+rec=new MediaRecorder(s);chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+if(el('micBtn'))el('micBtn').innerText='🎤';
+s.getTracks().forEach(function(t){t.stop()});
+var fr=new FileReader();
+fr.onload=function(){
+var h='🎤 <audio controls src="'+fr.result+'"></audio>';
+pushMsg(cur.n,h,1);myRender();
+if(cur.n!='Aina AI')
+sendPeer(cur.p,{type:'msg',from:myNum,t:h})};
+fr.readAsDataURL(new Blob(chunks,{type:'audio/webm'}))};
+rec.start();
+el('micBtn').innerText='⏹'})
+.catch(function(){alert('Mic ki ijazat do ustad')})};
+</script><script>
+setInterval(function(){
+var p=el('photoInp');
+if(p)p.accept='image/*,video/*'},500);
+sendPhoto=function(inp){
+var f=inp.files[0];if(!f)return;
+var fr=new FileReader();
+fr.onload=function(){
+var h;
+if(f.type.indexOf('video')==0)
+h='<video controls src="'+fr.result+'" style="max-width:240px;border-radius:10px"></video>';
+else
+h='<img src="'+fr.result+'" style="max-width:220px;border-radius:10px">';
+pushMsg(cur.n,h,1);myRender();
+if(cur.n!='Aina AI')
+sendPeer(cur.p,{type:'msg',from:myNum,t:h})};
+fr.readAsDataURL(f)};
+</script><script>
+var oldPush=pushMsg;
+pushMsg=function(n,t,me){
+oldPush(n,t,me);
+var list=chats[n];
+if(list&&list.length){
+list[list.length-1].id=Date.now()+''+Math.random();
+save()}};
+myRender=function(){
+var list=chats[cur.n]||[],h='';
+for(var i=0;i<list.length;i++){
+var tick='';
+if(list[i].me)
+tick=list[i].seen?
+' <span style="color:#34b7f1">✓✓</span>':' ✓';
+h+='<div class="'+(list[i].me?'me':'them')+'"><span>'+list[i].t+
+'<br><small style="color:#888">'+(list[i].time||'')+tick+
+'</small></span></div>'}
+el('myMsgs').innerHTML=h;
+el('myMsgs').scrollTop=999999};
+function markSeen(n){
+var list=chats[n]||[];
+for(var i=0;i<list.length;i++)
+if(list[i].me)list[i].seen=1;
+save();
+if(cur&&cur.n==n&&el('myMsgs'))myRender()}
+sendPeer=function(num,data){
+if(!num)return;
+if(!peer)initPeer();
+setTimeout(function(){
+var c=peer.connect('ainachat'+num);
+c.on('open',function(){c.send(data)});
+c.on('data',function(d){
+if(d.type=='seen'||d.type=='seenAll'){
+var cc=contacts.filter(function(x){return x.p==num})[0];
+if(cc)markSeen(cc.n)}})},600)};
+if(peer)peer.on('connection',function(c){
+c.on('data',function(d){
+if(d.type=='seenAll'){
+var cc=contacts.filter(function(x){return x.p==d.from})[0];
+if(cc)markSeen(cc.n)}
+if(d.type=='msg'&&cur&&cur.p==d.from&&
+chatPage.style.display=='flex')
+c.send({type:'seen'})})});
+var oldOpen=openChat;
+openChat=function(i){
+oldOpen(i);
+if(cur.p&&cur.n!='Aina AI')
+sendPeer(cur.p,{type:'seenAll',from:myNum})};
+var oldSend=mySend;
+mySend=function(){
+var before=cur.n;
+oldSend();
+if(before!='Aina AI'){
+var list=chats[before];
+var last=list[list.length-1];
+if(last)last.seen=0;
+save();myRender()}};
+  </script>
