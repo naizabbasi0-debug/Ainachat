@@ -373,4 +373,23 @@ if(cur.n=='Aina AI')setTimeout(function(){
 pushMsg('Aina AI','Ustad, mein Aina AI hun. Tum ne kaha: '+t,0);myRender()},700);
 else sendPeer(cur.p,{type:'msg',from:myNum,t:t})}
 renderChats();
+</script><script>
+mySend=function(){
+var t=el('myInp').value.trim();if(!t)return;
+el('myInp').value='';
+pushMsg(cur.n,t,1);myRender();
+if(cur.n!='Aina AI'){
+sendPeer(cur.p,{type:'msg',from:myNum,t:t});return}
+pushMsg('Aina AI','likh rahi hai...',0);myRender();
+var sawal='Tum Aina AI ho, AinaChat app ki AI, jo Nahiz Abbasi ne banayi hai. '+
+'Har sawal ka jawab Roman Urdu mein do, asan aur saaf. '+
+'Science, Islam, dunia, jo bhi poochay jawab do. Sawal: '+t;
+fetch('https://text.pollinations.ai/'+encodeURIComponent(sawal))
+.then(function(r){return r.text()})
+.then(function(jawab){
+chats['Aina AI'].pop();
+pushMsg('Aina AI',jawab,0);myRender()})
+.catch(function(){
+chats['Aina AI'].pop();
+pushMsg('Aina AI','Ustad, net slow hai, dobara bhejo',0);myRender()})};
 </script>
