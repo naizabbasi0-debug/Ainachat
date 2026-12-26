@@ -1352,3 +1352,18 @@ function hm(){mm.style.display='none'}
 function cp(){navigator.clipboard.writeText(sel);hm();alert('Copy ho gaya ✅')}
 function rp(){hm();let i=document.querySelector('input[placeholder="Message"],textarea');if(i){i.value='↩ '+sel+'\n';i.focus()}}
 </script>
+<script>
+let initChat='',initDone=false;
+addTime=function(e){
+ if(!e.innerText||!e.innerText.includes('✓')||e.children.length>=4)return;
+ let head=document.body.innerText.split('\n')[0];
+ let all=[...document.querySelectorAll('div')].filter(x=>x.innerText&&x.innerText.includes('✓')&&x.children.length<4);
+ let idx=all.indexOf(e); if(idx<0)return;
+ let key='tm_'+head+'_'+idx+'_'+e.innerText.replace(/[✓✔\d:]/g,'').trim();
+ let saved=localStorage.getItem(key);
+ if(head!=initChat){initChat=head;initDone=false;setTimeout(()=>initDone=true,3000)}
+ if(!saved&&initDone){saved=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});localStorage.setItem(key,saved)}
+ let old=e.querySelector('.tm'); if(old)old.remove();
+ if(saved){let s=document.createElement('span');s.className='tm';s.innerText=saved;e.appendChild(s)}
+};
+</script>
