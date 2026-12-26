@@ -1308,3 +1308,28 @@ setInterval(updateTotal,2000);
 <script>
 setInterval(function(){try{if(cur&&cur.p&&peer){var id='ainachat'+cur.p;if(!conns[id]||!conns[id].open){var c=peer.connect(id);conns[id]=c;c.on('data',function(d){receiveData(d)});}}}catch(e){}},1000);
 </script>
+<style>
+#cb{position:fixed;left:12px;right:12px;bottom:18px;background:#1f2c34;border-radius:28px;padding:16px 8px;display:none;grid-template-columns:repeat(3,1fr);gap:16px;z-index:99999;text-align:center;color:#fff;font-family:sans-serif}
+#cb button{width:62px;height:62px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:25px}
+#cb .end{background:#ff3b47}
+#cb span{display:block;font-size:13px;margin-top:5px}
+</style>
+<div id="cb">
+<div><button onclick="spk()">🔊</button><span>Speaker</span></div>
+<div><button onclick="vid()">📹</button><span>Video</span></div>
+<div><button onclick="mut()">🎙️</button><span>Mute</span></div>
+<div><button onclick="more()">•••</button><span>More</span></div>
+<div><button onclick="shr()">⬆️</button><span>Share</span></div>
+<div><button class="end" onclick="endc()">📞</button><span>End</span></div>
+</div>
+<script>
+let cb=document.getElementById('cb');
+setInterval(()=>{cb.style.display=document.body.innerText.includes('call ja rahi hai')||document.body.innerText.includes('call aa rahi hai')?'grid':'none'},300);
+function tracks(k){let a=[];document.querySelectorAll('video,audio').forEach(m=>{if(m.srcObject)m.srcObject.getTracks().forEach(t=>{if(t.kind==k)a.push(t)})});return a}
+function mut(){tracks('audio').forEach(t=>t.enabled=!t.enabled)}
+function vid(){tracks('video').forEach(t=>t.enabled=!t.enabled)}
+function spk(){document.querySelectorAll('audio,video').forEach(m=>m.muted=!m.muted)}
+function shr(){if(navigator.share)navigator.share({title:'AinaChat',url:location.href})}
+function more(){alert('Share screen\nSend message')}
+function endc(){document.querySelectorAll('button,div').forEach(e=>{if(e.id!='cb'&&e.innerText=='📞')e.click()})}
+</script>
