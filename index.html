@@ -347,4 +347,10 @@ var on=getComputedStyle(el('home')).display!='none';
 box.style.display=on?'block':'none';
 topBar.style.display=on?'block':'none';
 navBar.style.display=on?'flex':'none'},200);
+   </script><script>
+show=function(id){
+var s=document.querySelectorAll('.screen');
+for(var i=0;i<s.length;i++)s[i].style.display='none';
+el(id).style.display='flex'};
+show('login');
    </script>
