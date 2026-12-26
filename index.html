@@ -696,4 +696,103 @@ var splash2=document.createElement('div');
 splash2.style.cssText='position:fixed;inset:0;background:#fff url(IMG-20261226-WA0067.jpg) center/82% no-repeat;z-index:210';
 document.body.appendChild(splash2);
 setTimeout(function(){splash2.style.display='none'},2500);
+  </script><script>
+function ding(){
+try{
+var ac=new(window.AudioContext||window.webkitAudioContext)();
+var o=ac.createOscillator(),g=ac.createGain();
+o.connect(g);g.connect(ac.destination);
+o.frequency.value=880;g.gain.value=0.15;
+o.start();o.stop(ac.currentTime+0.35)}catch(e){}}
+var ringTimer=null;
+function ringStart(){
+ding();
+ringTimer=setInterval(ding,1200);
+if(navigator.vibrate)navigator.vibrate([400,200,400])}
+function ringStop(){
+if(ringTimer)clearInterval(ringTimer);
+if(navigator.vibrate)navigator.vibrate(0)}
+sendPhoto=function(inp){
+var f=inp.files[0];if(!f)return;
+if(f.type.indexOf('video')==0&&f.size>6000000){
+alert('Ustad video bari hai, choti video bhejo');return}
+if(f.type.indexOf('video')==0){
+var fr=new FileReader();
+fr.onload=function(){
+var h='<video controls src="'+fr.result+'" style="max-width:240px;border-radius:10px"></video>';
+try{pushMsg(cur.n,h,1)}catch(e){}
+myRender();
+if(cur.n!='Aina AI')
+sendPeer(cur.p,{type:'msg',from:myNum,t:h})};
+fr.readAsDataURL(f);return}
+var img=new Image();
+img.onload=function(){
+var c=document.createElement('canvas');
+var w=img.width,h2=img.height;
+if(w>800){h2=h2*800/w;w=800}
+c.width=w;c.height=h2;
+c.getContext('2d').drawImage(img,0,0,w,h2);
+var data=c.toDataURL('image/jpeg',0.7);
+var hh='<img src="'+data+'" style="max-width:220px;border-radius:10px">';
+try{pushMsg(cur.n,hh,1)}catch(e){}
+myRender();
+if(cur.n!='Aina AI')
+sendPeer(cur.p,{type:'msg',from:myNum,t:hh})};
+img.src=URL.createObjectURL(f)};
+sendPeer=function(num,data){
+if(!num)return;
+if(!peer)initPeer();
+var tries=0;
+var iv=setInterval(function(){
+tries++;
+if(peer&&peer.open){
+clearInterval(iv);
+var c=peer.connect('ainachat'+num,{reliable:true});
+c.on('open',function(){c.send(data)});
+c.on('data',function(d){
+if(d.type=='seen'||d.type=='seenAll'){
+var cc=contacts.filter(function(x){return x.p==num})[0];
+if(cc)markSeen(cc.n)}})}
+if(tries>20)clearInterval(iv)},500)};
+function showRemote(rs){
+var v=el('remoteV');
+if(v){v.srcObject=rs;v.play().catch(function(){})}
+var t=el('callTxt');
+if(t)t.innerText='Call lag gayi ✅'}
+setInterval(function(){
+if(myCall&&myCall.remoteStream&&el('remoteV')&&
+!el('remoteV').srcObject)
+showRemote(myCall.remoteStream)},1000);
+if(peer){
+peer.removeAllListeners('call');
+peer.on('call',function(call){
+ringStart();
+callPage.innerHTML='<h2 style="margin-top:60px">📞 Call aa rahi hai</h2>'+
+'<p>Uthaoon ya kaatoon?</p>'+
+'<div style="margin-top:60px">'+
+'<button onclick="acceptCall()" style="background:#25d366;color:#fff;border:0;width:70px;height:70px;border-radius:50%;font-size:30px;margin:20px">📞</button>'+
+'<button onclick="rejectCall()" style="background:red;color:#fff;border:0;width:70px;height:70px;border-radius:50%;font-size:30px;margin:20px">📞</button></div>';
+callPage.style.display='block';
+window.incomingCall=call});
+peer.on('connection',function(c){
+c.on('data',function(d){
+if(d.type=='msg')ding()})})}
+function acceptCall(){
+ringStop();
+var call=window.incomingCall;
+navigator.mediaDevices.getUserMedia({audio:true,video:true})
+.then(function(s){
+myStream=s;myCall=call;call.answer(s);
+callPage.innerHTML='<h2 style="margin-top:30px">Call</h2>'+
+'<p id="callTxt">Lag rahi hai...</p>'+
+'<video id="remoteV" autoplay playsinline style="width:100%;height:58vh;background:#000"></video>'+
+'<video id="localV" autoplay muted playsinline style="width:110px;position:absolute;right:12px;top:110px;border-radius:10px"></video>'+
+'<br><button onclick="endCall()" style="background:red;color:#fff;border:0;width:64px;height:64px;border-radius:50%;font-size:26px">📞</button>';
+el('localV').srcObject=s;
+call.on('stream',showRemote);
+if(call.remoteStream)showRemote(call.remoteStream)})}
+function rejectCall(){
+ringStop();
+if(window.incomingCall)window.incomingCall.close();
+callPage.style.display='none'}
   </script>
