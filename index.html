@@ -876,3 +876,74 @@ let t=e.target.innerText&&e.target.innerText.trim();
 if(actions[t]){e.preventDefault();actions[t]();}
 },true);
                              </script>
+<script>
+let sp=document.createElement('div');
+sp.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:10001;overflow:auto;font-family:sans-serif;color:#111';
+document.body.appendChild(sp);
+function sRow(icon,title,sub){
+return '<div class="srow" style="display:flex;gap:18px;align-items:center;padding:15px 18px;cursor:pointer"><div style="font-size:23px;width:28px;text-align:center">'+icon+'</div><div><div style="font-size:17px">'+title+'</div><div style="font-size:13px;color:#667781">'+sub+'</div></div></div>';
+}
+function showSettings(){
+let name=localStorage.getItem('myName')||'Nahiz Abbasi';
+let about=localStorage.getItem('myAbout')||'Hey there! I am using AinaChat.';
+let dp=localStorage.getItem('myDP')||'';
+sp.innerHTML=
+'<div style="padding:16px 18px;font-size:22px;font-weight:bold"><span id="sBack" style="cursor:pointer;margin-right:22px">←</span>Settings</div>'+
+'<div id="profBox" style="display:flex;gap:16px;align-items:center;padding:14px 18px;cursor:pointer">'+
+(dp?'<img src="'+dp+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover">':'<div style="width:72px;height:72px;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:34px">👤</div>')+
+'<div style="flex:1"><div style="font-size:20px;font-weight:bold">'+name+'</div><div style="color:#667781;font-size:14px;margin-top:4px">'+about+'</div></div><div style="font-size:24px;color:#008069">▦</div></div>'+
+'<hr style="border:none;border-top:1px solid #e9edef;margin:8px 0">'+
+sRow('🔑','Account','Security notifications, change number')+
+sRow('🔒','Privacy','Block contacts, disappearing messages')+
+sRow('💬','Chats','Theme, wallpapers, chat history')+
+sRow('🔔','Notifications','Message, group and call tones')+
+sRow('💾','Storage and data','Network usage, auto-download')+
+sRow('❓','Help','Help centre, contact us, privacy policy')+
+'<div style="text-align:center;color:#8696a0;margin:28px 0 6px">from</div><div style="text-align:center;font-weight:bold;letter-spacing:2px;margin-bottom:30px">NAHIZ ABBASI</div>';
+sp.style.display='block';
+document.getElementById('sBack').onclick=()=>sp.style.display='none';
+document.getElementById('profBox').onclick=showProfile;
+let rows=sp.querySelectorAll('.srow');
+let pages=[
+['Account',sRow('🛡️','Security notifications','On')+sRow('📱','Change number','Apna number badlo')],
+['Privacy',sRow('🚫','Blocked contacts','Koi block nahi')+sRow('⏳','Disappearing messages','Off')+sRow('👁️','Last seen and online','Everyone')],
+['Chats',sRow('🌙','Theme','Light / Dark')+sRow('🖼️','Wallpaper','Chat ka background')+sRow('🗑️','Clear all chats','Sab chat saaf karo')],
+['Notifications',sRow('🔔','Message tone','Default')+sRow('📞','Call tone','Default')],
+['Storage and data',sRow('📊','Network usage','Kitna data laga')+sRow('⬇️','Auto-download','Wi-Fi par')],
+['Help',sRow('❓','Help centre','Madad lo')+sRow('✉️','Contact us','Nahiz Abbasi')+sRow('ℹ️','AinaChat version 1.0','Made in Pakistan')]
+];
+rows.forEach((r,i)=>r.onclick=()=>showPage(pages[i][0],pages[i][1]));
+}
+function showPage(title,html){
+sp.innerHTML='<div style="padding:16px 18px;font-size:22px;font-weight:bold"><span id="pBack" style="cursor:pointer;margin-right:22px">←</span>'+title+'</div>'+html;
+document.getElementById('pBack').onclick=showSettings;
+sp.querySelectorAll('.srow').forEach(r=>r.onclick=()=>alert(r.innerText.split('\n')[0]+' setting save ho gayi ✅'));
+}
+function showProfile(){
+let name=localStorage.getItem('myName')||'Nahiz Abbasi';
+let about=localStorage.getItem('myAbout')||'Hey there! I am using AinaChat.';
+let dp=localStorage.getItem('myDP')||'';
+sp.innerHTML=
+'<div style="padding:16px 18px;font-size:22px;font-weight:bold"><span id="pBack" style="cursor:pointer;margin-right:22px">←</span>Profile</div>'+
+'<div style="text-align:center;margin:18px 0;position:relative">'+
+(dp?'<img src="'+dp+'" style="width:150px;height:150px;border-radius:50%;object-fit:cover">':'<div style="width:150px;height:150px;border-radius:50%;background:#dfe5e7;margin:auto;display:flex;align-items:center;justify-content:center;font-size:70px">👤</div>')+
+'<label for="dpInp" style="position:absolute;bottom:2px;right:calc(50% - 78px);background:#008069;color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer">📷</label>'+
+'<input type="file" id="dpInp" accept="image/*" style="display:none"></div>'+
+sRow('👤','Name',name)+sRow('ℹ️','About',about)+sRow('📞','Phone','Apna number lagao');
+document.getElementById('pBack').onclick=showSettings;
+document.getElementById('dpInp').onchange=function(){
+let f=this.files[0]; if(!f)return;
+let fr=new FileReader();
+fr.onload=()=>{localStorage.setItem('myDP',fr.result);showProfile();};
+fr.readAsDataURL(f);
+};
+let rows=sp.querySelectorAll('.srow');
+rows[0].onclick=()=>{let v=prompt('Naam likho',name);if(v){localStorage.setItem('myName',v);showProfile();}};
+rows[1].onclick=()=>{let v=prompt('About likho',about);if(v){localStorage.setItem('myAbout',v);showProfile();}};
+rows[2].onclick=()=>{let v=prompt('Phone number likho');if(v)alert('Number save ho gaya: '+v);};
+}
+document.addEventListener('click',function(e){
+let t=e.target.innerText&&e.target.innerText.trim();
+if(t=='Settings')setTimeout(showSettings,50);
+},true);
+</script>
