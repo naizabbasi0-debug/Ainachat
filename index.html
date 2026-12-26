@@ -26,119 +26,115 @@ input,select{width:100%;max-width:340px;padding:14px;border:1px solid #ccc;borde
 .big{width:130px;height:130px;border-radius:50%;background:#128c7e;color:#fff;font-size:55px;display:flex;align-items:center;justify-content:center;margin:18px auto;overflow:hidden}
 .big img{width:100%;height:100%;object-fit:cover}.pad{padding:18px}
 .sw{margin-inline-start:auto;width:24px;height:24px;flex:none}
-.dark .list,.dark .center{background:#111;color:#fff}.dark .card{background:#222;color:#fff}
-</style>
-<script>
-function show(id){var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.remove('active');document.getElementById(id).classList.add('active');var m=document.getElementById('menu');if(m)m.style.display='none'}
-function verify(){var c=document.getElementById('code');if(c.value!='1234'){c.value='';c.placeholder='1234';return}try{localStorage.setItem('login','1')}catch(e){}show('home')}
-</script></head><body>
+.dark .list,.dark .center{background:#111;color:#fff}.dark .row{border-color:#333}.dark .card{background:#222;color:#fff}
+</style></head><body>
 <div id="login" class="screen active"><div class="top">AinaChat</div><div class="center">
-<div class="logo">A</div><h2 data-k="welcome">Welcome to AinaChat</h2><p data-k="enterNum">Enter your phone number</p>
-<input id="num" type="tel" placeholder="03xx xxxxxxx"><button class="btn" data-k="next" onclick="show('otp')">NEXT</button></div></div>
+<div class="logo">A</div><h2 data-k="welcome"></h2><p data-k="enterNum"></p>
+<input id="num" type="tel" placeholder="03xx xxxxxxx"><button class="btn" data-k="next" onclick="show('otp')"></button></div></div>
 <div id="otp" class="screen"><div class="top">AinaChat</div><div class="center">
-<h2 data-k="otp">Enter OTP Code</h2><p><span data-k="testCode">Test code:</span> <b>1234</b></p><input id="code" type="number" placeholder="1234">
-<button class="btn" data-k="verify" onclick="verify()">VERIFY</button></div></div>
-<div id="home" class="screen"><div class="top"><span>AinaChat</span><span onclick="toggleMenu()">⋮</span><div id="menu"></div></div>
-<input id="search" placeholder="Search" oninput="renderChats()">
+<h2 data-k="otp"></h2><p><span data-k="testCode"></span> <b>1234</b></p><input id="code" type="number" placeholder="1234">
+<button class="btn" data-k="verify" onclick="verify()"></button></div></div>
+<div id="home" class="screen"><div class="top"><span>AinaChat</span><span onclick="menu.style.display=menu.style.display=='block'?'none':'block'">⋮</span>
+<div id="menu"></div></div><input id="search" oninput="renderChats()">
 <div class="list" id="chatList"></div><button id="fab" onclick="addContact()">+</button><div class="nav" id="nav"></div></div>
-<div id="more" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="more">More</span></span></div><div class="list">
-<div class="card"><h3>🌐 <span data-k="language">Language</span></h3><div class="lang">
+<div id="more" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="more"></span></span></div><div class="list">
+<div class="card"><h3>🌐 <span data-k="language"></span></h3><div class="lang">
 <button onclick="setLang('en')">English (US)</button><button onclick="setLang('ur')">اردو</button><button onclick="setLang('ar')">العربية</button></div></div>
-<div class="card"><h3>🌤️ <span data-k="weather">Weather - Islamabad</span></h3><p id="weather">...</p></div>
-<div class="card"><h3>🎉 <span data-k="festivals">Upcoming Festivals</span></h3><p id="fest">🌙 Ramadan<br>🎉 Eid al-Fitr<br>🐐 Eid al-Adha<br>🕌 Mawlid</p></div>
-<div class="card"><h3>⚠️ <span data-k="quake">Earthquake Alert</span></h3><p id="quakeTxt">...</p></div></div></div>
-<div id="status" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="status">Status</span></span></div><div class="list">
-<div class="row" onclick="document.getElementById('statusFile').click()"><div class="dp">+</div><div><b data-k="myStatus">My Status</b><span data-k="addStatus">Add photo or video</span></div></div>
+<div class="card"><h3>🌤️ <span data-k="weather"></span></h3><p id="weather">...</p></div>
+<div class="card"><h3>🎉 <span data-k="festivals"></span></h3><p id="fest"></p></div>
+<div class="card"><h3>⚠️ <span data-k="quake"></span></h3><p id="quakeTxt">...</p></div></div></div>
+<div id="status" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="status"></span></span></div><div class="list">
+<div class="row" onclick="statusFile.click()"><div class="dp">+</div><div><b data-k="myStatus"></b><span data-k="addStatus"></span></div></div>
 <div id="statusBox"></div><input id="statusFile" type="file" accept="image/*,video/*" hidden onchange="addStatus(this)"></div></div>
-<div id="calls" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="calls">Calls</span></span></div><div class="list" id="callList"></div></div>
-<div id="settings" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="settings">Settings</span></span></div><div class="list">
+<div id="calls" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="calls"></span></span></div><div class="list" id="callList"></div></div>
+<div id="settings" class="screen"><div class="top"><span onclick="show('home')">← <span data-k="settings"></span></span></div><div class="list">
 <div class="big" id="bigDp" onclick="show('profile')">N</div><div id="setList"></div></div></div>
 <div id="detail" class="screen"><div class="top"><span onclick="show(backTo)">← <span id="dTitle"></span></span></div>
 <div class="list"><div class="pad" id="dBody"></div></div></div>
-<div id="profile" class="screen"><div class="top"><span onclick="show('settings')">← <span data-k="profile">Profile</span></span></div><div class="list">
-<div class="big" id="profDp" onclick="document.getElementById('dpFile').click()">📷</div>
+<div id="profile" class="screen"><div class="top"><span onclick="show('settings')">← <span data-k="profile"></span></span></div><div class="list">
+<div class="big" id="profDp" onclick="dpFile.click()">📷</div>
 <input id="dpFile" type="file" accept="image/*" hidden onchange="setDp(this)">
-<div class="pad"><label data-k="name">Name</label><input id="pName" value="Nahiz Abbasi">
-<label data-k="about">About</label><input id="pAbout" value="Hey there!">
-<label data-k="username">Username</label><input id="pUser" placeholder="@username">
-<label data-k="phone">Phone</label><input id="pPhone" placeholder="03xx xxxxxxx">
-<label data-k="links">Links</label><input id="pLink" placeholder="https://">
-<button class="btn" data-k="save" onclick="saveProfile()">SAVE</button><p id="saved"></p></div></div></div>
+<div class="pad"><label data-k="name"></label><input id="pName" value="Nahiz Abbasi">
+<label data-k="about"></label><input id="pAbout" value="Hey there!">
+<label data-k="username"></label><input id="pUser" placeholder="@username">
+<label data-k="phone"></label><input id="pPhone" placeholder="03xx xxxxxxx">
+<label data-k="links"></label><input id="pLink" placeholder="https://">
+<button class="btn" data-k="save" onclick="saveProfile()"></button><p id="saved"></p></div></div></div>
 <div id="chat" class="screen"><div class="top"><span onclick="show('home')">← <span id="chatName"></span></span>
 <span><span onclick="startCall(false)">📞</span>&nbsp;&nbsp;<span onclick="startCall(true)">📹</span></span></div>
 <div id="msgs"></div><div class="send">
-<button class="icon" onclick="addEmoji()">😊</button><button class="icon" onclick="document.getElementById('file').click()">📎</button>
+<button class="icon" onclick="text.value+='😊'">😊</button><button class="icon" onclick="file.click()">📎</button>
 <input id="file" type="file" accept="image/*,video/*,audio/*" hidden onchange="sendFile(this)">
-<input id="text" placeholder="Type a message" onkeydown="if(event.key=='Enter')sendText()">
+<input id="text" onkeydown="if(event.key=='Enter')sendText()">
 <button class="icon" id="mic" onclick="voice()">🎤</button><button class="icon" onclick="sendText()">➤</button></div></div>
 <div id="callScreen" class="screen"><div class="top"><span id="callName"></span></div>
 <video id="cam" autoplay playsinline muted></video>
-<div class="center"><button class="btn" style="background:red" data-k="endCall" onclick="endCall()">END CALL</button></div></div>
+<div class="center"><button class="btn" style="background:red" data-k="endCall" onclick="endCall()"></button></div></div>
 <script>
-function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function sset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var T={
+const T={
 en:{welcome:'Welcome to AinaChat',enterNum:'Enter your phone number',next:'NEXT',otp:'Enter OTP Code',testCode:'Test code:',verify:'VERIFY',chats:'Chats',status:'Status',calls:'Calls',more:'More',settings:'Settings',search:'Search',language:'Language',weather:'Weather - Islamabad',festivals:'Upcoming Festivals',quake:'Earthquake Alert',myStatus:'My Status',addStatus:'Add photo or video',profile:'Profile',name:'Name',about:'About',username:'Username',phone:'Phone',links:'Links',save:'SAVE',saved:'Saved ✅',type:'Type a message',endCall:'END CALL',askAI:'Ask me anything 🤖',hello:'Hello, I am Aina AI 🤖',salam:'Assalamualaikum 👋',create:'CREATE',copy:'Copy link',copied:'Copied ✅',everyone:'Everyone',contacts:'My contacts',nobody:'Nobody',dark:'Dark theme',tone:'Message tone',lastSeen:'Last seen',readReceipts:'Read receipts',menu:['New group','New community','Broadcast lists','Linked devices','Starred','Read all','Events','Settings'],set:[['💎','Subscriptions','Explore premium benefits'],['💻','Linked devices','Use AinaChat on other devices'],['🔑','Account','Security notifications, change number'],['🔒','Privacy','Blocked accounts, disappearing messages'],['📍','Live location','Share or request locations'],['📋','Lists','Manage people and groups'],['💬','Chats','Chat history, backup'],['🎨','Appearance','Chat theme, app icon, app theme'],['🔔','Notifications','Message tone'],['🌐','App language','English (US), Urdu, Arabic'],['🔗','Login Link','Tap to copy link'],['🚪','Log Out','']],fest:'🌙 Ramadan<br>🎉 Eid al-Fitr<br>🐐 Eid al-Adha<br>🕌 Mawlid'},
 ur:{welcome:'AinaChat میں خوش آمدید',enterNum:'اپنا فون نمبر لکھیں',next:'اگلا',otp:'OTP کوڈ لکھیں',testCode:'ٹیسٹ کوڈ:',verify:'تصدیق کریں',chats:'چیٹس',status:'اسٹیٹس',calls:'کالز',more:'مزید',settings:'ترتیبات',search:'تلاش کریں',language:'زبان',weather:'موسم - اسلام آباد',festivals:'آنے والے تہوار',quake:'زلزلے کی اطلاع',myStatus:'میرا اسٹیٹس',addStatus:'تصویر یا ویڈیو لگائیں',profile:'پروفائل',name:'نام',about:'تعارف',username:'صارف نام',phone:'فون',links:'لنکس',save:'محفوظ کریں',saved:'محفوظ ہو گیا ✅',type:'پیغام لکھیں',endCall:'کال ختم کریں',askAI:'مجھ سے کچھ بھی پوچھیں 🤖',hello:'السلام علیکم، میں Aina AI ہوں 🤖',salam:'السلام علیکم 👋',create:'بنائیں',copy:'لنک کاپی کریں',copied:'کاپی ہو گیا ✅',everyone:'سب',contacts:'میرے رابطے',nobody:'کوئی نہیں',dark:'ڈارک تھیم',tone:'پیغام کی آواز',lastSeen:'آخری بار دیکھا',readReceipts:'پڑھنے کی رسید',menu:['نیا گروپ','نئی کمیونٹی','براڈکاسٹ فہرست','منسلک ڈیوائسز','ستارہ والے','سب پڑھا ہوا','تقریبات','ترتیبات'],set:[['💎','سبسکرپشن','پریمیم فائدے دیکھیں'],['💻','منسلک ڈیوائسز','دوسری ڈیوائس پر AinaChat چلائیں'],['🔑','اکاؤنٹ','حفاظتی اطلاع، نمبر بدلیں'],['🔒','رازداری','بلاک اکاؤنٹ، غائب پیغام'],['📍','لائیو لوکیشن','لوکیشن بھیجیں یا مانگیں'],['📋','فہرستیں','لوگ اور گروپ سنبھالیں'],['💬','چیٹس','چیٹ ہسٹری، بیک اپ'],['🎨','ظاہری شکل','چیٹ تھیم، ایپ آئیکن'],['🔔','اطلاعات','پیغام کی آواز'],['🌐','ایپ کی زبان','انگریزی، اردو، عربی'],['🔗','لاگ ان لنک','کاپی کرنے کے لیے دبائیں'],['🚪','لاگ آؤٹ','']],fest:'🌙 رمضان<br>🎉 عید الفطر<br>🐐 عید الاضحیٰ<br>🕌 میلاد'},
 ar:{welcome:'مرحباً بك في AinaChat',enterNum:'أدخل رقم هاتفك',next:'التالي',otp:'أدخل رمز OTP',testCode:'رمز الاختبار:',verify:'تحقق',chats:'الدردشات',status:'الحالة',calls:'المكالمات',more:'المزيد',settings:'الإعدادات',search:'بحث',language:'اللغة',weather:'الطقس - إسلام آباد',festivals:'المناسبات القادمة',quake:'تنبيه الزلازل',myStatus:'حالتي',addStatus:'أضف صورة أو فيديو',profile:'الملف الشخصي',name:'الاسم',about:'نبذة',username:'اسم المستخدم',phone:'الهاتف',links:'الروابط',save:'حفظ',saved:'تم الحفظ ✅',type:'اكتب رسالة',endCall:'إنهاء المكالمة',askAI:'اسألني أي شيء 🤖',hello:'السلام عليكم، أنا Aina AI 🤖',salam:'السلام عليكم 👋',create:'إنشاء',copy:'نسخ الرابط',copied:'تم النسخ ✅',everyone:'الجميع',contacts:'جهات اتصالي',nobody:'لا أحد',dark:'السمة الداكنة',tone:'نغمة الرسائل',lastSeen:'آخر ظهور',readReceipts:'إيصالات القراءة',menu:['مجموعة جديدة','مجتمع جديد','قوائم البث','الأجهزة المرتبطة','المميزة بنجمة','قراءة الكل','الفعاليات','الإعدادات'],set:[['💎','الاشتراكات','استكشف المزايا المميزة'],['💻','الأجهزة المرتبطة','استخدم AinaChat على أجهزة أخرى'],['🔑','الحساب','إشعارات الأمان، تغيير الرقم'],['🔒','الخصوصية','الحسابات المحظورة، الرسائل المختفية'],['📍','الموقع المباشر','مشاركة أو طلب المواقع'],['📋','القوائم','إدارة الأشخاص والمجموعات'],['💬','الدردشات','سجل الدردشة، النسخ الاحتياطي'],['🎨','المظهر','سمة الدردشة، أيقونة التطبيق'],['🔔','الإشعارات','نغمة الرسائل'],['🌐','لغة التطبيق','الإنجليزية، الأردية، العربية'],['🔗','رابط تسجيل الدخول','اضغط للنسخ'],['🚪','تسجيل الخروج','']],fest:'🌙 رمضان<br>🎉 عيد الفطر<br>🐐 عيد الأضحى<br>🕌 المولد'}};
-var lang=sget('lang')||'en';if(!T[lang])lang='en';
-var current='',rec=null,chunks=[],aiCount=0,backTo='home';
-var contacts=[{n:'Friend',p:''},{n:'Family',p:''}];
-try{var savedC=JSON.parse(sget('contacts')||'null');if(savedC&&savedC.length)contacts=savedC}catch(e){}
-function el(id){return document.getElementById(id)}
-function toggleMenu(){var m=el('menu');m.style.display=m.style.display=='block'?'none':'block'}
-function setLang(l){lang=l;sset('lang',l);applyLang()}
-function applyLang(){var t=T[lang];document.documentElement.lang=lang;document.dir=lang=='en'?'ltr':'rtl';
-var els=document.querySelectorAll('[data-k]');for(var i=0;i<els.length;i++){var k=els[i].getAttribute('data-k');if(t[k])els[i].innerText=t[k]}
-el('search').placeholder=t.search;el('text').placeholder=t.type;el('fest').innerHTML=t.fest;
-var navItems=[['home','💬',t.chats],['status','⭕',t.status],['calls','📞',t.calls],['more','🌍',t.more],['settings','⚙️',t.settings]],h='';
-for(var i=0;i<navItems.length;i++)h+='<div onclick="show(\''+navItems[i][0]+'\')">'+navItems[i][1]+'<br>'+navItems[i][2]+'</div>';
-el('nav').innerHTML=h;h='';
-for(var i=0;i<t.menu.length;i++)h+='<div onclick="menuTap('+i+')">'+t.menu[i]+'</div>';
-el('menu').innerHTML=h;h='';
-for(var i=0;i<t.set.length;i++)h+='<div class="row" onclick="setTap('+i+')"><div>'+t.set[i][0]+'</div><div><b>'+t.set[i][1]+'</b><span>'+t.set[i][2]+'</span></div></div>';
-el('setList').innerHTML=h;renderChats()}
-function rowToggle(label){return '<div class="row"><div><b>'+label+'</b></div><input class="sw" type="checkbox" checked></div>'}
-function openDetail(title,html,back){el('dTitle').innerText=title;el('dBody').innerHTML=html;backTo=back;show('detail')}
-function createBox(){return '<input id="dName" placeholder="'+T[lang].name+'"><button class="btn" onclick="createChat()">'+T[lang].create+'</button><p id="dMsg"></p>'}
-function createChat(){var n=el('dName').value.trim();if(!n)return;contacts.unshift({n:n,p:''});sset('contacts',JSON.stringify(contacts));renderChats();openChat(n)}
-function copyLink(){if(navigator.clipboard)navigator.clipboard.writeText(location.href);var e=el('dMsg');if(e)e.innerText=T[lang].copied}
-function dSaved(){var e=el('dMsg');if(e)e.innerText=T[lang].saved}
-function setTap(i){var t=T[lang];
-if(i==9){show('more');return}
-if(i==11){try{localStorage.removeItem('login')}catch(e){}show('login');return}
-var pages=[];
-pages[0]='<div class="card"><h3>⭐ Premium</h3><p>✔ No ads<br>✔ Special themes</p><button class="btn" onclick="dSaved()">Premium</button><p id="dMsg"></p></div>';
-pages[1]='<p>'+location.href+'</p><button class="btn" onclick="copyLink()">'+t.copy+'</button><p id="dMsg"></p>';
-pages[2]='<label>'+t.phone+'</label><input placeholder="03xx xxxxxxx"><button class="btn" onclick="dSaved()">'+t.save+'</button><p id="dMsg"></p>'+rowToggle('Security notifications');
-pages[3]='<label>'+t.lastSeen+'</label><select><option>'+t.everyone+'</option><option>'+t.contacts+'</option><option>'+t.nobody+'</option></select>'+rowToggle(t.readReceipts);
-pages[4]='<button class="btn" onclick="getLoc()">📍 Live location</button><p id="dMsg"></p>';
-pages[5]=createBox();for(var j=0;j<contacts.length;j++)pages[5]+='<div class="row"><div class="dp">'+contacts[j].n[0]+'</div><div><b>'+contacts[j].n+'</b></div></div>';
-pages[6]=rowToggle('Enter is send')+'<button class="btn" onclick="dSaved()">Backup</button><p id="dMsg"></p>';
-pages[7]='<div class="row"><div><b>'+t.dark+'</b></div><input class="sw" type="checkbox" onchange="document.body.classList.toggle(\'dark\',this.checked)"></div>';
-pages[8]=rowToggle(t.tone)+rowToggle('Vibrate');
-pages[10]=pages[1];
-openDetail(t.set[i][1],pages[i]||'','settings')}
-function menuTap(i){var t=T[lang];if(i==7){show('settings');return}
-var pages=[createBox(),createBox(),createBox(),'<p>'+location.href+'</p><button class="btn" onclick="copyLink()">'+t.copy+'</button><p id="dMsg"></p>','<p>⭐ Aina AI</p>','<p>✔✔ '+t.chats+'</p>','<p>'+t.fest+'</p>'];
+let lang=localStorage.getItem('lang')||'en',current='',rec=null,chunks=[],aiCount=0,backTo='home';
+let contacts=JSON.parse(localStorage.getItem('contacts')||'[{"n":"Friend","p":""},{"n":"Family","p":""}]');
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');menu.style.display='none'}
+function verify(){if(code.value!='1234'){code.value='';code.placeholder='1234';return}localStorage.setItem('login','1');show('home')}
+function setLang(l){lang=l;localStorage.setItem('lang',l);applyLang()}
+function applyLang(){let t=T[lang];document.documentElement.lang=lang;document.dir=lang=='en'?'ltr':'rtl';
+document.querySelectorAll('[data-k]').forEach(e=>e.innerText=t[e.dataset.k]);
+search.placeholder=t.search;text.placeholder=t.type;fest.innerHTML=t.fest;
+nav.innerHTML=[['home','💬',t.chats],['status','⭕',t.status],['calls','📞',t.calls],['more','🌍',t.more],['settings','⚙️',t.settings]].map(x=>`<div onclick="show('${x[0]}')">${x[1]}<br>${x[2]}</div>`).join('');
+menu.innerHTML=t.menu.map((m,i)=>`<div onclick="menuTap(${i})">${m}</div>`).join('');
+setList.innerHTML=t.set.map((s,i)=>`<div class="row" onclick="setTap(${i})"><div>${s[0]}</div><div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('');
+renderChats()}
+function rowToggle(label){return `<div class="row"><div><b>${label}</b></div><input class="sw" type="checkbox" checked></div>`}
+function openDetail(title,html,back){dTitle.innerText=title;dBody.innerHTML=html;backTo=back;show('detail')}
+function createBox(){return `<input id="dName" placeholder="${T[lang].name}"><button class="btn" onclick="createChat()">${T[lang].create}</button><p id="dMsg"></p>`}
+function createChat(){let n=dName.value.trim();if(!n)return;contacts.unshift({n,p:''});localStorage.setItem('contacts',JSON.stringify(contacts));renderChats();openChat(n)}
+function copyLink(){navigator.clipboard.writeText(location.href);let e=document.getElementById('dMsg');if(e)e.innerText=T[lang].copied}
+function setTap(i){let t=T[lang],s=t.set[i];
+if(i==9)return show('more');
+if(i==11){localStorage.removeItem('login');return show('login')}
+let pages=[
+`<div class="card"><h3>⭐ Premium</h3><p>✔ No ads<br>✔ Special themes<br>✔ Priority support</p><button class="btn" onclick="dMsg.innerText='✅'">Premium</button><p id="dMsg"></p></div>`,
+`<p>${location.href}</p><button class="btn" onclick="copyLink()">${t.copy}</button><p id="dMsg"></p>`,
+`<label>${t.phone}</label><input id="dName" placeholder="03xx xxxxxxx"><button class="btn" onclick="dMsg.innerText='${t.saved}'">${t.save}</button><p id="dMsg"></p>${rowToggle('Security notifications')}`,
+`<label>${t.lastSeen}</label><select><option>${t.everyone}</option><option>${t.contacts}</option><option>${t.nobody}</option></select>${rowToggle(t.readReceipts)}${rowToggle('Disappearing messages')}`,
+`<button class="btn" onclick="getLoc()">📍 Live location</button><p id="dMsg"></p>`,
+createBox()+contacts.map(c=>`<div class="row"><div class="dp">${c.n[0]}</div><div><b>${c.n}</b></div></div>`).join(''),
+`${rowToggle('Enter is send')}<button class="btn" onclick="dMsg.innerText='${t.saved}'">Backup</button><p id="dMsg"></p>`,
+`<div class="row"><div><b>${t.dark}</b></div><input class="sw" type="checkbox" onchange="document.body.classList.toggle('dark',this.checked)"></div>`,
+rowToggle(t.tone)+rowToggle('Vibrate')+rowToggle('Popup notifications'),
+'',
+`<p>${location.href}</p><button class="btn" onclick="copyLink()">${t.copy}</button><p id="dMsg"></p>`];
+openDetail(s[1],pages[i],'settings')}
+function menuTap(i){let t=T[lang];
+if(i==7)return show('settings');
+let pages=[createBox(),createBox(),createBox(),
+`<p>${location.href}</p><button class="btn" onclick="copyLink()">${t.copy}</button><p id="dMsg"></p>`,
+`<p>⭐ Aina AI</p>`,`<p>✔✔ ${t.chats}</p>`,`<p>${t.fest}</p>`];
 openDetail(t.menu[i],pages[i],'home')}
-function getLoc(){navigator.geolocation.getCurrentPosition(function(p){el('dMsg').innerText='📍 '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)},function(){el('dMsg').innerText='📍 -'})}
-function renderChats(){var q=(el('search').value||'').toLowerCase(),t=T[lang],all=[{n:'Aina AI',p:t.askAI}].concat(contacts),h='',c='';
-for(var i=0;i<all.length;i++){if(all[i].n.toLowerCase().indexOf(q)<0)continue;h+='<div class="row" onclick="openChat(\''+all[i].n.replace(/'/g,'')+'\')"><div class="dp">'+all[i].n[0]+'</div><div><b>'+all[i].n+'</b><span>'+(all[i].p||t.salam)+'</span></div></div>'}
-el('chatList').innerHTML=h;
-for(var i=0;i<contacts.length;i++)c+='<div class="row" onclick="openChat(\''+contacts[i].n.replace(/'/g,'')+'\')"><div class="dp">'+contacts[i].n[0]+'</div><div><b>'+contacts[i].n+'</b><span>📞 '+t.calls+'</span></div></div>';
-el('callList').innerHTML=c}
-function addContact(){openDetail(T[lang].name,'<input id="dName" placeholder="'+T[lang].name+'"><input id="dPhone" placeholder="'+T[lang].phone+'"><button class="btn" onclick="saveContact()">'+T[lang].save+'</button>','home')}
-function saveContact(){var n=el('dName').value.trim();if(!n)return;contacts.unshift({n:n,p:el('dPhone').value});sset('contacts',JSON.stringify(contacts));renderChats();openChat(n)}
-function openChat(n){current=n;el('chatName').innerText=n;el('msgs').innerHTML='';add(n=='Aina AI'?T[lang].hello:T[lang].salam);show('chat')}
-function add(h,me){var d=document.createElement('div');d.className='msg '+(me?'me':'');d.innerHTML=h;el('msgs').appendChild(d);el('msgs').scrollTop=99999;return d}
-function addEmoji(){el('text').value+='😊'}
-function sendText(){var v=el('text').value;if(!v.trim())return;add(v,true);el('text').value='';
-if(current=='Aina AI'){var x=add('...');setTimeout(function(){x.innerHTML=ai(v)},700)}}
-function ai(t){var s=t.toLowerCase();
-var roman=/(^| )(ap|aap|ko|kn|kon|ati|hain|hai|kya|kia|mujhe|mera|bolo|nahi|chahiye|dard|langage)( |$)/.test(s);
-if(s.indexOf('langage')>=0||s.indexOf('language')>=0||s.indexOf('zaban')>=0)return roman?'Mujhe 3 langage ati hain ustad 🌐 English (US), Urdu aur Arabic 😊':(lang=='ur'?'مجھے انگریزی، اردو اور عربی آتی ہے 🌐':lang=='ar'?'أتحدث الإنجليزية والأردية والعربية 🌐':'I can speak English (US), Urdu and Arabic 🌐');
-if(s.indexOf('salam')>=0)return roman?'Walaikum Assalam ❤️ Kaise ho ustad?':'Walaikum Assalam ❤️';
-if(s.indexOf('dard')>=0||s.indexOf('bukhar')>=0)return roman?'Aram karo, pani piyo. Dard zyada ho to doctor ko dikhao.':'Rest, drink water. If pain is severe, see a doctor.';
-if(s.indexOf('weather')>=0||s.indexOf('mosam')>=0)return roman?'More walay page par live weather hai 🌤️':'Open More page for live weather 🌤️';
-if(s.indexOf('saudi'
+function getLoc(){navigator.geolocation.getCurrentPosition(p=>dMsg.innerText='📍 '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4),()=>dMsg.innerText='📍 -')}
+function renderChats(){let q=(search.value||'').toLowerCase(),t=T[lang];
+let all=[{n:'Aina AI',p:t.askAI},...contacts].filter(c=>c.n.toLowerCase().includes(q));
+chatList.innerHTML=all.map(c=>`<div class="row" onclick="openChat('${c.n.replace(/'/g,"")}')"><div class="dp">${c.n[0]}</div><div><b>${c.n}</b><span>${c.p||t.salam}</span></div></div>`).join('');
+callList.innerHTML=contacts.map(c=>`<div class="row" onclick="openChat('${c.n}')"><div class="dp">${c.n[0]}</div><div><b>${c.n}</b><span>📞 ${t.calls}</span></div></div>`).join('')}
+function addContact(){openDetail(T[lang].name,`<input id="dName" placeholder="${T[lang].name}"><input id="dPhone" placeholder="${T[lang].phone}"><button class="btn" onclick="saveContact()">${T[lang].save}</button>`,'home')}
+function saveContact(){let n=dName.value.trim();if(!n)return;contacts.unshift({n,p:dPhone.value});localStorage.setItem('contacts',JSON.stringify(contacts));renderChats();openChat(n)}
+function openChat(n){current=n;chatName.innerText=n;msgs.innerHTML='';add(n=='Aina AI'?T[lang].hello:T[lang].salam);show('chat')}
+function add(h,me){let d=document.createElement('div');d.className='msg '+(me?'me':'');d.innerHTML=h;msgs.appendChild(d);msgs.scrollTop=99999;return d}
+function sendText(){if(!text.value.trim())return;let t=text.value;add(t,true);text.value='';
+if(current=='Aina AI'){let x=add('...');setTimeout(()=>x.innerHTML=ai(t),700)}}
+function ai(t){let s=t.toLowerCase(),roman=/\b(ap|aap|ko|kn|kon|c|si|ati|hain|hai|kya|kia|mujhe|mera|kar|bolo|nahi|chahiye|dard|langage|language)\b/.test(s);
+let R={
+lang:{en:'I can speak English (US), Urdu and Arabic 🌐',ur:'مجھے انگریزی، اردو اور عربی آتی ہے 🌐',ar:'أتحدث الإنجليزية والأردية والعربية 🌐',ro:'Mujhe 3 langage ati hain ustad 🌐 English (US), Urdu aur Arabic. Jis mein bolo gay, usi mein jawab dun gi 😊'},
+salam:{en:'Walaikum Assalam ❤️ How are you?',ur:'وعلیکم السلام ❤️ آپ کیسے ہیں؟',ar:'وعليكم السلام ❤️ كيف حالك؟',ro:'Walaikum Assalam ❤️ Kaise ho ustad?'},
+dard:{en:'Rest, drink water. If pain is severe, see a doctor.',ur:'آرام کریں، پانی پیئیں۔ درد زیادہ ہو تو ڈاکٹر کو دکھائیں۔',ar:'استرح واشرب الماء. إذا كان الألم شديداً راجع الطبيب.',ro:'Aram karo, pani piyo. Dard zyada ho to doctor ko dikhao.'},
+mosam:{en:'Open More page for live weather 🌤️',ur:'لائیو موسم کے لیے مزید والا صفحہ کھولیں 🌤️',ar:'افتح صفحة المزيد للطقس المباشر 🌤️',ro:'More walay page par live weather hai 🌤️'},
+saudi:{en:'InshaAllah your Saudi trip will be easy 🤲',ur:'ان شاء اللہ سعودی کا سفر آسان ہوگا 🤲',ar:'إن شاء الله ستكون رحلتك إلى السعودية سهلة 🤲',ro:'InshaAllah Saudi ka safar asan hoga 🤲'},
+namaz:{en:'May Allah accept your prayers 🤲',ur:'اللہ آپ کی نماز قبول فرمائے 🤲',ar:'تقبل الله صلاتك 🤲',ro:'Allah tumhari namaz qabool farmaye 🤲'},
+shukriya:{en:'You are welcome 😊',ur:'خوش آمدید 😊',ar:'على الرحب والسعة 😊',ro:'Koi bat nahi ustad 😊'},
+naam:{en:'I am Aina AI, your friend in AinaChat 🤖',ur:'میں Aina AI ہوں 🤖',ar:'أنا Aina AI 🤖',ro:'Mein Aina AI hun, tumhari dost 🤖'}};
+let k=/langage|language|zaban|زبان|لغة/.test(s)?'lang':s.includes('salam')||s.includes('سلام')?'salam':/dard|bukhar|bimar|درد|ألم/.test(s)?'dard':/weather|mosam|موسم|طقس/.test(s)?'mosam':/saudi|سعودی|السعودية/.test(s)?'saudi':/namaz|نماز|صلاة/.test(s)?'namaz':/shukriya|thanks|شکریہ|شكرا/.test(s)?'shukriya':/naam|name|نام|اسم/.test(s)?'naam':'';
+if(k)return roman?R[k].ro:R[k][lang];
+let F={en:['Tell me a little more, I am listening 😊','Interesting! What happened next?','I understand. What do you want to do now?'],ur:['تھوڑا اور بتائیں، میں سن رہی ہوں 😊','دلچسپ! پ
