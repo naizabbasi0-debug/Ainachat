@@ -1429,3 +1429,85 @@ openPage=function(t){
  }
 };
 </script/>
+<script>
+function ainaAI(){
+ if(window.ainaChalRaha)return;window.ainaChalRaha=1;
+ let asalFetch=window.fetch,busy=null,sunRahi=0;
+ document.addEventListener('click',function(e){
+  let b=e.target.closest?e.target.closest('button'):null;
+  if(!b||sunRahi)return;
+  let inp=document.getElementById('msgInput');
+  if(!inp||!b.parentElement||b.parentElement.innerHTML.indexOf('msgInput')<0)return;
+  let oc=(b.getAttribute('onclick')||'')+b.id+b.className;
+  if(/send/i.test(oc))return;
+  let btns=[].slice.call(b.parentElement.querySelectorAll('button'));
+  if(btns.indexOf(b)!=btns.length-2&&!/voice|record|mic|audio/i.test(oc))return;
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return;
+  sunRahi=1;
+  let r=new SR();r.lang='ur-PK';r.continuous=true;r.interimResults=false;
+  let bola='';
+  r.onresult=function(ev){
+   for(let i=ev.resultIndex;i<ev.results.length;i++)bola+=ev.results[i][0].transcript+' ';
+  };
+  r.onerror=function(){};
+  r.onend=function(){
+   sunRahi=0;
+   bola=bola.trim();
+   if(!bola)return;
+   setTimeout(function(){
+    inp.value=bola;
+    if(window.sendMsg)sendMsg();
+   },1500);
+  };
+  try{r.start()}catch(x){sunRahi=0}
+  setTimeout(function(){try{r.stop()}catch(x){}},15000);
+ },true);
+ window.fetch=function(url,opt){
+  if(typeof url=='string'&&url.indexOf('text.pollinations.ai')>=0){
+   if(busy)return busy;
+   let pura=decodeURIComponent(url.split('text.pollinations.ai/')[1].split('?')[0]);
+   let sawal=pura.split('Sawal:').pop().split('sawal:').pop().trim().slice(-500);
+   let z='Roman Urdu (Urdu in English letters)';
+   if(/[\u0600-\u06FF]/.test(sawal)&&/[پچڑے]/.test(sawal))z='Urdu script';
+   else if(/[\u0600-\u06FF]/.test(sawal))z='Arabic';
+   else if(/\b(what|who|where|when|why|how|the|capital|please|tell|write|make|create)\b/i.test(sawal)&&!/\b(kya|hai|karo|batao|mujhe|mera|ka|ki|nahi|kis|nay|banao|hoa)\b/i.test(sawal))z='English';
+   let foran='',banana=/banao|bana do|bana|create|make|design/i.test(sawal);
+   if(/kis nay|kis ne|develop|creator|owner/i.test(sawal))foran='Main Aina AI hun, mujhe Nahiz Abbasi ne AinaChat ke liye develop kiya hai.';
+   if(/time|waqt|bajay|baje/i.test(sawal))foran='Abhi waqt hai '+new Date().toLocaleTimeString();
+   if(/date|tareekh|tarikh/i.test(sawal))foran='Aaj '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai.';
+   let hisab=sawal.replace(/x/gi,'*').match(/[\d\.\+\-\*\/\(\) ]{3,}/);
+   if(hisab&&/\d\s*[\+\-\*\/]\s*\d/.test(hisab[0])){try{foran=hisab[0].trim()+' = '+Function('return '+hisab[0])()}catch(e){}}
+   if(banana&&/cv|resume/i.test(sawal)&&sawal.length<40)foran='Ustad CV bana dungi. Bas ye bhej do ek hi msg me: Naam, mobile number, shehar, taleem, kaam ka tajurba, aur kis nokri ke liye CV chahiye.';
+   if(banana&&/logo|thumbnail|naksha|poster|banner|dp|tasveer|photo|image|picture|plot/i.test(sawal)){
+    let style='high quality, clean, professional';
+    if(/logo/i.test(sawal))style='professional logo, simple, white background';
+    if(/thumbnail/i.test(sawal))style='YouTube thumbnail, bold big text, bright, 16:9';
+    if(/naksha|plot/i.test(sawal))style='house floor plan top view 2D naksha, rooms labeled, dimensions feet, white background, '+sawal;
+    foran='Ye lo ustad, bana diya hai. Link par dabao, phir daba kar rakho aur save kar lo: https://image.pollinations.ai/prompt/'+encodeURIComponent(sawal+', '+style)+'?width=1024&height=1024&nologo=true&seed='+Date.now();
+   }
+   if(foran){busy=Promise.resolve(new Response(foran));setTimeout(function(){busy=null},100);return busy}
+   let yaad=localStorage.getItem('ainaYaad2')||'';
+   let hukum='You are Aina AI in AinaChat, developed by Nahiz Abbasi. Answer any question correctly: science, Islam and every religion respectfully, history, math, translation, essay, story, code, advice, CV writing, logo and naksha ideas. Reply ONLY in '+z+'. Plain clean text, no markdown, no **, no #. Do not repeat. Short and clear unless detail asked. Previous chat: '+yaad+' Question: '+sawal;
+   function saaf(t){
+    if(!t||t.length<2||/404|Not Found|Free limit|Invalid model|error/i.test(t.slice(0,80)))throw 0;
+    return t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/`/g,'').trim();
+   }
+   function pehliAI(){
+    return asalFetch('https://api.keyapiaifree.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'free-ai',messages:[{role:'user',content:hukum}]})}).then(function(r){return r.json()}).then(function(j){return saaf(j.choices[0].message.content)});
+   }
+   function dusriAI(){
+    return asalFetch('https://text.pollinations.ai/'+encodeURIComponent(hukum)+'?model=openai-fast&referrer=ainachat').then(function(r){return r.text()}).then(saaf);
+   }
+   busy=pehliAI().catch(dusriAI).catch(function(){return new Promise(function(r){setTimeout(r,2000)}).then(pehliAI)}).then(function(t){
+    busy=null;
+    localStorage.setItem('ainaYaad2',(yaad+' User: '+sawal+' Aina: '+t).slice(-1200));
+    return new Response(t);
+   }).catch(function(){busy=null;return new Response('Ustad, ek dafa phir bhej do, main jawab dungi.')});
+   return busy;
+  }
+  return asalFetch(url,opt);
+ };
+}
+ainaAI();
+</script>
