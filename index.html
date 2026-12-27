@@ -2282,3 +2282,178 @@ setInterval(function(){
  },250);
 })();
 </script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function(){
+ let myId=localStorage.getItem('ainaMyId');
+ if(!myId){myId='aina'+Math.floor(100000+Math.random()*900000);localStorage.setItem('ainaMyId',myId);}
+ let peer=null,conn=null,call=null,stream=null,current='';
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483647;overflow:auto;font-family:sans-serif;color:#111';
+ document.body.appendChild(page);
+ let btn=document.createElement('button');
+ btn.textContent='🔗 Connect';
+ btn.style.cssText='position:fixed;top:118px;right:14px;z-index:99999;border:0;border-radius:24px;background:#00a884;color:#fff;padding:11px 18px;font-size:16px;font-weight:600;box-shadow:0 3px 12px #0004';
+ document.body.appendChild(btn);
+ btn.onclick=function(){home();};
+ function sir(t,extra){
+  return '<div style="display:flex;align-items:center;gap:16px;padding:15px;background:#075e54;color:#fff"><span id="cBack" style="font-size:26px">←</span><b style="flex:1;font-size:21px;font-weight:500">'+t+'</b>'+(extra||'')+'</div>';
+ }
+ function kholo(html,wapas){
+  page.innerHTML=html;page.style.display='block';
+  document.getElementById('cBack').onclick=wapas||function(){page.style.display='none';};
+ }
+ function dost(){
+  try{return JSON.parse(localStorage.getItem('ainaDost')||'[]');}catch(e){return[];}
+ }
+ function home(){
+  kholo(sir('Connect dost se')+
+  '<div style="padding:18px"><p style="color:#54656f">Mera ID, ye dost ko bhejo:</p>'+
+  '<div style="background:#e7ffdb;border-radius:14px;padding:18px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:2px">'+myId+'</div>'+
+  '<br><button id="copyId" style="width:100%;padding:15px;border:1px solid #00a884;border-radius:28px;background:#fff;color:#008069;font-size:17px;font-weight:600">ID copy / share karo</button>'+
+  '<hr style="border:0;border-top:1px solid #e9edef;margin:24px 0">'+
+  '<p style="color:#54656f">Dost ka ID likho:</p>'+
+  '<input id="dostId" placeholder="aina123456" style="width:100%;border:1px solid #d1d7db;border-radius:12px;padding:15px;font-size:19px;box-sizing:border-box;outline:none"><br><br>'+
+  '<button id="connectBtn" style="width:100%;padding:16px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:18px;font-weight:600">Connect karo</button>'+
+  '<p id="connMsg" style="color:#008069;text-align:center"></p>'+
+  '<h3 style="font-weight:500">Mere dost</h3>'+
+  (dost().length?dost().map(function(d){return '<div class="dostRow" data-id="'+d+'" style="display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid #eee"><div style="width:50px;height:50px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">👤</div><b style="font-size:18px">'+d+'</b></div>';}).join(''):'<p style="color:#54656f">Abhi koi dost connect nahi hua</p>')+
+  '</div>');
+  document.getElementById('copyId').onclick=function(){
+   if(navigator.clipboard)navigator.clipboard.writeText(myId);
+   if(navigator.share)navigator.share({title:'AinaChat',text:'Mera AinaChat ID: '+myId}).catch(function(){});
+   alert('ID copy ho gaya: '+myId);
+  };
+  document.getElementById('connectBtn').onclick=function(){
+   let id=document.getElementById('dostId').value.trim().toLowerCase();
+   if(!id){alert('Dost ka ID likho');return;}
+   if(id==myId){alert('Ye tumhara apna ID hai');return;}
+   jodo(id);
+  };
+  page.querySelectorAll('.dostRow').forEach(function(r){
+   r.onclick=function(){jodo(r.dataset.id);};
+  });
+ }
+ function jodo(id){
+  current=id;
+  document.getElementById('connMsg')&&(document.getElementById('connMsg').textContent='Connect ho raha hai...');
+  conn=peer.connect(id,{reliable:true});
+  conn.on('open',function(){
+   let a=dost();if(a.indexOf(id)<0){a.push(id);localStorage.setItem('ainaDost',JSON.stringify(a));}
+   chat(id);
+  });
+  conn.on('data',dataAya);
+  conn.on('error',function(){alert('Connect nahi hua. Dost ka AinaChat khula hai aur ID theek hai?');});
+  setTimeout(function(){
+   if(!conn||!conn.open)alert('Connect nahi hua. Dost ko bolo AinaChat khol kar rakhe, phir dobara try karo.');
+  },8000);
+ }
+ function msgs(id){
+  try{return JSON.parse(localStorage.getItem('ainaChat_'+id)||'[]');}catch(e){return[];}
+ }
+ function saveMsg(id,m){
+  let a=msgs(id);a.push(m);localStorage.setItem('ainaChat_'+id,JSON.stringify(a.slice(-100)));
+ }
+ function bubble(m){
+  let mine=m.from=='me';
+  let andar=m.type=='text'?m.text:
+   m.type=='image'?'<img src="'+m.data+'" style="max-width:230px;border-radius:10px">':
+   '<video src="'+m.data+'" controls style="max-width:230px;border-radius:10px"></video>';
+  return '<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:6px 0"><div style="background:'+(mine?'#d9fdd3':'#fff')+';border-radius:12px;padding:9px 12px;max-width:78%;box-shadow:0 1px 2px #0002;font-size:17px">'+andar+'<div style="text-align:right;color:#8696a0;font-size:11px">'+m.time+(mine?' ✓✓':'')+'</div></div></div>';
+ }
+ function chat(id){
+  current=id;
+  kholo(sir(id,'<span id="audioCall" style="font-size:24px">📞</span><span id="videoCall" style="font-size:24px">📹</span>')+
+  '<div id="chatBox" style="background:#ece5dd;min-height:calc(100vh - 150px);padding:14px">'+msgs(id).map(bubble).join('')+'</div>'+
+  '<div style="position:sticky;bottom:0;background:#f0f2f5;padding:9px;display:flex;gap:8px;align-items:center">'+
+  '<label style="font-size:27px">📎<input id="fileIn" type="file" accept="image/*,video/*" style="display:none"></label>'+
+  '<input id="msgIn" placeholder="Message" style="flex:1;border:0;border-radius:26px;padding:14px 17px;font-size:17px;outline:none">'+
+  '<button id="sendBtn" style="width:52px;height:52px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:22px">➤</button></div>',home);
+  window.scrollTo(0,document.body.scrollHeight);
+  document.getElementById('sendBtn').onclick=bhejo;
+  document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')bhejo();};
+  document.getElementById('fileIn').onchange=function(){
+   let f=this.files[0];if(!f)return;
+   if(f.size>5*1024*1024){alert('File bohat bari hai, 5 MB se choti bhejo');return;}
+   let r=new FileReader();
+   r.onload=function(){
+    let m={from:'me',type:f.type.indexOf('video')==0?'video':'image',data:r.result,time:new Date().toTimeString().slice(0,5)};
+    if(conn&&conn.open)conn.send({type:m.type,data:m.data});
+    saveMsg(id,m);chat(id);
+   };
+   r.readAsDataURL(f);
+  };
+  document.getElementById('audioCall').onclick=function(){callKaro(false);};
+  document.getElementById('videoCall').onclick=function(){callKaro(true);};
+ }
+ function bhejo(){
+  let inp=document.getElementById('msgIn'),t=inp.value.trim();
+  if(!t)return;
+  if(!conn||!conn.open){alert('Pehle connect karo');return;}
+  conn.send({type:'text',text:t});
+  saveMsg(current,{from:'me',type:'text',text:t,time:new Date().toTimeString().slice(0,5)});
+  chat(current);
+ }
+ function dataAya(d){
+  let id=conn?conn.peer:current;
+  saveMsg(id,{from:'dost',type:d.type,text:d.text,data:d.data,time:new Date().toTimeString().slice(0,5)});
+  if(page.style.display=='block')chat(id);
+  else alert('Naya message aya: '+id);
+ }
+ function callPage(video){
+  kholo(sir(current)+'<div style="background:#111;min-height:calc(100vh - 70px);text-align:center;color:#fff;padding:16px">'+
+  '<video id="remoteV" autoplay playsinline style="width:100%;max-height:62vh;background:#000;border-radius:14px"></video>'+
+  '<video id="localV" autoplay muted playsinline style="width:110px;border-radius:12px;margin-top:12px;background:#000"></video>'+
+  '<p id="callMsg">Call ja rahi hai...</p>'+
+  '<button id="endCall" style="width:70px;height:70px;border:0;border-radius:50%;background:#e53935;color:#fff;font-size:30px">📞</button></div>',home);
+  document.getElementById('endCall').onclick=callBand;
+ }
+ function callBand(){
+  if(call)call.close();
+  if(stream)stream.getTracks().forEach(function(t){t.stop();});
+  home();
+ }
+ function callKaro(video){
+  navigator.mediaDevices.getUserMedia({audio:true,video:video}).then(function(s){
+   stream=s;callPage(video);
+   document.getElementById('localV').srcObject=s;
+   call=peer.call(current,s);
+   call.on('stream',function(rs){
+    document.getElementById('remoteV').srcObject=rs;
+    document.getElementById('callMsg').textContent='Call chal rahi hai';
+   });
+   call.on('close',callBand);
+  }).catch(function(){alert('Camera / mic ki ijazat do');});
+ }
+ function startPeer(){
+  peer=new Peer(myId);
+  peer.on('connection',function(c){
+   conn=c;current=c.peer;
+   c.on('open',function(){
+    let a=dost();if(a.indexOf(c.peer)<0){a.push(c.peer);localStorage.setItem('ainaDost',JSON.stringify(a));}
+    chat(c.peer);
+   });
+   c.on('data',dataAya);
+  });
+  peer.on('call',function(c){
+   current=c.peer;
+   if(!confirm(c.peer+' ki call aa rahi hai. Answer karna hai?')){c.close();return;}
+   navigator.mediaDevices.getUserMedia({audio:true,video:true}).then(function(s){
+    stream=s;call=c;callPage(true);
+    document.getElementById('localV').srcObject=s;
+    c.answer(s);
+    c.on('stream',function(rs){
+     document.getElementById('remoteV').srcObject=rs;
+     document.getElementById('callMsg').textContent='Call chal rahi hai';
+    });
+    c.on('close',callBand);
+   }).catch(function(){alert('Camera / mic ki ijazat do');});
+  });
+  peer.on('error',function(e){
+   if(e.type=='unavailable-id'){localStorage.removeItem('ainaMyId');}
+  });
+ }
+ if(window.Peer)startPeer();
+ else window.addEventListener('load',startPeer);
+})();
+</script>
