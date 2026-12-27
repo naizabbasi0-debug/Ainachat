@@ -3016,3 +3016,84 @@ setInterval(function(){
  },200);
 })();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+ firebase.initializeApp({
+  apiKey:"AIzaSyAPX2_rhLf7_dqz6l1IzRcdP49aM6diNE4",
+  authDomain:"ainachat-8e062.firebaseapp.com",
+  databaseURL:"https://ainachat-8e062-default-rtdb.firebaseio.com",
+  projectId:"ainachat-8e062",
+  storageBucket:"ainachat-8e062.firebasestorage.app",
+  messagingSenderId:"929396326460",
+  appId:"1:929396326460:web:ab2abdcc27b9c48afa0339"
+ });
+ let db=firebase.database();
+ let me=localStorage.getItem('ainaMyNumber')||'';
+ let myName=localStorage.getItem('ainaMyName')||'';
+ function saaf(n){return (n||'').replace(/[^0-9]/g,'');}
+ if(!me){
+  setTimeout(function(){
+   myName=prompt('Apna naam likho')||'';
+   me=saaf(prompt('Apna mobile number likho, maslan 03001234567'));
+   if(me){
+    localStorage.setItem('ainaMyNumber',me);
+    localStorage.setItem('ainaMyName',myName);
+    db.ref('users/'+me).set({name:myName,lastSeen:Date.now()});
+    alert('Ho gaya. Tumhara number: '+me);
+   }
+  },1200);
+ }else{
+  db.ref('users/'+me).set({name:myName,lastSeen:Date.now()});
+ }
+ let btn=document.createElement('button');
+ btn.innerText='＋';
+ btn.style.cssText='position:fixed;right:18px;bottom:86px;width:58px;height:58px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:32px;z-index:999997;box-shadow:0 3px 10px #0005';
+ document.body.appendChild(btn);
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483647;font-family:sans-serif;color:#111;overflow:auto';
+ document.body.appendChild(page);
+ btn.onclick=function(){
+  page.innerHTML='<div style="background:#008069;color:#fff;padding:16px;display:flex;gap:16px;align-items:center"><span id="ncBack" style="font-size:26px">←</span><div><div style="font-size:21px">Select contact</div><small>Tumhara number: '+me+'</small></div></div>'+
+  '<div id="ncList" style="padding:10px 0"><p style="padding:16px;color:#54656f">Loading...</p></div>';
+  page.style.display='block';
+  document.getElementById('ncBack').onclick=function(){page.style.display='none';};
+  db.ref('users').on('value',function(s){
+   let users=s.val()||{},html='';
+   Object.keys(users).forEach(function(num){
+    if(num==me)return;
+    html+='<div class="ncRow" data-num="'+num+'" data-name="'+(users[num].name||num)+'" style="display:flex;align-items:center;gap:15px;padding:12px 16px"><div style="width:52px;height:52px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px">'+(users[num].name||num).charAt(0).toUpperCase()+'</div><div><div style="font-size:18px">'+(users[num].name||num)+'</div><div style="color:#54656f;font-size:14px">'+num+'</div></div></div>';
+   });
+   document.getElementById('ncList').innerHTML=html||'<p style="padding:16px;color:#54656f;line-height:1.7">Abhi koi dusra banda AinaChat par nahi hai.<br>Usay ye link bhejo, wo apna number dale ga to yahan nazar ayega:<br><b>naizabbasi0-debug.github.io/Ainachat</b></p>';
+   page.querySelectorAll('.ncRow').forEach(function(r){
+    r.onclick=function(){chatKholo(r.dataset.num,r.dataset.name);};
+   });
+  });
+ };
+ function chatKholo(num,name){
+  let room=[me,num].sort().join('_');
+  page.innerHTML='<div style="background:#008069;color:#fff;padding:14px 16px;display:flex;gap:14px;align-items:center"><span id="cBack" style="font-size:26px">←</span><div style="width:44px;height:44px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:20px">'+name.charAt(0).toUpperCase()+'</div><div><div style="font-size:19px">'+name+'</div><small>'+num+'</small></div></div>'+
+  '<div id="cMsgs" style="background:#ece5dd;min-height:72vh;padding:14px"></div>'+
+  '<div style="position:sticky;bottom:0;background:#f0f2f5;padding:10px;display:flex;gap:8px"><input id="cIn" placeholder="Message" style="flex:1;border:0;border-radius:26px;padding:14px 17px;font-size:17px;outline:none"><button id="cSend" style="width:52px;height:52px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:22px">➤</button></div>';
+  document.getElementById('cBack').onclick=function(){btn.onclick();};
+  db.ref('chats/'+room).on('value',function(s){
+   let msgs=s.val()||{},html='';
+   Object.values(msgs).sort(function(a,b){return a.time-b.time;}).forEach(function(m){
+    let mera=m.from==me;
+    html+='<div style="display:flex;justify-content:'+(mera?'flex-end':'flex-start')+';margin:6px 0"><div style="max-width:78%;background:'+(mera?'#d9fdd3':'#fff')+';border-radius:12px;padding:10px 13px;font-size:17px;box-shadow:0 1px 2px #0002">'+m.text+'<div style="text-align:right;color:#54656f;font-size:11px">'+new Date(m.time).toTimeString().slice(0,5)+(mera?' ✓✓':'')+'</div></div></div>';
+   });
+   let box=document.getElementById('cMsgs');
+   if(box){box.innerHTML=html;window.scrollTo(0,document.body.scrollHeight);}
+  });
+  function bhejo(){
+   let t=document.getElementById('cIn').value.trim();
+   if(!t)return;
+   db.ref('chats/'+room).push({from:me,text:t,time:Date.now()});
+   document.getElementById('cIn').value='';
+  }
+  document.getElementById('cSend').onclick=bhejo;
+  document.getElementById('cIn').onkeydown=function(e){if(e.key=='Enter')bhejo();};
+ }
+})();
+</script>
