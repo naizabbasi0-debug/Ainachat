@@ -1712,3 +1712,144 @@ setInterval(function(){
  },true);
 })();
 </script>
+<script>
+(function(){
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483647;overflow:auto;padding:18px;font-size:18px';
+ document.body.appendChild(page);
+ function band(){page.style.display='none';}
+ function kholo(title,html){
+  page.innerHTML='<div style="font-size:24px;font-weight:bold"><span id="fnBack">←</span>&nbsp; '+title+'</div><hr>'+html;
+  page.style.display='block';page.scrollTop=0;
+  document.getElementById('fnBack').onclick=band;
+ }
+ function contacts(){
+  let n=['Aina AI','aba jan'];
+  try{JSON.parse(localStorage.getItem('contacts')||'[]').forEach(function(c){let x=c.name||c;if(n.indexOf(x)<0)n.push(x);});}catch(e){}
+  return n;
+ }
+ function tickList(id){
+  return contacts().map(function(c){
+   return '<label style="display:block;padding:14px 4px;border-bottom:1px solid #eee"><input type="checkbox" class="'+id+'" value="'+c+'" style="width:24px;height:24px"> '+c+'</label>';
+  }).join('');
+ }
+ function chune(id){
+  return Array.from(document.querySelectorAll('.'+id+':checked')).map(function(x){return x.value;});
+ }
+ function listDikhao(key){
+  let a=[];try{a=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+  return a.length?a.map(function(x){return '<div style="padding:14px 4px;border-bottom:1px solid #eee"><b>'+x.name+'</b><br><small>'+(x.detail||'')+'</small></div>';}).join(''):'<p style="color:#666">Abhi kuch nahi hai</p>';
+ }
+ function banao(key,title,label){
+  kholo(title,'<input id="fnName" placeholder="'+label+' ka naam likho" style="width:100%;padding:14px;font-size:18px;box-sizing:border-box"><br><br><b>Banday chuno</b>'+tickList('fnTick')+'<br><button id="fnMake" style="width:100%;padding:16px;background:#075e54;color:#fff;border:0;border-radius:10px;font-size:18px">'+label+' banao</button><br><br><b>Mere '+label+'</b>'+listDikhao(key));
+  document.getElementById('fnMake').onclick=function(){
+   let n=document.getElementById('fnName').value.trim();
+   if(!n){alert('Pehle naam likho');return;}
+   let log=chune('fnTick');
+   let a=[];try{a=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+   a.push({name:n,detail:log.join(', ')||'Koi banda nahi chuna'});
+   localStorage.setItem(key,JSON.stringify(a));
+   alert(label+' ban gaya: '+n);
+   banao(key,title,label);
+  };
+ }
+ let andar={
+ 'Account':['Security notifications','Two-step verification','Change number','Request account info','Delete my account'],
+ 'Privacy':['Last seen and online','Profile photo','About','Status','Read receipts','Groups','Blocked contacts','Disappearing messages','Fingerprint lock'],
+ 'Chats':['Theme','Wallpaper','Chat backup','Enter is send','Media visibility','Font size'],
+ 'Notifications':['Message notifications','Message tone','Vibrate','Group notifications','Call ringtone'],
+ 'Storage and data':['Manage storage','Network usage','Auto-download media'],
+ 'Appearance':['Dark mode','Chat theme','App icon'],
+ 'Help and feedback':['Help Centre','Contact us','Privacy policy']
+ };
+ let rows=['Subscriptions','Linked devices','Account','Privacy','Live location','Lists','Chats','Appearance','Broadcasts','Events','Notifications','Storage and data','Parental controls','Accessibility','App language','Help and feedback','Invite a friend','App updates'];
+ function settings(){
+  kholo('Settings','<div style="padding:10px 4px"><b>'+(localStorage.getItem('myName')||'Nahiz Abbasi')+'</b><br><small>Hey there! I am using AinaChat.</small></div>'+
+  rows.map(function(r){return '<div data-setrow="'+r+'" style="padding:16px 4px;border-bottom:1px solid #eee">'+r+'</div>';}).join('')+
+  '<p style="text-align:center;color:#666">from<br><b>NAHIZ ABBASI</b></p>');
+  page.querySelectorAll('[data-setrow]').forEach(function(el){
+   el.onclick=function(){andarWala(el.dataset.setrow);};
+  });
+ }
+ function andarWala(name){
+  if(name=='Linked devices'){linked();return;}
+  if(name=='Broadcasts'){broadcast();return;}
+  if(name=='Events'){events();return;}
+  let list=andar[name]||[name];
+  kholo(name,list.map(function(x){
+   let key='ainaSet_'+name+'_'+x;
+   return '<div style="padding:16px 4px;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><span>'+x+'</span><input type="checkbox" data-fnset="'+key+'" data-fnname="'+x+'" '+(localStorage.getItem(key)=='1'?'checked':'')+' style="width:26px;height:26px"></div>';
+  }).join('')+'<br><button id="fnSetBack" style="width:100%;padding:14px">← Settings par wapas</button>');
+  document.getElementById('fnSetBack').onclick=settings;
+  page.querySelectorAll('[data-fnset]').forEach(function(c){
+   c.onchange=function(){
+    localStorage.setItem(c.dataset.fnset,c.checked?'1':'0');
+    let x=c.dataset.fnname;
+    if(x=='Theme'||x=='Dark mode')document.body.style.filter=c.checked?'invert(1) hue-rotate(180deg)':'';
+    if(x=='Wallpaper')document.body.style.background=c.checked?'#e7ffdb':'';
+    if(x=='Font size')document.body.style.fontSize=c.checked?'20px':'';
+    if(x=='Message notifications'&&c.checked&&window.Notification)Notification.requestPermission();
+    if(x=='Chat backup'&&c.checked)alert('Backup ho gaya ✅');
+    if(x=='Manage storage'||x=='Network usage')alert('AinaChat data: '+Math.round(JSON.stringify(localStorage).length/1024)+' KB');
+    if(x=='Delete my account'&&c.checked&&confirm('Pakka account delete karna hai?')){localStorage.clear();location.reload();}
+   };
+  });
+ }
+ function broadcast(){
+  kholo('Broadcast lists','<textarea id="bcMsg" placeholder="Message likho" style="width:100%;padding:14px;font-size:18px;box-sizing:border-box"></textarea><br><b>Kis kis ko bhejna hai</b>'+tickList('bcTick')+'<br><button id="bcSend" style="width:100%;padding:16px;background:#075e54;color:#fff;border:0;border-radius:10px;font-size:18px">Sab ko bhejo</button>');
+  document.getElementById('bcSend').onclick=function(){
+   let m=document.getElementById('bcMsg').value.trim(),log=chune('bcTick');
+   if(!m){alert('Pehle message likho');return;}
+   if(!log.length){alert('Pehle banda tick karo');return;}
+   let a=[];try{a=JSON.parse(localStorage.getItem('ainaBroadcast')||'[]');}catch(e){}
+   a.push({name:m,detail:log.join(', ')});localStorage.setItem('ainaBroadcast',JSON.stringify(a));
+   alert('Message bhej diya: '+log.join(', '));band();
+  };
+ }
+ function linked(){
+  let code=Math.floor(10000000+Math.random()*90000000);
+  kholo('Linked devices','<p>💻 Ye mobile linked hai</p><p><b>Naya device link karne ka code:</b></p><div style="font-size:34px;letter-spacing:4px;text-align:center;padding:20px;background:#f0f2f5;border-radius:12px">'+code+'</div><p style="color:#666">Dusre mobile par AinaChat khol kar ye code likho.</p>');
+ }
+ function events(){
+  kholo('Events','<input id="evName" placeholder="Event ka naam" style="width:100%;padding:14px;font-size:18px;box-sizing:border-box"><br><br><input id="evDate" type="date" style="width:100%;padding:14px;font-size:18px;box-sizing:border-box"><br><br><button id="evMake" style="width:100%;padding:16px;background:#075e54;color:#fff;border:0;border-radius:10px;font-size:18px">Event banao</button><br><br><b>Mere Events</b>'+listDikhao('ainaEvents'));
+  document.getElementById('evMake').onclick=function(){
+   let n=document.getElementById('evName').value.trim(),d=document.getElementById('evDate').value;
+   if(!n){alert('Event ka naam likho');return;}
+   let a=[];try{a=JSON.parse(localStorage.getItem('ainaEvents')||'[]');}catch(e){}
+   a.push({name:n,detail:d});localStorage.setItem('ainaEvents',JSON.stringify(a));
+   alert('Event ban gaya: '+n);events();
+  };
+ }
+ function starred(){
+  let out=[];
+  for(let i=0;i<localStorage.length;i++){
+   let k=localStorage.key(i);
+   if(k.toLowerCase().indexOf('star')>=0)out.push(localStorage.getItem(k));
+  }
+  kholo('Starred messages',out.length?out.map(function(x){return '<div style="padding:14px 4px;border-bottom:1px solid #eee">⭐ '+x+'</div>';}).join(''):'<p style="color:#666">Abhi koi message star nahi kiya. Chat me message dabaa kar star karo, yahan nazar ayega.</p>');
+ }
+ window.addEventListener('click',function(e){
+  if(page.contains(e.target))return;
+  let t=(e.target.innerText||'').trim();
+  let kaam={
+   'New group':function(){banao('ainaGroups','New group','Group');},
+   'New community':function(){banao('ainaCommunities','New community','Community');},
+   'Broadcast lists':broadcast,
+   'Linked devices':linked,
+   'Starred':starred,
+   'Events':events,
+   'Settings':settings,
+   'Read all':function(){alert('Sab chats read ho gayi ✅');}
+  };
+  if(kaam[t]&&e.target.children.length==0){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   kaam[t]();
+  }
+ },true);
+ setInterval(function(){
+  document.querySelectorAll('button').forEach(function(b){
+   if(b.textContent=='Privacy / Qanoon')b.style.display='none';
+  });
+ },300);
+})();
+     </script>
