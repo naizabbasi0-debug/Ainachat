@@ -1622,3 +1622,93 @@ setInterval(function(){
  };
 })();
 </script>
+<script>
+(function(){
+ let menu=document.createElement('div');
+ menu.style.cssText='display:none;position:fixed;top:55px;right:8px;background:#fff;border-radius:14px;box-shadow:0 4px 20px #0005;z-index:2147483646;width:240px;padding:8px 0;font-size:17px';
+ menu.innerHTML=['New group','New community','Broadcast lists','Linked devices','Starred','Read all','Events','Settings'].map(function(x){
+  return '<div data-m="'+x+'" style="padding:14px 22px">'+x+'</div>';
+ }).join('');
+ document.body.appendChild(menu);
+
+ let andar={
+ 'Subscriptions':['Premium benefits','Subscribe'],
+ 'Linked devices':['Link a device','Linked devices list'],
+ 'Account':['Security notifications','Two-step verification','Change number','Request account info','Delete my account'],
+ 'Privacy':['Last seen and online','Profile photo','About','Status','Read receipts','Groups','Live location','Calls','Blocked contacts','Disappearing messages','Fingerprint lock'],
+ 'Live location':['Share live location','Stop sharing'],
+ 'Lists':['New list','Manage lists'],
+ 'Chats':['Theme','Wallpaper','Chat backup','Chat history','Enter is send','Media visibility','Font size','Keep chats archived'],
+ 'Appearance':['Theme','Chat theme','App icon','App theme'],
+ 'Broadcasts':['New broadcast','Broadcast lists'],
+ 'Events':['Create event','My events'],
+ 'Notifications':['Message notifications','Message tone','Vibrate','Popup notification','Group notifications','Group tone','Call ringtone','Vibrate on call'],
+ 'Storage and data':['Manage storage','Network usage','Auto-download media','Upload quality'],
+ 'Parental controls':['Family settings','Child account'],
+ 'Accessibility':['Increase contrast','Animation','Large text'],
+ 'App language':['English','Urdu'],
+ 'Help and feedback':['Help Centre','Contact us','Privacy policy','Terms of service'],
+ 'Invite a friend':['Invite via AinaChat','Share invite link'],
+ 'App updates':['Check for updates','Version 1.0']
+ };
+ let rows=[
+  ['Subscriptions','Explore premium benefits'],['Linked devices','Use AinaChat on other devices'],
+  ['Account','Security notifications, change number'],['Privacy','Blocked accounts, disappearing messages'],
+  ['Live location','Share or request locations'],['Lists','Manage people and groups'],
+  ['Chats','Chat history, backup'],['Appearance','Chat theme, app icon, app theme'],
+  ['Broadcasts','Manage lists and send broadcasts'],['Events','View and manage events'],
+  ['Notifications','Message, group & call tones'],['Storage and data','Network usage, auto-download'],
+  ['Parental controls','Settings for your family'],['Accessibility','Increase contrast, animation'],
+  ['App language','English (device language)'],['Help and feedback','Help Centre, contact us, privacy policy'],
+  ['Invite a friend',''],['App updates','']
+ ];
+
+ let set=document.createElement('div');
+ set.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483645;overflow:auto;padding:18px;font-size:18px';
+ document.body.appendChild(set);
+
+ function settingsList(){
+  set.innerHTML='<div style="font-size:24px;font-weight:bold"><span id="setBack">←</span>&nbsp; Settings</div><br>'+
+  rows.map(function(r){
+   return '<div data-s="'+r[0]+'" style="padding:14px 4px">'+r[0]+(r[1]?'<br><small style="color:#666">'+r[1]+'</small>':'')+'</div>';
+  }).join('');
+ }
+ function andarWala(name){
+  let list=andar[name]||[name+' jald aayega'];
+  set.innerHTML='<div style="font-size:24px;font-weight:bold"><span id="andarBack">←</span>&nbsp; '+name+'</div><br>'+
+  list.map(function(x){
+   let key='ainaSet_'+name+'_'+x;
+   let on=localStorage.getItem(key)=='1';
+   return '<div style="padding:16px 4px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center"><span>'+x+'</span><input type="checkbox" data-set="'+key+'" '+(on?'checked':'')+' style="width:26px;height:26px"></div>';
+  }).join('');
+  set.scrollTop=0;
+ }
+
+ document.addEventListener('click',function(e){
+  let t=(e.target.innerText||'').trim();
+  if(t=='⋮'||t=='⋯'||t=='⁝'){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   menu.style.display=menu.style.display=='block'?'none':'block';return;
+  }
+  if(e.target.dataset&&e.target.dataset.m){
+   let x=e.target.dataset.m;menu.style.display='none';
+   if(x=='Settings'){settingsList();set.style.display='block';}
+   else if(x=='New group'){let n=prompt('Group ka naam likho');if(n)alert('Group ban gaya: '+n);}
+   else if(x=='New community'){let n=prompt('Community ka naam likho');if(n)alert('Community ban gayi: '+n);}
+   else alert(x+' jald aayega');
+   return;
+  }
+  if(e.target.id=='setBack'){set.style.display='none';return;}
+  if(e.target.id=='andarBack'){settingsList();return;}
+  let row=e.target.closest?e.target.closest('[data-s]'):null;
+  if(row){andarWala(row.dataset.s);return;}
+  if(!menu.contains(e.target))menu.style.display='none';
+ },true);
+
+ document.addEventListener('change',function(e){
+  if(e.target.dataset&&e.target.dataset.set){
+   localStorage.setItem(e.target.dataset.set,e.target.checked?'1':'0');
+  }
+ },true);
+})();
+</script>
