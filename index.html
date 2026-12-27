@@ -1429,3 +1429,32 @@ openPage=function(t){
  }
 };
 </script/>
+<script>
+function ainaAI(){
+ if(window.ainaChalRaha)return;window.ainaChalRaha=1;
+ localStorage.removeItem('ainaYaad');
+ let asalFetch=window.fetch,busy=null;
+ window.fetch=function(url,opt){
+  if(typeof url=='string'&&url.indexOf('text.pollinations.ai')>=0){
+   if(busy)return busy;
+   let pura=decodeURIComponent(url.split('text.pollinations.ai/')[1].split('?')[0]);
+   let sawal=pura.split('Sawal:').pop().split('sawal:').pop().trim();
+   if(sawal.length>300)sawal=sawal.slice(-300);
+   let z='Roman Urdu (Urdu written in English letters, like: Pakistan ka capital Islamabad hai)';
+   if(/[\u0600-\u06FF]/.test(sawal)&&/[پچڑے]/.test(sawal))z='Urdu script';
+   else if(/[\u0600-\u06FF]/.test(sawal))z='Arabic';
+   else if(/\b(what|who|where|when|why|how|is|are|the|capital|please|tell|give|write)\b/i.test(sawal)&&!/\b(kya|hai|karo|batao|mujhe|mera|ka|ki|mein|nahi)\b/i.test(sawal))z='English';
+   let hukum='You are Aina AI in AinaChat, made by Nahiz Abbasi. Answer correctly and helpfully, like a clean friendly chat. Reply ONLY in '+z+'. Never use any other language. Plain text only: no markdown, no **, no #, no bullet symbols. Keep it short and clear unless user asks for detail. Question: '+sawal;
+   busy=asalFetch('https://text.pollinations.ai/'+encodeURIComponent(hukum)+'?model=openai-fast&referrer=ainachat').then(function(r){return r.text()}).then(function(t){
+    busy=null;
+    if(!t||t.indexOf('Free limit')>=0)t='Ustad, 10 second ruk kar dobara poocho.';
+    t=t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/`/g,'').trim();
+    return new Response(t);
+   }).catch(function(){busy=null;return new Response('Net slow hai ustad, dobara bhejo.')});
+   return busy;
+  }
+  return asalFetch(url,opt);
+ };
+}
+ainaAI();
+</script>
