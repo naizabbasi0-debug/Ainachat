@@ -1853,3 +1853,142 @@ setInterval(function(){
  },300);
 })();
      </script>
+<script>
+(function(){
+ let rang=['#00a884','#7c4dff','#ff7043','#26a69a','#5c6bc0','#ec407a'];
+ function contacts(){
+  let n=['Aina AI','aba jan'];
+  try{JSON.parse(localStorage.getItem('contacts')||'[]').forEach(function(c){
+   let x=typeof c=='string'?c:(c&&typeof c.name=='string'?c.name:'');
+   if(x&&n.indexOf(x)<0)n.push(x);
+  });}catch(e){}
+  return n;
+ }
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483647;overflow:auto;font-family:sans-serif;color:#111';
+ document.body.appendChild(page);
+ function band(){page.style.display='none';}
+ function sir(title){
+  return '<div style="display:flex;align-items:center;gap:18px;padding:16px"><span id="proBack" style="font-size:26px">←</span><b style="font-size:22px;font-weight:500">'+title+'</b></div>';
+ }
+ function kholo(html){
+  page.innerHTML=html;page.style.display='block';page.scrollTop=0;
+  let b=document.getElementById('proBack');if(b)b.onclick=band;
+  document.querySelectorAll('div').forEach(function(d){
+   let t=d.innerText||'';
+   if(t.indexOf('New group')>=0&&t.indexOf('Settings')>=0&&d.children.length>=5&&!page.contains(d))d.style.display='none';
+  });
+ }
+ function banday(){
+  return contacts().map(function(c,i){
+   return '<div class="proRow" data-name="'+c+'" style="display:flex;align-items:center;gap:16px;padding:12px 16px">'+
+   '<div style="width:50px;height:50px;border-radius:50%;background:'+rang[i%rang.length]+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex:none">'+c.charAt(0).toUpperCase()+'</div>'+
+   '<div style="flex:1;font-size:18px">'+c+'</div>'+
+   '<div class="proGol" style="width:26px;height:26px;border:2px solid #8696a0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex:none"></div></div>';
+  }).join('');
+ }
+ function chunna(title,agla){
+  kholo('<div style="display:flex;align-items:center;gap:10px;padding:12px 14px">'+
+   '<span id="proBack" style="font-size:26px">←</span>'+
+   '<input id="proSearch" placeholder="Name, @username, or group" style="flex:1;border:0;background:#f0f2f5;border-radius:28px;padding:14px 18px;font-size:17px;outline:none">'+
+   '<span style="font-size:22px">⠿</span></div>'+
+   '<div style="padding:8px 16px;color:#54656f;font-weight:600">Frequently contacted</div>'+
+   '<div id="proList">'+banday()+'</div>'+
+   '<div style="padding:14px 16px;color:#54656f;font-weight:600">Contacts on AinaChat</div>'+
+   '<button id="proNext" style="position:fixed;right:18px;bottom:26px;width:64px;height:64px;border:0;border-radius:18px;background:#00a884;color:#fff;font-size:30px;box-shadow:0 4px 14px #0004">→</button>');
+  let chune=[];
+  page.querySelectorAll('.proRow').forEach(function(r){
+   r.onclick=function(){
+    let n=r.dataset.name,g=r.querySelector('.proGol');
+    if(chune.indexOf(n)>=0){chune=chune.filter(function(x){return x!=n;});g.style.background='';g.style.borderColor='#8696a0';g.textContent='';}
+    else{chune.push(n);g.style.background='#00a884';g.style.borderColor='#00a884';g.textContent='✓';}
+   };
+  });
+  document.getElementById('proSearch').oninput=function(){
+   let q=this.value.toLowerCase();
+   page.querySelectorAll('.proRow').forEach(function(r){
+    r.style.display=r.dataset.name.toLowerCase().indexOf(q)>=0?'flex':'none';
+   });
+  };
+  document.getElementById('proNext').onclick=function(){
+   if(!chune.length){alert('Pehle banda chuno');return;}
+   agla(chune);
+  };
+ }
+ function group(){
+  chunna('New group',function(log){
+   kholo(sir('New group')+
+   '<div style="text-align:center;padding:20px"><div style="width:110px;height:110px;margin:auto;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:52px">👥</div><div style="color:#008069;margin-top:10px">Add group icon</div></div>'+
+   '<div style="padding:0 18px"><input id="grName" placeholder="Group subject" style="width:100%;border:0;border-bottom:2px solid #00a884;padding:12px 2px;font-size:19px;outline:none;box-sizing:border-box">'+
+   '<p style="color:#54656f">Members: '+log.join(', ')+'</p></div>'+
+   '<button id="grMake" style="position:fixed;right:18px;bottom:26px;width:64px;height:64px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:30px;box-shadow:0 4px 14px #0004">✓</button>');
+   document.getElementById('grMake').onclick=function(){
+    let n=document.getElementById('grName').value.trim();
+    if(!n){alert('Group ka naam likho');return;}
+    let a=[];try{a=JSON.parse(localStorage.getItem('ainaGroups')||'[]');}catch(e){}
+    a.push({name:n,detail:log.join(', ')});localStorage.setItem('ainaGroups',JSON.stringify(a));
+    alert('Group ban gaya: '+n);band();
+   };
+  });
+ }
+ function community(){
+  kholo('<div style="padding:16px;font-size:26px" id="proBack">✕</div>'+
+  '<div style="text-align:center;padding:10px 28px"><div style="background:#e7ffdb;border-radius:22px;padding:34px;font-size:74px">👥📣</div>'+
+  '<h2 style="font-weight:500;font-size:29px">Create a new community</h2>'+
+  '<p style="color:#54656f;font-size:17px;line-height:1.5">Bring together a neighbourhood, school or more. Create topic-based groups for members, and easily send them admin announcements.</p>'+
+  '<p style="color:#008069;font-weight:600">See example communities &nbsp;›</p></div>'+
+  '<button id="cmStart" style="position:fixed;left:18px;right:18px;bottom:26px;padding:17px;border:0;border-radius:30px;background:#00a884;color:#fff;font-size:18px;font-weight:600">Get started</button>');
+  document.getElementById('cmStart').onclick=function(){
+   kholo(sir('New community')+
+   '<p style="text-align:center;color:#008069;font-weight:600">See examples of different communities</p>'+
+   '<div style="text-align:center"><div style="width:130px;height:130px;margin:auto;border-radius:28px;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative">👥<span style="position:absolute;right:-8px;bottom:-8px;width:40px;height:40px;border-radius:50%;background:#00a884;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center">📷</span></div><p>Change photo</p></div>'+
+   '<div style="padding:0 18px"><label style="color:#008069">Community name</label>'+
+   '<input id="cmName" maxlength="100" style="width:100%;border:2px solid #00a884;border-radius:10px;padding:15px;font-size:18px;box-sizing:border-box;outline:none">'+
+   '<div id="cmCount" style="text-align:right;color:#54656f">0/100</div><br>'+
+   '<textarea id="cmDesc" style="width:100%;border:1px solid #d1d7db;border-radius:12px;padding:15px;font-size:17px;box-sizing:border-box">Hi everyone! This community is for members to chat in topic-based groups and get important announcements.</textarea></div>'+
+   '<button id="cmNext" style="position:fixed;right:18px;bottom:26px;width:64px;height:64px;border:0;border-radius:18px;background:#00a884;color:#fff;font-size:30px">→</button>');
+   document.getElementById('cmName').oninput=function(){document.getElementById('cmCount').textContent=this.value.length+'/100';};
+   document.getElementById('cmNext').onclick=function(){
+    let n=document.getElementById('cmName').value.trim();
+    if(!n){alert('Community ka naam likho');return;}
+    let a=[];try{a=JSON.parse(localStorage.getItem('ainaCommunities')||'[]');}catch(e){}
+    a.push({name:n,detail:document.getElementById('cmDesc').value});localStorage.setItem('ainaCommunities',JSON.stringify(a));
+    alert('Community ban gayi: '+n);band();
+   };
+  };
+ }
+ function broadcast(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('ainaBroadcast')||'[]');}catch(e){}
+  kholo(sir('Broadcasts')+
+  '<div style="padding:6px 18px"><div style="display:flex;justify-content:space-between"><b>This month</b><span>01 Dec - 31 Dec</span></div>'+
+  '<div style="display:flex;justify-content:space-between;margin-top:18px"><div><div style="font-size:30px">'+a.length+'</div><span style="color:#54656f">Sent</span></div>'+
+  '<div style="text-align:right"><div style="font-size:30px">'+(35-a.length)+'</div><span style="color:#54656f">Remaining</span></div></div>'+
+  '<div style="height:7px;background:#e9edef;border-radius:6px;margin:16px 0"><div style="height:7px;width:'+(a.length/35*100)+'%;background:#00a884;border-radius:6px"></div></div>'+
+  '<p style="color:#54656f">Send up to 35 broadcasts per month. <span style="color:#008069;font-weight:600">Learn more</span></p><hr style="border:0;border-top:1px solid #e9edef">'+
+  (a.length?a.map(function(x){return '<div style="padding:14px 0;border-bottom:1px solid #eee"><b>'+x.name+'</b><br><small style="color:#54656f">'+x.detail+'</small></div>';}).join(''):'<p style="text-align:center;color:#54656f;margin-top:150px">No broadcasts</p>')+
+  '</div><button id="bcPlus" style="position:fixed;right:18px;bottom:26px;width:64px;height:64px;border:0;border-radius:18px;background:#00a884;color:#fff;font-size:36px;box-shadow:0 4px 14px #0004">+</button>');
+  document.getElementById('bcPlus').onclick=function(){
+   chunna('Broadcast',function(log){
+    kholo(sir('Broadcast message')+'<div style="padding:0 18px"><p style="color:#54656f">To: '+log.join(', ')+'</p>'+
+    '<textarea id="bcText" placeholder="Message likho" style="width:100%;border:1px solid #d1d7db;border-radius:12px;padding:15px;font-size:18px;box-sizing:border-box"></textarea></div>'+
+    '<button id="bcSend2" style="position:fixed;right:18px;bottom:26px;width:64px;height:64px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:26px">➤</button>');
+    document.getElementById('bcSend2').onclick=function(){
+     let m=document.getElementById('bcText').value.trim();
+     if(!m){alert('Message likho');return;}
+     a.push({name:m,detail:log.join(', ')});localStorage.setItem('ainaBroadcast',JSON.stringify(a));
+     alert('Broadcast bhej diya ✅');broadcast();
+    };
+   });
+  };
+ }
+ window.addEventListener('pointerdown',function(e){
+  if(page.contains(e.target))return;
+  let t=(e.target.innerText||'').trim();
+  let kaam={'New group':group,'New community':community,'Broadcast lists':broadcast};
+  if(kaam[t]&&e.target.children.length==0){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   setTimeout(kaam[t],50);
+  }
+ },true);
+})();
+</script>
