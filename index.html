@@ -2827,3 +2827,21 @@ setInterval(function(){
  },true);
 })();
 </script>
+<script>
+(function(){
+ setInterval(function(){
+  let nav=null;
+  document.querySelectorAll('.navTab').forEach(function(t){nav=t.parentElement;});
+  if(!nav)return;
+  let chatKhuli=false;
+  document.querySelectorAll('*').forEach(function(e){
+   if(e.children.length==0&&(e.innerText||'').trim()=='online'&&e.offsetParent!==null)chatKhuli=true;
+  });
+  document.querySelectorAll('input,textarea').forEach(function(i){
+   let p=(i.placeholder||'').toLowerCase();
+   if((p.indexOf('message')>=0||p.indexOf('type')>=0)&&i.offsetParent!==null)chatKhuli=true;
+  });
+  nav.style.display=chatKhuli?'none':'flex';
+ },300);
+})();
+</script>
