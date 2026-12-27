@@ -2988,3 +2988,31 @@ setInterval(function(){
  safai();
 })();
 </script>
+<script>
+(function(){
+ window.addEventListener('submit',function(e){
+  e.preventDefault();
+  e.stopPropagation();
+ },true);
+ setInterval(function(){
+  document.querySelectorAll('input,textarea').forEach(function(i){
+   if((i.placeholder||'')=='Message'){
+    let r=i;
+    while(r&&r!=document.body){
+     if(r.style&&r.style.display=='none')r.style.display='';
+     r=r.parentElement;
+    }
+   }
+  });
+  document.querySelectorAll('div').forEach(function(d){
+   if(d.children.length==0&&(d.innerText||'').trim()=='online'){
+    let r=d;
+    while(r&&r!=document.body){
+     if(r.style&&r.style.display=='none')r.style.display='';
+     r=r.parentElement;
+    }
+   }
+  });
+ },200);
+})();
+</script>
