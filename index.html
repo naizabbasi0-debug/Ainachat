@@ -2597,3 +2597,182 @@ setInterval(function(){
  },800);
 })();
 </script>
+<script>
+(function(){
+ let nav=document.createElement('div');
+ nav.style.cssText='position:fixed;left:0;right:0;bottom:0;height:68px;background:#fff;border-top:1px solid #e9edef;z-index:2147483646;display:flex;font-family:sans-serif';
+ document.body.appendChild(nav);
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;left:0;right:0;top:0;bottom:68px;background:#fff;z-index:2147483645;overflow:auto;font-family:sans-serif;color:#111';
+ document.body.appendChild(page);
+ let tabs=[
+  ['Chats','💬'],['Updates','⭕'],['Communities','👥'],['Calls','📞']
+ ];
+ function navBanao(active){
+  nav.innerHTML=tabs.map(function(t){
+   let on=t[0]==active;
+   return '<div class="navTab" data-tab="'+t[0]+'" style="flex:1;text-align:center;padding-top:7px;color:'+(on?'#111':'#54656f')+'">'+
+   '<div style="display:inline-block;min-width:56px;padding:3px 0;border-radius:18px;background:'+(on?'#d9fdd3':'transparent')+';font-size:23px">'+t[1]+'</div>'+
+   '<div style="font-size:13px;'+(on?'font-weight:700':'')+'">'+t[0]+'</div></div>';
+  }).join('');
+  nav.querySelectorAll('.navTab').forEach(function(el){
+   el.onclick=function(){kholo(el.dataset.tab);};
+  });
+ }
+ function sir(t){
+  return '<div style="display:flex;align-items:center;padding:16px"><b style="flex:1;font-size:27px;color:#008069;font-weight:600">'+t+'</b><span style="font-size:24px;margin-right:20px">📷</span><span style="font-size:24px">⋮</span></div>';
+ }
+ function search(ph){
+  return '<div style="padding:0 14px 12px"><input class="pgSearch" placeholder="'+ph+'" style="width:100%;border:0;background:#f0f2f5;border-radius:28px;padding:14px 18px;font-size:16px;box-sizing:border-box;outline:none"></div>';
+ }
+ function row(icon,bg,name,sub,right,cls){
+  return '<div class="'+(cls||'')+'" data-name="'+name+'" style="display:flex;align-items:center;gap:15px;padding:11px 16px">'+
+  '<div style="width:52px;height:52px;border-radius:50%;background:'+bg+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none">'+icon+'</div>'+
+  '<div style="flex:1;min-width:0"><div style="font-size:18px">'+name+'</div><div style="color:#54656f;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+sub+'</div></div>'+
+  (right||'')+'</div>';
+ }
+ function fab(icon){
+  return '<button class="pgFab" style="position:fixed;right:18px;bottom:92px;width:62px;height:62px;border:0;border-radius:18px;background:#00a884;color:#fff;font-size:28px;box-shadow:0 4px 14px #0004;z-index:2147483646">'+icon+'</button>';
+ }
+ function store(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
+ function kholo(tab){
+  navBanao(tab);
+  if(tab=='Chats')chats();
+  else if(tab=='Updates')updates();
+  else if(tab=='Communities')communities();
+  else calls();
+  page.style.display='block';page.scrollTop=0;
+ }
+ function chats(){
+  let contacts=store('proContacts');
+  let groups=store('ainaGroups');
+  page.innerHTML=sir('AinaChat')+search('Ask Aina AI or Search')+
+  '<div style="display:flex;gap:9px;padding:0 16px 12px"><span style="background:#d9fdd3;border-radius:20px;padding:7px 16px;font-weight:600">All</span><span style="border:1px solid #d1d7db;border-radius:20px;padding:7px 16px">Unread</span><span style="border:1px solid #d1d7db;border-radius:20px;padding:7px 16px">Groups</span><span style="border:1px solid #d1d7db;border-radius:20px;padding:7px 16px">+</span></div>'+
+  row('📥','#f0f2f5','Archived','','<span style="color:#00a884;font-weight:700">1</span>','chatRow')+
+  row('A','#25d366','Aina AI','Main koi insaan nahi hoon, is liye...','<span style="color:#00a884;font-size:13px">15:59</span>','chatRow')+
+  row('a','#dfe5e7','aba jan','Hay aba','<span style="color:#00a884;font-size:13px">13:52</span>','chatRow')+
+  contacts.map(function(c){return row(c.name.charAt(0).toUpperCase(),'#00a884',c.name,c.phone||'','','chatRow');}).join('')+
+  groups.map(function(g){return row('👥','#7c4dff',g.name,g.detail||'','','chatRow');}).join('')+
+  fab('💬');
+  page.querySelectorAll('.chatRow').forEach(function(el){
+   el.onclick=function(){
+    if(el.dataset.name=='Archived'){alert('Archived chats yahan ayengi');return;}
+    page.style.display='none';navBanao('Chats');
+    document.querySelectorAll('*').forEach(function(e){
+     if((e.innerText||'').trim()==el.dataset.name&&e.children.length==0)e.click();
+    });
+   };
+  });
+  page.querySelector('.pgFab').onclick=function(){
+   page.style.display='none';
+   alert('Neeche hare button se naya contact banao');
+  };
+  searchLagao('.chatRow');
+ }
+ function updates(){
+  let st=store('ainaStatus');
+  let ch=['AinaChat','Pakistan News','Cricket','Islamic Quotes'];
+  let follow=store('ainaChannels');
+  page.innerHTML=sir('Updates')+
+  '<div style="padding:4px 16px;font-size:21px;font-weight:600">Status</div>'+
+  row('N','#00a884','My status',st.length?st[st.length-1].text:'Tap to add status update','<span style="font-size:22px">＋</span>','myStatus')+
+  st.map(function(s){return row('🟢','#25d366','My status',s.text,'<small style="color:#54656f">'+s.time+'</small>','');}).join('')+
+  '<hr style="border:0;border-top:8px solid #f0f2f5;margin:14px 0">'+
+  '<div style="display:flex;align-items:center;padding:4px 16px"><b style="flex:1;font-size:21px">Channels</b><span style="background:#d9fdd3;border-radius:14px;padding:5px 13px;font-weight:600">Explore</span></div>'+
+  '<p style="padding:0 16px;color:#54656f">Stay updated on topics that matter to you. Find channels to follow below.</p>'+
+  ch.map(function(c){
+   let on=follow.indexOf(c)>=0;
+   return row(c.charAt(0),'#008069',c,'Channel','<button class="chBtn" data-ch="'+c+'" style="border:0;border-radius:20px;padding:9px 18px;background:'+(on?'#f0f2f5':'#d9fdd3')+';color:#008069;font-weight:700">'+(on?'Following':'Follow')+'</button>','');
+  }).join('')+fab('📷');
+  page.querySelector('.myStatus').onclick=statusBanao;
+  page.querySelector('.pgFab').onclick=statusBanao;
+  page.querySelectorAll('.chBtn').forEach(function(b){
+   b.onclick=function(){
+    let a=store('ainaChannels');
+    if(a.indexOf(b.dataset.ch)>=0)a=a.filter(function(x){return x!=b.dataset.ch;});
+    else a.push(b.dataset.ch);
+    localStorage.setItem('ainaChannels',JSON.stringify(a));
+    updates();
+   };
+  });
+ }
+ function statusBanao(){
+  page.innerHTML='<div style="background:#008069;color:#fff;padding:16px;display:flex;gap:16px;align-items:center"><span id="stBack" style="font-size:26px">←</span><b style="font-size:21px;font-weight:500">Status</b></div>'+
+  '<div style="padding:22px"><textarea id="stText" placeholder="Status likho..." style="width:100%;height:220px;border:0;border-radius:18px;background:#7c4dff;color:#fff;padding:24px;font-size:27px;text-align:center;box-sizing:border-box;outline:none"></textarea>'+
+  '<div style="display:flex;gap:10px;margin:16px 0">'+['#7c4dff','#00a884','#e53935','#fb8c00','#1e88e5','#111'].map(function(c){
+   return '<span class="stColor" data-c="'+c+'" style="width:42px;height:42px;border-radius:50%;background:'+c+';display:inline-block"></span>';
+  }).join('')+'</div>'+
+  '<button id="stSend" style="width:100%;padding:16px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:18px;font-weight:600">Status lagao</button></div>';
+  document.getElementById('stBack').onclick=updates;
+  page.querySelectorAll('.stColor').forEach(function(c){
+   c.onclick=function(){document.getElementById('stText').style.background=c.dataset.c;};
+  });
+  document.getElementById('stSend').onclick=function(){
+   let t=document.getElementById('stText').value.trim();
+   if(!t){alert('Status likho');return;}
+   let a=store('ainaStatus');
+   a.push({text:t,time:new Date().toTimeString().slice(0,5)});
+   localStorage.setItem('ainaStatus',JSON.stringify(a));
+   alert('Status lag gaya ✅');updates();
+  };
+ }
+ function communities(){
+  let a=store('ainaCommunities');
+  page.innerHTML=sir('Communities')+
+  row('＋','#00a884','New community','Apni community banao','','newCom')+
+  '<hr style="border:0;border-top:8px solid #f0f2f5;margin:12px 0">'+
+  row('👥','#dfe5e7','AinaChat Family','Sab dost yahan','','comRow')+
+  a.map(function(c){return row('👥','#7c4dff',c.name,c.detail||'','','comRow');}).join('')+
+  '<p style="padding:20px;color:#54656f;line-height:1.6">Communities bring members together in topic-based groups. Any community you are added to will appear here.</p>';
+  page.querySelector('.newCom').onclick=function(){
+   page.style.display='none';
+   document.querySelectorAll('*').forEach(function(e){
+    if((e.innerText||'').trim()=='⋮'&&e.children.length==0)e.click();
+   });
+   setTimeout(function(){
+    document.querySelectorAll('div').forEach(function(d){
+     if((d.innerText||'').trim()=='New community'&&d.children.length==0)d.click();
+    });
+   },350);
+  };
+  page.querySelectorAll('.comRow').forEach(function(el){
+   el.onclick=function(){alert(el.dataset.name+' community khul gayi');};
+  });
+ }
+ function calls(){
+  let recent=store('ainaCalls');
+  let log=[{name:'Aina AI',sub:'AI Assistant'},{name:'aba jan',sub:'Mobile'}].concat(recent);
+  page.innerHTML=sir('Calls')+search('Search')+
+  '<div style="padding:4px 16px;font-size:20px;font-weight:600">Favourites</div>'+
+  row('＋','#00a884','Add favourite','','','favRow')+
+  '<div style="padding:16px 16px 4px;font-size:20px;font-weight:600">Recent</div>'+
+  log.map(function(c){
+   return row(c.name.charAt(0).toUpperCase(),'#dfe5e7',c.name,c.sub||'',
+   '<span class="callBtn" data-name="'+c.name+'" data-type="Audio" style="font-size:24px;margin-right:22px">📞</span><span class="callBtn" data-name="'+c.name+'" data-type="Video" style="font-size:24px">📹</span>','');
+  }).join('')+fab('📞');
+  page.querySelector('.favRow').onclick=function(){alert('Favourite add ho gaya ⭐');};
+  page.querySelectorAll('.callBtn').forEach(function(b){
+   b.onclick=function(){
+    let a=store('ainaCalls');
+    a.unshift({name:b.dataset.name,sub:b.dataset.type+' call • '+new Date().toTimeString().slice(0,5)});
+    localStorage.setItem('ainaCalls',JSON.stringify(a.slice(0,20)));
+    alert(b.dataset.name+' ko '+b.dataset.type+' call ja rahi hai...\nAsal call ke liye ⋮ menu se Connect dost se me dost ka ID jodo.');
+    calls();
+   };
+  });
+  page.querySelector('.pgFab').onclick=function(){alert('Call karne ke liye naam ke samne 📞 ya 📹 dabao');};
+  searchLagao('.callBtn');
+ }
+ function searchLagao(sel){
+  let inp=page.querySelector('.pgSearch');
+  if(!inp)return;
+  inp.oninput=function(){
+   let q=this.value.toLowerCase();
+   page.querySelectorAll('[data-name]').forEach(function(el){
+    if(el.classList.contains('chatRow'))el.style.display=el.dataset.name.toLowerCase().indexOf(q)>=0?'flex':'none';
+   });
+  };
+ }
+ navBanao('Chats');
+})();
+              </script>
