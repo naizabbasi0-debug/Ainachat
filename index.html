@@ -1429,37 +1429,3 @@ openPage=function(t){
  }
 };
 </script/>
-<script>
-function ainaAI(){
- if(window.ainaChalRaha)return;
- window.ainaChalRaha=1;
- let asalFetch=window.fetch;
- let busy=null;
- window.fetch=function(url,opt){
-  if(typeof url=='string'&&url.indexOf('text.pollinations.ai')>=0){
-   if(busy)return busy;
-   let sawal=decodeURIComponent(url.split('text.pollinations.ai/')[1].split('?')[0]);
-   let yaad=localStorage.getItem('ainaYaad')||'';
-   let hukum='Tum Aina AI ho, AinaChat ki AI. Tumharay saray function hain: har zabaan samajhna, tarjuma, hisab, science, Islam, tareekh, geography, essay, kahani, code, mashwara, har sawal ka sahi jawab. User jis zabaan aur jis script me pooche, bilkul usi me jawab do: Roman Urdu to Roman Urdu, English to English, Arabic to Arabic, Urdu script to Urdu script. Jawab saaf, sahi aur mukammal do, fazool lamba na karo. Pichli baat: '+yaad+' Ab sawal: '+sawal;
-   busy=asalFetch('https://text.pollinations.ai/'+encodeURIComponent(hukum)+'?model=openai-fast&referrer=ainachat').then(function(r){return r.text()}).then(function(t){
-    busy=null;
-    if(!t||t.indexOf('Free limit')>=0)t='Ustad, 10 second ruk kar dobara poocho.';
-    localStorage.setItem('ainaYaad',(yaad+' User: '+sawal+' Aina: '+t).slice(-1500));
-    return new Response(t);
-   }).catch(function(){
-    busy=null;
-    return new Response('Net slow hai ustad, dobara bhejo.');
-   });
-   return busy;
-  }
-  return asalFetch(url,opt);
- };
- document.addEventListener('click',function(e){
-  if(!e.target.closest||!e.target.closest('.row'))return;
-  if(window.chatKhulRahi){e.stopPropagation();return}
-  window.chatKhulRahi=1;
-  setTimeout(function(){window.chatKhulRahi=0},1000);
- },true);
-}
-ainaAI();
-</script>
