@@ -1593,3 +1593,32 @@ setInterval(function(){
  };
 })();
 </script>
+<script>
+(function(){
+ localStorage.removeItem('ainaTick');
+ let page=document.getElementById('qanoonPage');
+ if(!page)return;
+ page.style.zIndex='2147483647';
+ if(!document.getElementById('ainaTickBox2')){
+  let bar=document.createElement('div');
+  bar.style.cssText='position:sticky;bottom:0;background:#fff;border-top:2px solid #075e54;padding:16px;margin:20px -18px -18px;font-size:17px';
+  bar.innerHTML='<label style="display:flex;align-items:center;gap:12px"><input type="checkbox" id="ainaTickBox2" style="width:28px;height:28px"> <b>Main ne Privacy Policy parh li hai, main agree karta hun</b></label>';
+  page.appendChild(bar);
+ }
+ let roko=setInterval(function(){
+  document.querySelectorAll('button').forEach(function(b){
+   if(b.textContent=='Privacy / Qanoon')b.style.display='none';
+  });
+  if(!localStorage.getItem('ainaTick2'))page.style.display='block';
+ },300);
+ setTimeout(function(){page.style.display='block'},100);
+ document.getElementById('ainaTickBox2').onchange=function(){
+  if(this.checked){
+   localStorage.setItem('ainaTick2','1');
+   localStorage.setItem('ainaTick','1');
+   clearInterval(roko);
+   page.style.display='none';
+  }
+ };
+})();
+</script>
