@@ -1511,3 +1511,34 @@ function ainaAI(){
 }
 ainaAI();
 </script>
+<script>
+(function(){
+ if(window.qanoonLagGaya)return;window.qanoonLagGaya=1;
+ let page=document.createElement('div');
+ page.id='qanoonPage';
+ page.style.cssText='display:none;position:fixed;inset:0;z-index:2147483646;background:#fff;color:#111;overflow:auto;padding:18px;font-family:sans-serif;line-height:1.6';
+ page.innerHTML='<button onclick="document.getElementById(\'qanoonPage\').style.display=\'none\'" style="float:right;font-size:22px;border:0;background:none">✕</button>'
+ +'<h2>AinaChat Qanooni Maloomat</h2>'
+ +'<h3>Privacy Policy</h3><p>AinaChat aap ka naam, number, chat, voice aur photo sirf app chalane ke liye istemal karta hai. Aap ka data baghair aap ki ijazat kisi ko nahi becha jata. Qanoon ya court ke hukum par maloomat mutaliqa idaray ko di ja sakti hai. Apna account aur data mitwane ke liye app admin se rabta karain.</p>'
+ +'<h3>Terms of Use</h3><p>AinaChat istemal karke aap in sharaait se ittefaq karte hain. 13 saal se kam umar ke bachay account nahi bana sakte. Aap apne account aur password ke khud zimmedar hain.</p>'
+ +'<h3>Community Guidelines</h3><p>Ye cheezain sakhti se mana hain: gustakhi, nafrat wali baat, jhooti khabar, dhoka aur fraud, kisi ki photo ya video baghair ijazat lagana, kisi aur ke naam se jhoota account banana, bachon ke liye ghalat content, aur Pakistan ke qanoon ke khilaf koi bhi baat. Aisa content hataya jayega aur account band ho sakta hai.</p>'
+ +'<h3>Report aur Shikayat</h3><p>Ghalat msg, photo ya account ki shikayat app admin ko bhejen. Shikayat ka jawab 7 din ke andar diya jayega. Emergency shikayat par content 12 ghante ke andar hataya jayega.</p>'
+ +'<h3>Copyright</h3><p>Kisi ki video, gana, photo ya likhai baghair ijazat upload na karain. Malik ki shikayat par aisa content hata diya jayega.</p>'
+ +'<h3>Aina AI Note</h3><p>Aina AI ek computer program hai. Us ka jawab ghalat bhi ho sakta hai. Qanoon, sehat aur paisay ke mamle me kisi mahir se zaroor poochen.</p>'
+ +'<p><b>AinaChat, Made in Pakistan, Developed by Nahiz Abbasi</b></p>';
+ document.body.appendChild(page);
+ let b=document.createElement('button');
+ b.textContent='Privacy / Qanoon';
+ b.style.cssText='position:fixed;left:10px;bottom:78px;z-index:2147483645;background:#075e54;color:#fff;border:0;border-radius:20px;padding:7px 12px;font-size:12px';
+ b.onclick=function(){page.style.display='block'};
+ document.body.appendChild(b);
+ if(!localStorage.getItem('ainaAgree')){
+  let m=document.createElement('div');
+  m.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;font-family:sans-serif;line-height:1.6"><h3>AinaChat me khush aamdeed</h3><p>App istemal karne se pehle Privacy Policy aur Terms parh lain. Ghalat content, jhooti khabar aur dhoka mana hai.</p><button id="qanoonParho" style="width:100%;padding:12px;margin:6px 0;border:1px solid #075e54;background:#fff;color:#075e54;border-radius:10px">Privacy / Qanoon Parho</button><button id="qanoonAgree" style="width:100%;padding:12px;margin:6px 0;border:0;background:#075e54;color:#fff;border-radius:10px">Main Agree Karta Hun</button></div>';
+  document.body.appendChild(m);
+  document.getElementById('qanoonParho').onclick=function(){page.style.display='block'};
+  document.getElementById('qanoonAgree').onclick=function(){localStorage.setItem('ainaAgree','1');m.remove()};
+ }
+})();
+</script>
