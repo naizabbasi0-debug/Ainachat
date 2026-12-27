@@ -1509,3 +1509,49 @@ window.prompt=function(msg,def){
  return puranaPrompt(msg,def);
 };
 </script>
+<script>
+if(!window.fix23){
+window.fix23=1;
+window.cs2=function(title){
+ let old=document.getElementById('myChat');if(old)old.remove();
+ let d=document.createElement('div');d.id='myChat';
+ d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#ece5dd;font-family:sans-serif;display:flex;flex-direction:column;padding-bottom:72px;box-sizing:border-box';
+ d.innerHTML='<div style="background:#075e54;color:#fff;padding:16px;font-size:18px"><span id="mcBack" style="padding-right:14px">⬅</span><b>'+title+'</b></div><div id="mcMsgs" style="flex:1;overflow:auto;padding:12px"></div><div style="padding:10px;background:#f0f0f0;display:flex;gap:8px"><input id="mcIn" placeholder="Message likho" style="flex:1;padding:13px;border-radius:25px;border:1px solid #ccc"><button id="mcGo" style="padding:13px 18px;border:0;border-radius:25px;background:#25d366;color:#fff">➤</button></div>';
+ document.body.appendChild(d);
+ document.getElementById('mcBack').onclick=function(){d.remove()};
+};
+window.bub2=function(text,mine){
+ let m=document.getElementById('mcMsgs');if(!m)return;
+ m.innerHTML+='<div style="text-align:'+(mine?'right':'left')+';margin:6px"><span style="display:inline-block;padding:10px 14px;border-radius:14px;background:'+(mine?'#dcf8c6':'#fff')+'">'+String(text).replace(/</g,'&lt;')+'</span></div>';
+ m.scrollTop=m.scrollHeight;
+};
+document.addEventListener('click',function(e){
+ if(document.getElementById('myChat'))return;
+ let el=e.target,t='';
+ for(let i=0;i<6&&el;i++){t=el.innerText||'';if(t.indexOf('Aina AI')>=0||t.indexOf('aba jan')>=0)break;el=el.parentElement}
+ if(!el||t.length>80)return;
+ let isAI=t.indexOf('Aina AI')>=0,isAba=t.indexOf('aba jan')>=0;
+ if(!isAI&&!isAba)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ let myNum=localStorage.getItem('fbNum');
+ if(!myNum){myNum=(prompt('Apna mobile number likho')||'').replace(/\D/g,'');localStorage.setItem('fbNum',myNum)}
+ if(isAI){
+  cs2('Aina AI');bub2('Assalam o Alaikum ustad, main Aina AI hun',false);
+  document.getElementById('mcGo').onclick=function(){
+   let v=document.getElementById('mcIn').value.trim();if(!v)return;
+   bub2(v,true);document.getElementById('mcIn').value='';
+   setTimeout(function(){bub2('Ustad, tum ne kaha: '+v,false)},500);
+  };
+ }else{
+  cs2('aba jan');
+  let id=[myNum,'03075517711'].sort().join('_');
+  try{db.ref('chats/'+id).off();db.ref('chats/'+id).on('child_added',function(s){let m=s.val();bub2(m.text,m.from==myNum)})}catch(err){bub2('Server se rabta nahi hua',false)}
+  document.getElementById('mcGo').onclick=function(){
+   let v=document.getElementById('mcIn').value.trim();if(!v)return;
+   db.ref('chats/'+id).push({from:myNum,text:v,time:Date.now()});
+   document.getElementById('mcIn').value='';
+  };
+ }
+},true);
+}
+</script>
