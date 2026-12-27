@@ -2957,3 +2957,34 @@ setInterval(function(){
  },true);
 })();
 </script>
+<script>
+(function(){
+ function rowOf(el){
+  let r=el;
+  while(r.parentElement&&r.parentElement.children.length<4)r=r.parentElement;
+  return r;
+ }
+ function safai(){
+  ['Pakistan News','Cricket','Islamic Quotes','AinaChat Channel'].forEach(function(n){
+   document.querySelectorAll('div').forEach(function(d){
+    if(d.children.length==0&&(d.innerText||'').trim()==n)rowOf(d).style.display='none';
+   });
+  });
+  ['My status','Aina AI','aba jan'].forEach(function(n){
+   let list=[];
+   document.querySelectorAll('div').forEach(function(d){
+    if(d.children.length==0&&(d.innerText||'').trim()==n&&d.offsetParent!==null)list.push(d);
+   });
+   list.forEach(function(d,i){
+    if(i<list.length-1)rowOf(d).style.display='none';
+   });
+  });
+  document.querySelectorAll('div,button,span').forEach(function(d){
+   let t=(d.innerText||'').trim();
+   if(d.children.length==0&&(t=='Following'||t=='Follow'||t=='Explore'))rowOf(d).style.display='none';
+  });
+ }
+ setInterval(safai,300);
+ safai();
+})();
+</script>
