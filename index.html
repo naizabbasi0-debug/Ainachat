@@ -2177,3 +2177,108 @@ setInterval(function(){
  },true);
 })();
       </script>
+<script>
+(function(){
+ let page=document.createElement('div');
+ page.id='setPageFinal';
+ page.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483647;overflow:auto;font-family:sans-serif;color:#111';
+ document.body.appendChild(page);
+ function sir(t){
+  return '<div style="display:flex;align-items:center;gap:18px;padding:16px"><span id="sBack" style="font-size:26px">←</span><b style="font-size:22px;font-weight:500">'+t+'</b></div>';
+ }
+ function kholo(html){
+  page.innerHTML=html;page.style.display='block';page.scrollTop=0;
+  document.getElementById('sBack').onclick=function(){page.style.display='none';};
+ }
+ function btn(id,text){
+  return '<button id="'+id+'" style="width:100%;padding:16px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:17px;font-weight:600">'+text+'</button>';
+ }
+ function line(icon,name,sub){
+  return '<div style="display:flex;align-items:center;gap:18px;padding:14px 18px"><div style="width:46px;height:46px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">'+icon+'</div><div><div style="font-size:18px">'+name+'</div>'+(sub?'<div style="color:#54656f;font-size:14px">'+sub+'</div>':'')+'</div></div>';
+ }
+ let pages={
+ 'Subscriptions':function(){
+  kholo(sir('Subscriptions')+'<div style="text-align:center;padding:24px"><div style="font-size:76px">⭐</div><h2 style="font-weight:500">AinaChat Premium</h2><p style="color:#54656f;line-height:1.6">Special theme, app icon aur premium benefits.</p></div><div style="padding:0 18px">'+btn('subBtn','Subscribe')+'</div>');
+  document.getElementById('subBtn').onclick=function(){alert('Premium jald aayega ⭐');};
+ },
+ 'Live location':function(){
+  kholo(sir('Live location')+'<div style="text-align:center;padding:20px"><div style="font-size:80px">📍🗺️</div><h2 style="font-weight:500">Share live location</h2><p style="color:#54656f">Apni location chat me share karo.</p></div>'+
+  ['15 minutes','1 hour','8 hours'].map(function(x){return '<label style="display:block;padding:16px 22px;font-size:18px"><input type="radio" name="locTime" value="'+x+'" style="width:22px;height:22px"> '+x+'</label>';}).join('')+
+  '<div style="padding:18px">'+btn('locBtn','Share live location')+'<br><br><button id="locStop" style="width:100%;padding:15px;border:1px solid #d1d7db;border-radius:28px;background:#fff;font-size:17px;color:#c62828">Stop sharing</button></div>');
+  document.getElementById('locBtn').onclick=function(){
+   let t=document.querySelector('input[name=locTime]:checked');
+   if(!t){alert('Pehle time chuno');return;}
+   if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(){alert('Live location share ho gayi: '+t.value+' 📍');},function(){alert('Location ki ijazat do');});
+   else alert('Live location share ho gayi: '+t.value);
+  };
+  document.getElementById('locStop').onclick=function(){alert('Location share band ho gayi');};
+ },
+ 'Lists':function(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('ainaLists')||'[]');}catch(e){}
+  kholo(sir('Lists')+'<p style="padding:0 18px;color:#54656f">Manage people and groups. Apni lists banao, jaise Family, Dost, Kaam.</p>'+
+  a.map(function(x){return line('📋',x,'');}).join('')+
+  '<div style="padding:18px"><input id="listName" placeholder="List ka naam likho" style="width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-size:18px;outline:none;box-sizing:border-box"><br><br>'+btn('listBtn','New list')+'</div>');
+  document.getElementById('listBtn').onclick=function(){
+   let n=document.getElementById('listName').value.trim();
+   if(!n){alert('List ka naam likho');return;}
+   a.push(n);localStorage.setItem('ainaLists',JSON.stringify(a));
+   alert('List ban gayi: '+n);pages['Lists']();
+  };
+ },
+ 'Broadcasts':function(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('ainaBroadcast')||'[]');}catch(e){}
+  kholo(sir('Broadcasts')+'<p style="padding:0 18px;color:#54656f">Manage lists and send broadcasts.</p>'+
+  (a.length?a.map(function(x){return line('📣',x.name,x.detail);}).join(''):'<p style="text-align:center;color:#54656f;margin-top:80px">No broadcasts</p>'));
+ },
+ 'Parental controls':function(){
+  kholo(sir('Parental controls')+'<div style="text-align:center;padding:20px"><div style="font-size:76px">👨‍👩‍👧</div><p style="color:#54656f;line-height:1.6">Settings for your family.<br>Bachon ke account ki settings yahan se hongi.</p></div>'+
+  line('👶','Child account','Add a child account')+line('🔒','Privacy controls','Who can message your child')+line('⏰','Screen time','Daily limit'));
+ },
+ 'App language':function(){
+  let cur=localStorage.getItem('ainaLang')||'English';
+  kholo(sir('App language')+['English','Urdu'].map(function(x){
+   return '<label style="display:block;padding:18px 22px;font-size:19px"><input type="radio" name="lang" value="'+x+'" '+(cur==x?'checked':'')+' style="width:23px;height:23px"> '+x+(x=='English'?' (device language)':'')+'</label>';
+  }).join(''));
+  page.querySelectorAll('input[name=lang]').forEach(function(r){
+   r.onchange=function(){localStorage.setItem('ainaLang',r.value);alert('Language: '+r.value+' ✅');};
+  });
+ },
+ 'Invite a friend':function(){
+  kholo(sir('Invite a friend')+'<div style="text-align:center;padding:24px"><div style="font-size:76px">👥💌</div><p style="color:#54656f;line-height:1.6">Doston ko AinaChat par bulao.</p>'+
+  '<div style="background:#f0f2f5;border-radius:12px;padding:16px;word-break:break-all">https://naizabbasi0-debug.github.io/Ainachat/</div></div><div style="padding:0 18px">'+btn('invBtn','Copy invite link')+'</div>');
+  document.getElementById('invBtn').onclick=function(){
+   let link='https://naizabbasi0-debug.github.io/Ainachat/';
+   if(navigator.clipboard)navigator.clipboard.writeText(link);
+   if(navigator.share)navigator.share({title:'AinaChat',text:'AinaChat par aao',url:link}).catch(function(){});
+   alert('Invite link copy ho gaya ✅');
+  };
+ },
+ 'App updates':function(){
+  kholo(sir('App updates')+'<div style="text-align:center;padding:30px"><div style="width:96px;height:96px;margin:auto;border-radius:26px;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:52px">💬</div>'+
+  '<h2 style="font-weight:500">AinaChat</h2><p style="color:#54656f">Version 1.0</p><p id="updMsg" style="color:#008069"></p></div><div style="padding:0 18px">'+btn('updBtn','Check for updates')+'</div>');
+  document.getElementById('updBtn').onclick=function(){
+   document.getElementById('updMsg').textContent='Checking...';
+   setTimeout(function(){document.getElementById('updMsg').textContent='AinaChat up to date hai ✅';},900);
+  };
+ }
+ };
+ document.addEventListener('pointerdown',function(e){
+  let row=e.target.closest?e.target.closest('.pRow'):null;
+  if(row&&pages[row.dataset.name]){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   setTimeout(function(){pages[row.dataset.name]();},50);
+  }
+ },true);
+ setInterval(function(){
+  let khula=false;
+  document.querySelectorAll('body > div').forEach(function(d){
+   if(d!==page&&d.style.display=='block'&&d.style.position=='fixed'&&(d.innerText||'').indexOf('Nahiz Abbasi')>=0)khula=true;
+  });
+  if(khula){
+   document.querySelectorAll('body > div').forEach(function(d){
+    if(d!==page&&d.style.position=='fixed'&&(d.innerText||'').indexOf('Subscriptions')>=0&&(d.innerText||'').indexOf('Nahiz Abbasi')<0)d.style.display='none';
+   });
+  }
+ },250);
+})();
+</script>
