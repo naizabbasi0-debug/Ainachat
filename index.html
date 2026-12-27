@@ -3097,3 +3097,19 @@ setInterval(function(){
  }
 })();
 </script>
+<script>
+(function(){
+ let st=document.createElement('style');
+ st.innerHTML='.list{display:block!important}.row{display:flex!important;width:100%!important;clear:both!important;box-sizing:border-box!important}.mid{flex:1!important;min-width:0!important}';
+ document.head.appendChild(st);
+ setInterval(function(){
+  let chatKhuli=false;
+  document.querySelectorAll('input').forEach(function(i){
+   if(i.placeholder=='Message'&&i.offsetParent!==null)chatKhuli=true;
+  });
+  document.querySelectorAll('button').forEach(function(b){
+   if(b.innerText.trim()=='＋')b.style.display=chatKhuli?'none':'block';
+  });
+ },300);
+})();
+</script>
