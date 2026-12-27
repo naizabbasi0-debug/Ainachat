@@ -2882,3 +2882,78 @@ setInterval(function(){
  },300);
 })();
 </script>
+<script>
+(function(){
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;left:0;right:0;top:0;bottom:68px;background:#fff;z-index:999998;overflow:auto;font-family:sans-serif;color:#111';
+ document.body.appendChild(page);
+ function store(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
+ function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+ function sir(t){return '<div style="display:flex;align-items:center;padding:16px"><b style="flex:1;font-size:27px;color:#008069;font-weight:600">'+t+'</b><span style="font-size:24px">⋮</span></div>';}
+ function active(naam){
+  document.querySelectorAll('.navTab').forEach(function(tab){
+   let on=(tab.innerText||'').indexOf(naam)>=0;
+   if(tab.children[0])tab.children[0].style.cssText=on?'background:#d9fdd3;border-radius:18px;padding:3px 18px':'padding:3px 18px';
+   tab.style.fontWeight=on?'700':'400';
+  });
+ }
+ function updates(){
+  active('Updates');
+  let st=store('ainaStatus'),ch=store('ainaMyChannels');
+  page.innerHTML=sir('Updates')+
+  '<div style="padding:4px 16px;font-size:21px;font-weight:600">Status</div>'+
+  '<div id="myStatusRow" style="display:flex;align-items:center;gap:15px;padding:11px 16px"><div style="width:52px;height:52px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;'+(st.length?'box-shadow:0 0 0 3px #fff,0 0 0 6px #25d366':'')+'">N</div><div style="flex:1"><div style="font-size:18px">My status</div><div style="color:#54656f;font-size:14px">'+(st.length?st[st.length-1].text:'Tap to add status update')+'</div></div><span style="font-size:26px">＋</span></div>'+
+  '<hr style="border:0;border-top:8px solid #f0f2f5;margin:14px 0">'+
+  '<div style="padding:4px 16px;font-size:21px;font-weight:600">Channels</div>'+
+  (ch.length?ch.map(function(c,i){return '<div class="chRow" data-i="'+i+'" style="display:flex;align-items:center;gap:15px;padding:11px 16px"><div style="width:52px;height:52px;border-radius:50%;background:#008069;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px">'+c.name.charAt(0).toUpperCase()+'</div><div style="flex:1"><div style="font-size:18px">'+c.name+'</div><div style="color:#54656f;font-size:14px">'+(c.posts.length?c.posts[c.posts.length-1]:'Channel')+'</div></div></div>';}).join(''):'<p style="padding:0 16px;color:#54656f">Abhi koi channel nahi hai.</p>')+
+  '<div style="padding:16px"><button id="chBanao" style="width:100%;padding:16px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:17px;font-weight:600">Create channel</button></div>';
+  page.style.display='block';
+  document.getElementById('myStatusRow').onclick=function(){
+   let t=prompt('Status likho');
+   if(t){save('ainaStatus',[{text:t,time:new Date().toTimeString().slice(0,5)}]);updates();}
+  };
+  document.getElementById('chBanao').onclick=function(){
+   let n=prompt('Channel ka naam likho');
+   if(n){ch.push({name:n,posts:[]});save('ainaMyChannels',ch);updates();}
+  };
+  page.querySelectorAll('.chRow').forEach(function(el){
+   el.onclick=function(){
+    let i=+el.dataset.i,t=prompt(ch[i].name+' me post likho');
+    if(t){ch[i].posts.push(t);save('ainaMyChannels',ch);updates();}
+   };
+  });
+ }
+ function communities(){
+  active('Communities');
+  let a=store('ainaCommunities');
+  page.innerHTML=sir('Communities')+
+  '<div id="comBanao" style="display:flex;align-items:center;gap:15px;padding:12px 16px"><div style="width:52px;height:52px;border-radius:14px;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px">＋</div><div style="font-size:18px">New community</div></div>'+
+  (a.length?a.map(function(c){return '<div style="display:flex;align-items:center;gap:15px;padding:12px 16px"><div style="width:52px;height:52px;border-radius:14px;background:#008069;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px">'+c.charAt(0).toUpperCase()+'</div><div style="font-size:18px">'+c+'</div></div>';}).join(''):'<p style="padding:16px;color:#54656f;line-height:1.6">Abhi koi community nahi hai.<br>New community dabaa kar apni banao.</p>');
+  page.style.display='block';
+  document.getElementById('comBanao').onclick=function(){
+   let n=prompt('Community ka naam likho');
+   if(n){a.push(n);save('ainaCommunities',a);communities();}
+  };
+ }
+ function calls(){
+  active('Calls');
+  page.innerHTML=sir('Calls')+
+  '<div style="padding:4px 16px;font-size:21px;font-weight:600">Favourites</div>'+
+  '<div style="display:flex;align-items:center;gap:15px;padding:12px 16px"><div style="width:52px;height:52px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px">＋</div><div style="font-size:18px">Add favourite</div></div>'+
+  '<hr style="border:0;border-top:8px solid #f0f2f5;margin:14px 0">'+
+  '<div style="padding:4px 16px;font-size:21px;font-weight:600">Recent</div>'+
+  '<p style="padding:0 16px;color:#54656f;line-height:1.6">Abhi koi call nahi hui.<br>Chat khol kar upar phone walay icon se call karo.</p>';
+  page.style.display='block';
+ }
+ window.addEventListener('pointerdown',function(e){
+  let tab=e.target.closest?e.target.closest('.navTab'):null;
+  if(!tab)return;
+  let t=tab.innerText||'';
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(t.indexOf('Updates')>=0)updates();
+  else if(t.indexOf('Communities')>=0)communities();
+  else if(t.indexOf('Calls')>=0)calls();
+  else{active('Chats');page.style.display='none';}
+ },true);
+})();
+</script>
