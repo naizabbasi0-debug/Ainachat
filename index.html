@@ -2845,3 +2845,40 @@ setInterval(function(){
  },300);
 })();
 </script>
+<script>
+(function(){
+ function svg(p){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
+ let icons={
+  'Chats':svg('<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>'),
+  'Updates':svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8a9.2 9.2 0 0 1 6.5 2.7M21.2 12a9.2 9.2 0 0 1-2.7 6.5M12 21.2a9.2 9.2 0 0 1-6.5-2.7M2.8 12a9.2 9.2 0 0 1 2.7-6.5"/>'),
+  'Communities':svg('<circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.7-3.4 3.1-5 6.2-5s5.5 1.6 6.2 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 15.2c2.6.2 4.2 1.7 4.8 4.8"/>'),
+  'Calls':svg('<path d="M5 3.5h4l1.5 5L8 10.5a13 13 0 0 0 5.5 5.5l2-2.5 5 1.5v4c0 .8-.7 1.5-1.5 1.5C10.5 20 4 13.5 3.5 5 3.5 4.2 4.2 3.5 5 3.5z"/>')
+ };
+ setInterval(function(){
+  document.querySelectorAll('.navTab').forEach(function(tab){
+   let naam='';
+   ['Chats','Updates','Communities','Calls'].forEach(function(n){
+    if((tab.innerText||'').indexOf(n)>=0)naam=n;
+   });
+   if(!naam)return;
+   tab.dataset.tab=naam;
+   let box=tab.children[0];
+   if(box&&box.dataset.icon!=naam){
+    box.innerHTML=icons[naam];
+    box.dataset.icon=naam;
+   }
+   let nav=tab.parentElement;
+   if(nav){
+    nav.style.position='fixed';
+    nav.style.left='0';
+    nav.style.right='0';
+    nav.style.bottom='0';
+    nav.style.height='68px';
+    nav.style.background='#fff';
+    nav.style.zIndex='999999';
+    nav.style.borderTop='1px solid #e9edef';
+   }
+  });
+ },300);
+})();
+</script>
