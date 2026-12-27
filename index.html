@@ -1555,3 +1555,16 @@ document.addEventListener('click',function(e){
 },true);
 }
 </script>
+<script>
+setTimeout(function(){
+ if(document.getElementById('lalBtn'))return;
+ let b=document.createElement('button');
+ b.id='lalBtn';b.textContent='aba jan CHAT KHOLO';
+ b.style.cssText='position:fixed;left:20px;bottom:150px;z-index:2147483647;background:red;color:#fff;padding:16px 20px;border:0;border-radius:30px;font-size:16px';
+ b.onclick=function(){
+  if(window.cs2){cs2('aba jan');bub2('Chat khul gayi ustad',false)}
+  else alert('Purana code file me nahi hai');
+ };
+ document.body.appendChild(b);
+},1000);
+</script>
