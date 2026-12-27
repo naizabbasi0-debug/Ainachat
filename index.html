@@ -3113,3 +3113,40 @@ setInterval(function(){
  },300);
 })();
 </script>
+<script>
+(function(){
+ let chatKhuli=false;
+ window.addEventListener('pointerdown',function(e){
+  let t=(e.target.innerText||'').trim();
+  if(t=='Aina AI'||t=='aba jan'||t=='Maria')chatKhuli=true;
+  if(t=='←')chatKhuli=false;
+ },true);
+ function mariaAlag(){
+  if(document.getElementById('mariaRow'))return;
+  let maria=null,aba=null;
+  document.querySelectorAll('div,b').forEach(function(d){
+   if(d.children.length==0&&(d.innerText||'').trim()=='Maria')maria=d;
+   if(d.children.length==0&&(d.innerText||'').trim()=='aba jan')aba=d;
+  });
+  if(!maria||!aba)return;
+  let abaRow=aba.closest('.row');
+  if(!abaRow)return;
+  let row=document.createElement('div');
+  row.className='row';row.id='mariaRow';
+  row.innerHTML='<div class="dp" style="background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:22px;color:#54656f">M</div><div class="mid"><b>Maria</b><p>03141560533</p></div>';
+  abaRow.after(row);
+  let purani=maria;
+  while(purani.parentElement&&purani.parentElement!=abaRow)purani=purani.parentElement;
+  if(purani!=abaRow)purani.style.display='none';
+ }
+ setInterval(function(){
+  mariaAlag();
+  document.querySelectorAll('.screen').forEach(function(s){
+   let haiChat=s.querySelector('input[placeholder="Message"]');
+   let haiList=(s.innerText||'').indexOf('Ask Aina AI or Search')>=0;
+   if(haiChat)s.style.display=chatKhuli?'flex':'none';
+   else if(haiList)s.style.display=chatKhuli?'none':'flex';
+  });
+ },250);
+})();
+</script>
