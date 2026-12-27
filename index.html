@@ -1568,3 +1568,21 @@ setTimeout(function(){
  document.body.appendChild(b);
 },1000);
 </script>
+<style>#lalBtn{display:none!important}</style>
+<script>
+setInterval(function(){
+ document.querySelectorAll('.row').forEach(function(r){
+  if(r.dataset.fix26)return;r.dataset.fix26=1;
+  r.style.cursor='pointer';
+  r.addEventListener('click',function(){
+   let t=r.innerText||'';
+   let name=t.indexOf('Aina AI')>=0?'Aina AI':(t.indexOf('aba jan')>=0?'aba jan':'');
+   if(!name)return;
+   let idx=-1;
+   try{for(let i=0;i<contacts.length;i++){if(contacts[i].n==name)idx=i}}catch(e){}
+   if(idx>=0&&window.openChat){openChat(idx);return}
+   if(window.cs2){cs2(name);bub2('Assalam o Alaikum ustad',false)}
+  });
+ });
+},500);
+</script>
