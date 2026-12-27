@@ -2457,3 +2457,30 @@ setInterval(function(){
  else window.addEventListener('load',startPeer);
 })();
 </script>
+<script>
+(function(){
+ setInterval(function(){
+  document.querySelectorAll('button').forEach(function(b){
+   if(b.textContent.indexOf('Connect')>=0&&b.textContent.indexOf('🔗')>=0){
+    b.style.display='none';
+    b.id='connectChupa';
+   }
+  });
+  document.querySelectorAll('div').forEach(function(d){
+   let t=d.innerText||'';
+   if(t.indexOf('New group')>=0&&t.indexOf('Settings')>=0&&d.children.length>=5&&!d.querySelector('.connectRow')){
+    let r=document.createElement('div');
+    r.className='connectRow';
+    r.textContent='Connect dost se';
+    r.style.cssText='padding:14px 22px';
+    r.onclick=function(){
+     d.style.display='none';
+     let b=document.getElementById('connectChupa');
+     if(b)b.click();
+    };
+    d.appendChild(r);
+   }
+  });
+ },300);
+})();
+</script>
