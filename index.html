@@ -1992,3 +1992,188 @@ setInterval(function(){
  },true);
 })();
 </script>
+<script>
+(function(){
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483647;overflow:auto;font-family:sans-serif;color:#111';
+ document.body.appendChild(page);
+ function band(){page.style.display='none';}
+ function sir(t,extra){
+  return '<div style="display:flex;align-items:center;gap:18px;padding:16px"><span id="pBack" style="font-size:26px">←</span><b style="flex:1;font-size:22px;font-weight:500">'+t+'</b>'+(extra||'')+'</div>';
+ }
+ function kholo(html,wapas){
+  page.innerHTML=html;page.style.display='block';page.scrollTop=0;
+  let b=document.getElementById('pBack');if(b)b.onclick=wapas||band;
+  document.querySelectorAll('div').forEach(function(d){
+   let t=d.innerText||'';
+   if(t.indexOf('New group')>=0&&t.indexOf('Settings')>=0&&d.children.length>=5&&!page.contains(d))d.style.display='none';
+  });
+ }
+ function row(icon,name,sub){
+  return '<div class="pRow" data-name="'+name+'" style="display:flex;align-items:center;gap:18px;padding:13px 18px">'+
+  '<div style="width:46px;height:46px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">'+icon+'</div>'+
+  '<div style="flex:1"><div style="font-size:18px">'+name+'</div>'+(sub?'<div style="color:#54656f;font-size:14px">'+sub+'</div>':'')+'</div></div>';
+ }
+ function linked(){
+  kholo(sir('Linked devices')+
+  '<div style="text-align:center;padding:18px 28px"><div style="font-size:86px">📱💻</div>'+
+  '<h2 style="font-weight:500;color:#3b4a54;font-size:28px;line-height:1.3">Use AinaChat<br>on other devices</h2>'+
+  '<p style="color:#54656f;font-size:16px;line-height:1.5">You can link other devices to this account, including Windows, Mac and Web. <span style="color:#008069;font-weight:600">Learn more</span></p></div>'+
+  '<div style="padding:10px 18px;color:#54656f;font-size:14px;letter-spacing:1px">SERVICES</div>'+
+  row('📅','Connected calendars','')+
+  '<div style="height:120px"></div>'+
+  '<button id="linkBtn" style="position:fixed;left:18px;right:18px;bottom:52px;padding:17px;border:0;border-radius:30px;background:#00a884;color:#fff;font-size:18px;font-weight:600">Link a device</button>'+
+  '<p style="position:fixed;left:0;right:0;bottom:8px;text-align:center;color:#54656f;font-size:13px">🔒 Your personal messages are <span style="color:#008069;font-weight:600">end-to-end encrypted</span> on all your devices.</p>');
+  page.querySelector('.pRow').onclick=function(){
+   kholo(sir('Connected calendars')+
+   '<p style="padding:0 18px;color:#54656f;line-height:1.5">Schedule AinaChat calls right from your calendar app. <span style="color:#008069;font-weight:600">Learn more</span></p>'+
+   '<p style="padding:8px 18px;color:#54656f">Calendars you can connect</p>'+
+   row('📅','Google Calendar','Install plug-in &nbsp;›')+row('🗓️','Microsoft Outlook','Install plug-in &nbsp;›'),linked);
+  };
+  document.getElementById('linkBtn').onclick=function(){
+   let qr='';
+   for(let i=0;i<81;i++)qr+='<div style="background:'+(Math.random()>.5?'#111':'#fff')+'"></div>';
+   kholo(sir('Scan QR code')+
+   '<p style="padding:0 18px 16px;color:#54656f;font-size:17px">Open AinaChat on other device to scan.</p>'+
+   '<div style="background:#000;padding:70px 24px 90px;text-align:center"><div style="background:#fff;border-radius:8px;padding:34px 20px">'+
+   '<div style="display:grid;grid-template-columns:repeat(9,18px);gap:2px;justify-content:center">'+qr+'</div>'+
+   '<button id="qrOk" style="margin-top:30px;width:80%;padding:15px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:17px;font-weight:600">OK</button></div>'+
+   '<p id="phoneLink" style="color:#fff;margin-top:44px;font-size:17px">Link with phone number instead</p></div>',linked);
+   document.getElementById('qrOk').onclick=linked;
+   document.getElementById('phoneLink').onclick=function(){
+    let code=Math.floor(10000000+Math.random()*90000000);
+    alert('Dusre mobile par ye code likho: '+code);
+   };
+  };
+ }
+ function starred(){
+  let out=[];
+  for(let i=0;i<localStorage.length;i++){
+   let k=localStorage.key(i);
+   if(k.toLowerCase().indexOf('star')>=0)out.push(localStorage.getItem(k));
+  }
+  kholo(sir('Starred','<span id="stSearch" style="font-size:24px">🔍</span><span style="font-size:24px">⋮</span>')+
+  '<div id="stBox" style="display:none;padding:0 16px 10px"><input id="stInput" placeholder="Search starred messages" style="width:100%;border:0;background:#f0f2f5;border-radius:26px;padding:13px 18px;font-size:16px;box-sizing:border-box;outline:none"></div>'+
+  (out.length?out.map(function(x){return '<div class="stItem" style="padding:14px 18px;border-bottom:1px solid #eee"><div style="background:#d9fdd3;border-radius:10px;padding:12px">⭐ '+x+'</div></div>';}).join('')
+  :'<div style="text-align:center;margin-top:150px;color:#54656f"><div style="font-size:70px">⭐</div><p>No starred messages</p><p style="font-size:14px">Chat me message dabaa kar star karo,<br>yahan nazar ayega.</p></div>'));
+  document.getElementById('stSearch').onclick=function(){
+   let b=document.getElementById('stBox');b.style.display=b.style.display=='none'?'block':'none';
+  };
+  let inp=document.getElementById('stInput');
+  if(inp)inp.oninput=function(){
+   let q=this.value.toLowerCase();
+   page.querySelectorAll('.stItem').forEach(function(el){
+    el.style.display=el.innerText.toLowerCase().indexOf(q)>=0?'block':'none';
+   });
+  };
+ }
+ function events(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('ainaEvents')||'[]');}catch(e){}
+  kholo(sir('Events')+
+  '<div style="display:flex;gap:10px;padding:4px 16px;overflow:auto">'+
+  '<span style="background:#d9fdd3;border-radius:22px;padding:9px 18px;font-weight:600">All</span>'+
+  '<span style="border:1px solid #d1d7db;border-radius:22px;padding:9px 18px;white-space:nowrap">Scheduled calls</span>'+
+  '<span style="border:1px solid #d1d7db;border-radius:22px;padding:9px 18px;white-space:nowrap">Not responded</span></div>'+
+  '<div style="display:flex;gap:14px;padding:22px 16px"><div style="text-align:center;color:#008069;font-weight:700">DEC<br><span style="font-size:24px">27</span></div>'+
+  '<div style="flex:1;background:#f7f8fa;border-radius:16px;padding:20px;text-align:center"><div style="font-size:64px">📅💚📍</div>'+
+  (a.length?a.map(function(x){return '<div style="text-align:left;padding:10px 0;border-bottom:1px solid #e9edef"><b>'+x.name+'</b><br><small style="color:#54656f">'+(x.detail||'')+'</small></div>';}).join('')
+  :'<div style="text-align:left"><b style="font-size:18px">No upcoming events</b><p style="color:#54656f">Create an event and invite guests on or off AinaChat.</p></div>')+
+  '<button id="evCreate" style="float:right;border:1px solid #aebac1;background:#fff;border-radius:22px;padding:9px 22px;color:#008069;font-weight:600">Create</button><div style="clear:both"></div></div></div>'+
+  '<button id="evPlus" style="position:fixed;right:18px;bottom:26px;width:64px;height:64px;border:0;border-radius:18px;background:#00a884;color:#fff;font-size:28px;box-shadow:0 4px 14px #0004">📅+</button>');
+  function banao(){
+   kholo(sir('Create event')+'<div style="padding:0 18px">'+
+   '<input id="evName" placeholder="Event name" style="width:100%;border:0;border-bottom:2px solid #00a884;padding:14px 2px;font-size:19px;outline:none;box-sizing:border-box"><br><br>'+
+   '<label style="color:#54656f">Date</label><input id="evDate" type="date" style="width:100%;padding:14px;font-size:17px;box-sizing:border-box;border:1px solid #d1d7db;border-radius:10px"><br><br>'+
+   '<label style="color:#54656f">Time</label><input id="evTime" type="time" style="width:100%;padding:14px;font-size:17px;box-sizing:border-box;border:1px solid #d1d7db;border-radius:10px"><br><br>'+
+   '<button id="evSave" style="width:100%;padding:16px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:18px;font-weight:600">Create event</button></div>',events);
+   document.getElementById('evSave').onclick=function(){
+    let n=document.getElementById('evName').value.trim();
+    if(!n){alert('Event ka naam likho');return;}
+    a.push({name:n,detail:document.getElementById('evDate').value+' '+document.getElementById('evTime').value});
+    localStorage.setItem('ainaEvents',JSON.stringify(a));
+    alert('Event ban gaya: '+n);events();
+   };
+  }
+  document.getElementById('evCreate').onclick=banao;
+  document.getElementById('evPlus').onclick=banao;
+ }
+ let andar={
+ 'Account':['Security notifications','Two-step verification','Change number','Request account info','Delete my account'],
+ 'Privacy':['Last seen and online','Profile photo','About','Status','Read receipts','Groups','Blocked contacts','Disappearing messages','Fingerprint lock'],
+ 'Chats':['Theme','Wallpaper','Chat backup','Enter is send','Media visibility','Font size','Keep chats archived'],
+ 'Appearance':['Dark mode','Chat theme','App icon'],
+ 'Notifications':['Message notifications','Message tone','Vibrate','Popup notification','Group notifications','Call ringtone'],
+ 'Storage and data':['Manage storage','Network usage','Auto-download media','Upload quality'],
+ 'Accessibility':['Increase contrast','Animation','Large text'],
+ 'Help and feedback':['Help Centre','Contact us','Privacy policy','Terms of service']
+ };
+ let rows=[
+  ['⭐','Subscriptions','Explore premium benefits'],['💻','Linked devices','Use AinaChat on other devices'],
+  ['🔑','Account','Security notifications, change number'],['🔒','Privacy','Blocked accounts, disappearing messages'],
+  ['📍','Live location','Share or request locations'],['📋','Lists','Manage people and groups'],
+  ['💬','Chats','Chat history, backup'],['🎨','Appearance','Chat theme, app icon, app theme'],
+  ['📣','Broadcasts','Manage lists and send broadcasts'],['📅','Events','View and manage events'],
+  ['🔔','Notifications','Message, group & call tones'],['💾','Storage and data','Network usage, auto-download'],
+  ['👨‍👩‍👧','Parental controls','Settings for your family'],['♿','Accessibility','Increase contrast, animation'],
+  ['🌐','App language','English (device language)'],['❓','Help and feedback','Help Centre, contact us, privacy policy'],
+  ['👥','Invite a friend',''],['⬆️','App updates','']
+ ];
+ function settings(){
+  kholo(sir('Settings','<span style="font-size:24px">🔍</span>')+
+  '<div style="display:flex;align-items:center;gap:16px;padding:12px 18px">'+
+  '<div style="width:64px;height:64px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold">N</div>'+
+  '<div style="flex:1"><div style="font-size:20px">'+(localStorage.getItem('myName')||'Nahiz Abbasi')+'</div><div style="color:#54656f">Hey there! I am using AinaChat.</div></div><span style="color:#00a884;font-size:22px">▦</span></div><hr style="border:0;border-top:1px solid #e9edef;margin:8px 0">'+
+  rows.map(function(r){return row(r[0],r[1],r[2]);}).join('')+
+  '<p style="text-align:center;color:#8696a0;padding:24px">from<br><b style="color:#3b4a54;letter-spacing:2px">NAHIZ ABBASI</b></p>');
+  page.querySelectorAll('.pRow').forEach(function(el){
+   el.onclick=function(){
+    let n=el.dataset.name;
+    if(n=='Linked devices')linked();
+    else if(n=='Events')events();
+    else andarWala(n);
+   };
+  });
+ }
+ function andarWala(name){
+  let list=andar[name]||[name];
+  kholo(sir(name)+list.map(function(x){
+   let key='ainaSet_'+name+'_'+x,on=localStorage.getItem(key)=='1';
+   return '<div style="display:flex;align-items:center;padding:17px 18px;border-bottom:1px solid #f0f2f5"><span style="flex:1;font-size:18px">'+x+'</span>'+
+   '<span class="pSwitch" data-key="'+key+'" data-name="'+x+'" style="width:50px;height:30px;border-radius:20px;background:'+(on?'#00a884':'#d1d7db')+';position:relative;flex:none">'+
+   '<span style="position:absolute;top:3px;'+(on?'right:3px':'left:3px')+';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005"></span></span></div>';
+  }).join(''),settings);
+  page.querySelectorAll('.pSwitch').forEach(function(s){
+   s.onclick=function(){
+    let on=localStorage.getItem(s.dataset.key)=='1';
+    localStorage.setItem(s.dataset.key,on?'0':'1');
+    let x=s.dataset.name;
+    if(x=='Theme'||x=='Dark mode')document.body.style.filter=!on?'invert(1) hue-rotate(180deg)':'';
+    if(x=='Wallpaper')document.body.style.background=!on?'#e7ffdb':'';
+    if(x=='Font size')document.body.style.fontSize=!on?'20px':'';
+    if(x=='Message notifications'&&!on&&window.Notification)Notification.requestPermission();
+    if(x=='Chat backup'&&!on)alert('Backup ho gaya ✅');
+    if((x=='Manage storage'||x=='Network usage')&&!on)alert('AinaChat data: '+Math.round(JSON.stringify(localStorage).length/1024)+' KB');
+    if(x=='Delete my account'&&!on&&confirm('Pakka account delete karna hai?')){localStorage.clear();location.reload();}
+    andarWala(name);
+   };
+  });
+ }
+ window.addEventListener('pointerdown',function(e){
+  if(page.contains(e.target))return;
+  let t=(e.target.innerText||'').trim();
+  let kaam={
+   'Linked devices':linked,'Starred':starred,'Events':events,'Settings':settings,
+   'Read all':function(){
+    document.querySelectorAll('span,div').forEach(function(el){
+     if(el.children.length==0&&/^[0-9]+$/.test(el.innerText.trim())&&el.offsetWidth<40)el.style.display='none';
+    });
+    alert('Sab chats read ho gayi ✅');
+   }
+  };
+  if(kaam[t]&&e.target.children.length==0){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   setTimeout(kaam[t],50);
+  }
+ },true);
+})();
+      </script>
