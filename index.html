@@ -3150,3 +3150,133 @@ setInterval(function(){
  },250);
 })();
 </script>
+<script>
+(function(){
+ let app=document.createElement('div');
+ app.id='ainaCleanApp';
+ app.style.cssText='position:fixed;inset:0;background:#fff;z-index:2147483647;font-family:sans-serif;color:#111;display:flex;flex-direction:column';
+ document.body.appendChild(app);
+ setInterval(function(){
+  Array.from(document.body.children).forEach(function(el){
+   if(el!=app&&el.tagName!='SCRIPT')el.style.display='none';
+  });
+ },200);
+ let me=localStorage.getItem('ainaMyNumber')||'';
+ let db=null;
+ try{db=firebase.database();}catch(e){}
+ function esc(t){return (t||'').replace(/</g,'&lt;');}
+ function head(t,sub){
+  return '<div style="display:flex;align-items:center;gap:14px;padding:15px 16px;background:#fff"><span id="backBtn" style="font-size:26px">←</span><div style="flex:1"><div style="font-size:20px;font-weight:600">'+t+'</div><small style="color:#54656f">'+sub+'</small></div><span style="font-size:23px">🎥</span><span style="font-size:23px">📞</span></div>';
+ }
+ function nav(active){
+  let tabs=[['Chats','💬'],['Updates','◎'],['Communities','👥'],['Calls','📞']];
+  return '<div style="display:flex;border-top:1px solid #e9edef;background:#fff">'+tabs.map(function(t){
+   return '<div class="cleanTab" data-t="'+t[0]+'" style="flex:1;text-align:center;padding:8px 0;font-size:13px;'+(t[0]==active?'font-weight:700':'')+'"><div style="font-size:24px;'+(t[0]==active?'background:#d9fdd3;border-radius:18px;margin:0 18px':'')+'">'+t[1]+'</div>'+t[0]+'</div>';
+  }).join('')+'</div>';
+ }
+ function bindNav(){
+  app.querySelectorAll('.cleanTab').forEach(function(el){
+   el.onclick=function(){
+    if(el.dataset.t=='Chats')chats();
+    else if(el.dataset.t=='Updates')updates();
+    else if(el.dataset.t=='Communities')simple('Communities','Abhi koi community nahi hai.<br>New community jald ayegi.');
+    else simple('Calls','Abhi koi call nahi hui.');
+   };
+  });
+ }
+ function chats(){
+  let log=JSON.parse(localStorage.getItem('ainaAiLog')||'[]');
+  let last=log.length?log[log.length-1].text:'Ji bilkul, aap jo chahein pooch sakte hain';
+  app.innerHTML='<div style="flex:1;overflow:auto"><div style="display:flex;align-items:center;padding:16px"><b style="flex:1;font-size:28px;color:#008069">AinaChat</b><span style="font-size:24px">📷 ⋮</span></div>'+
+  '<div style="margin:0 14px 10px;background:#f0f2f5;border-radius:26px;padding:13px 17px;color:#54656f">🔍 Ask Aina AI or Search</div>'+
+  row('Aina AI',last,'#00a884','A','aina')+
+  row('aba jan','Hay aba','#dfe5e7','a','03075517711')+
+  row('Maria','03141560533','#dfe5e7','M','03141560533')+
+  '</div>'+nav('Chats');
+  bindNav();
+  app.querySelectorAll('.cleanRow').forEach(function(r){
+   r.onclick=function(){
+    if(r.dataset.id=='aina')ainaChat();
+    else realChat(r.dataset.name,r.dataset.id);
+   };
+  });
+ }
+ function row(name,sub,color,letter,id){
+  return '<div class="cleanRow" data-id="'+id+'" data-name="'+name+'" style="display:flex;align-items:center;gap:15px;padding:12px 16px"><div style="width:54px;height:54px;border-radius:50%;background:'+color+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px">'+letter+'</div><div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:600">'+name+'</div><div style="color:#54656f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(sub)+'</div></div></div>';
+ }
+ function bubble(m){
+  let mera=m.from=='me';
+  return '<div style="display:flex;justify-content:'+(mera?'flex-end':'flex-start')+';margin:6px 0"><div style="max-width:80%;background:'+(mera?'#d9fdd3':'#fff')+';border-radius:12px;padding:10px 13px;font-size:17px;box-shadow:0 1px 2px #0002">'+esc(m.text)+'</div></div>';
+ }
+ function inputBar(){
+  return '<div style="background:#f0f2f5;padding:10px;display:flex;gap:8px"><input id="msgIn" placeholder="Message" style="flex:1;border:0;border-radius:26px;padding:14px 17px;font-size:17px;outline:none"><button id="sendBtn" style="width:52px;height:52px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:22px">➤</button></div>';
+ }
+ function ainaChat(){
+  let log=JSON.parse(localStorage.getItem('ainaAiLog')||'[]');
+  app.innerHTML=head('Aina AI','online')+'<div id="msgs" style="flex:1;overflow:auto;background:#ece5dd;padding:14px">'+log.map(bubble).join('')+'</div>'+inputBar();
+  document.getElementById('backBtn').onclick=chats;
+  function bhejo(){
+   let inp=document.getElementById('msgIn'),t=inp.value.trim();
+   if(!t)return;
+   log.push({from:'me',text:t});
+   localStorage.setItem('ainaAiLog',JSON.stringify(log));
+   ainaChat();
+   fetch('https://text.pollinations.ai/'+encodeURIComponent('Roman Urdu me jawab do: '+t))
+   .then(function(r){return r.text();})
+   .then(function(ans){
+    log.push({from:'aina',text:ans.slice(0,600)});
+    localStorage.setItem('ainaAiLog',JSON.stringify(log));
+    ainaChat();
+   }).catch(function(){
+    log.push({from:'aina',text:'Net slow hai ustad, dobara likho.'});
+    localStorage.setItem('ainaAiLog',JSON.stringify(log));
+    ainaChat();
+   });
+  }
+  document.getElementById('sendBtn').onclick=bhejo;
+  document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')bhejo();};
+  let m=document.getElementById('msgs');m.scrollTop=m.scrollHeight;
+ }
+ function realChat(name,num){
+  app.innerHTML=head(name,num)+'<div id="msgs" style="flex:1;overflow:auto;background:#ece5dd;padding:14px"></div>'+inputBar();
+  document.getElementById('backBtn').onclick=chats;
+  let room=[me,num].sort().join('_');
+  if(db&&me){
+   db.ref('chats/'+room).on('value',function(s){
+    let msgs=Object.values(s.val()||{}).sort(function(a,b){return a.time-b.time;});
+    let box=document.getElementById('msgs');
+    if(box){
+     box.innerHTML=msgs.map(function(m){return bubble({from:m.from==me?'me':'other',text:m.text});}).join('')||'<p style="text-align:center;color:#54656f">Message likh kar bhejo</p>';
+     box.scrollTop=box.scrollHeight;
+    }
+   });
+  }
+  function bhejo(){
+   let inp=document.getElementById('msgIn'),t=inp.value.trim();
+   if(!t)return;
+   if(!me){alert('Pehle apna number dalo');return;}
+   if(db)db.ref('chats/'+room).push({from:me,text:t,time:Date.now()});
+   inp.value='';
+  }
+  document.getElementById('sendBtn').onclick=bhejo;
+  document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')bhejo();};
+ }
+ function updates(){
+  let st=JSON.parse(localStorage.getItem('ainaStatus')||'[]');
+  app.innerHTML='<div style="flex:1;overflow:auto"><div style="padding:16px"><b style="font-size:28px;color:#008069">Updates</b></div>'+
+  '<div style="padding:4px 16px;font-size:21px;font-weight:600">Status</div>'+
+  '<div id="myStatus" style="display:flex;align-items:center;gap:15px;padding:12px 16px"><div style="width:54px;height:54px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px">N</div><div style="flex:1"><div style="font-size:18px">My status</div><div style="color:#54656f">'+(st.length?esc(st[st.length-1].text):'Tap to add status update')+'</div></div><span style="font-size:28px">＋</span></div>'+
+  '<hr style="border:0;border-top:8px solid #f0f2f5"><div style="padding:10px 16px;font-size:21px;font-weight:600">Channels</div><p style="padding:0 16px;color:#54656f">Abhi koi channel nahi hai.</p></div>'+nav('Updates');
+  bindNav();
+  document.getElementById('myStatus').onclick=function(){
+   let t=prompt('Status likho');
+   if(t){localStorage.setItem('ainaStatus',JSON.stringify([{text:t}]));updates();}
+  };
+ }
+ function simple(title,text){
+  app.innerHTML='<div style="flex:1;overflow:auto"><div style="padding:16px"><b style="font-size:28px;color:#008069">'+title+'</b></div><p style="padding:16px;color:#54656f;line-height:1.7">'+text+'</p></div>'+nav(title);
+  bindNav();
+ }
+ chats();
+})();
+</script>
