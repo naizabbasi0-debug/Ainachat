@@ -1428,38 +1428,4 @@ openPage=function(t){
   sub.querySelector('h2').innerHTML='<span onclick="sub.style.display=\'none\'">⬅️</span> AinaChat Help Centre';
  }
 };
-</script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<div id="fbBtn" style="position:fixed;right:16px;bottom:90px;z-index:2147483647;background:#25d366;color:#fff;padding:14px 18px;border-radius:30px;font-weight:bold;box-shadow:0 4px 14px #0006">💬 Asli Chat</div>
-<div id="fbBox" style="display:none;position:fixed;inset:0;z-index:2147483647;background:#ece5dd;font-family:sans-serif">
-<div style="background:#075e54;color:#fff;padding:16px;font-size:18px"><span id="fbBack">⬅</span> <b id="fbTitle">AinaChat Asli</b></div>
-<div id="fbList" style="padding:10px"></div>
-<div id="fbMsgs" style="display:none;height:calc(100% - 150px);overflow:auto;padding:12px"></div>
-<div id="fbSend" style="display:none;padding:10px;background:#f0f0f0"><input id="fbIn" placeholder="Message likho" style="width:76%;padding:13px;border-radius:25px;border:1px solid #ccc"><button id="fbGo" style="padding:13px 18px;border:0;border-radius:25px;background:#25d366;color:#fff">➤</button></div>
-</div>
-<script>
-firebase.initializeApp({apiKey:"AIzaSyAPX2_rhLf7_dqz6l1IzRcdP49aM6diNE4",authDomain:"ainachat-8e062.firebaseapp.com",databaseURL:"https://ainachat-8e062-default-rtdb.firebaseio.com",projectId:"ainachat-8e062",storageBucket:"ainachat-8e062.firebasestorage.app",messagingSenderId:"929396326460",appId:"1:929396326460:web:ab2abdcc27b9c48afa0339"});
-let db=firebase.database(),me=localStorage.getItem('fbNum'),myName=localStorage.getItem('fbName'),other=null;
-fbBtn.onclick=()=>{
- if(!me){me=(prompt('Apna mobile number likho')||'').replace(/\D/g,'');myName=prompt('Apna naam likho')||'Dost';localStorage.setItem('fbNum',me);localStorage.setItem('fbName',myName)}
- if(!me)return;
- db.ref('users/'+me).set({name:myName,num:me});
- fbBox.style.display='block';showList();
-};
-function showList(){
- other=null;fbTitle.textContent='Dost chuno';fbMsgs.style.display='none';fbSend.style.display='none';fbList.style.display='block';
- fbList.innerHTML='<div id="addD" style="background:#fff;padding:16px;border-radius:12px;margin-bottom:10px">➕ <b>Dost ka number dalo</b></div><div id="uList">Load ho raha hai...</div>';
- addD.onclick=()=>{let n=(prompt('Dost ka mobile number likho')||'').replace(/\D/g,'');if(n)openChat(n,n)};
- db.ref('users').on('value',s=>{let h='';s.forEach(c=>{let u=c.val();if(u.num!=me)h+='<div onclick="openChat(\''+u.num+'\',\''+u.name+'\')" style="background:#fff;padding:16px;border-radius:12px;margin-bottom:8px">👤 <b>'+u.name+'</b><br><small>'+u.num+'</small></div>'});uList.innerHTML=h||'Abhi koi dost online nahi, number dal kar chat shuru karo'});
-}
-function openChat(num,name){
- other=num;fbTitle.textContent=name;fbList.style.display='none';fbMsgs.style.display='block';fbSend.style.display='block';fbMsgs.innerHTML='';
- let id=[me,other].sort().join('_');
- db.ref('chats/'+id).off();
- db.ref('chats/'+id).on('child_added',s=>{let m=s.val(),mine=m.from==me;fbMsgs.innerHTML+='<div style="text-align:'+(mine?'right':'left')+';margin:6px"><span style="display:inline-block;padding:10px 14px;border-radius:14px;background:'+(mine?'#dcf8c6':'#fff')+'">'+m.text.replace(/</g,'&lt;')+'</span></div>';fbMsgs.scrollTop=fbMsgs.scrollHeight});
-}
-fbGo.onclick=sendM;fbIn.onkeydown=e=>{if(e.key=='Enter')sendM()};
-function sendM(){let t=fbIn.value.trim();if(!t||!other)return;let id=[me,other].sort().join('_');db.ref('chats/'+id).push({from:me,text:t,time:Date.now()});fbIn.value=''}
-fbBack.onclick=()=>{if(other)showList();else fbBox.style.display='none'};
-</script>
+</script/>
