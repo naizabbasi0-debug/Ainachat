@@ -1555,3 +1555,17 @@ setInterval(function(){
  btn.style.display=(!chatKhuli&&home)?'block':'none';
 },300);
 </script>
+<script>
+setInterval(function(){
+ let btn=null;
+ document.querySelectorAll('button').forEach(function(b){
+  if(b.textContent=='Privacy / Qanoon')btn=b;
+ });
+ if(!btn)return;
+ let inp=document.getElementById('msgInput');
+ let chatKhuli=inp&&inp.offsetParent!==null;
+ let search=document.querySelector('input[placeholder*="Ask Aina"]');
+ let home=search&&search.offsetParent!==null;
+ btn.style.display=(!chatKhuli&&home)?'block':'none';
+},200);
+</script>
