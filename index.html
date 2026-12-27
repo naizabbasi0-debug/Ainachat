@@ -2484,3 +2484,116 @@ setInterval(function(){
  },300);
 })();
 </script>
+<script>
+(function(){
+ let page=document.createElement('div');
+ page.style.cssText='display:none;position:fixed;inset:0;background:#fff;z-index:2147483647;overflow:auto;font-family:sans-serif;color:#111';
+ document.body.appendChild(page);
+ function contacts(){
+  try{return JSON.parse(localStorage.getItem('proContacts')||'[]');}catch(e){return[];}
+ }
+ function sir(t){
+  return '<div style="display:flex;align-items:center;gap:18px;padding:16px"><span id="scBack" style="font-size:26px">←</span><b style="flex:1;font-size:22px;font-weight:500">'+t+'</b><span style="font-size:24px">⋮</span></div>';
+ }
+ function kholo(html,wapas){
+  page.innerHTML=html;page.style.display='block';page.scrollTop=0;
+  document.getElementById('scBack').onclick=wapas||function(){page.style.display='none';};
+ }
+ function row(icon,bg,name,sub,cls){
+  return '<div class="'+(cls||'')+'" data-name="'+name+'" style="display:flex;align-items:center;gap:16px;padding:11px 16px">'+
+  '<div style="width:50px;height:50px;border-radius:50%;background:'+bg+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none">'+icon+'</div>'+
+  '<div style="flex:1"><div style="font-size:18px">'+name+'</div>'+(sub?'<div style="color:#54656f;font-size:14px">'+sub+'</div>':'')+'</div></div>';
+ }
+ function selectContact(){
+  let list=[{name:'Aina AI',sub:'Main koi insaan nahi hoon'},{name:'aba jan',sub:'Hay aba'}].concat(contacts());
+  kholo(sir('Select contact')+
+  '<div style="padding:2px 16px 12px"><input id="scSearch" placeholder="Search name or number" style="width:100%;border:0;background:#f0f2f5;border-radius:28px;padding:14px 18px;font-size:16px;box-sizing:border-box;outline:none"></div>'+
+  row('👥','#00a884','New group','','scTop')+
+  row('👤➕','#00a884','New contact','','scTop')+
+  row('📣','#00a884','New community','','scTop')+
+  '<div style="padding:16px 16px 6px;color:#54656f;font-weight:600">Contacts on AinaChat</div>'+
+  '<div id="scList">'+list.map(function(c,i){
+   return row(c.name.charAt(0).toUpperCase(),i==0?'#25d366':'#dfe5e7',c.name,c.sub||c.phone||'','scContact');
+  }).join('')+'</div>');
+  page.querySelectorAll('.scTop').forEach(function(el){
+   el.onclick=function(){
+    if(el.dataset.name=='New contact')newContact();
+    else{
+     page.style.display='none';
+     document.querySelectorAll('div').forEach(function(d){
+      if((d.innerText||'').trim()==el.dataset.name&&d.children.length==0)d.click();
+     });
+     let dots=null;
+     document.querySelectorAll('*').forEach(function(e){
+      if((e.innerText||'').trim()=='⋮'&&e.children.length==0)dots=e;
+     });
+     if(dots){dots.click();setTimeout(function(){
+      document.querySelectorAll('div').forEach(function(d){
+       if((d.innerText||'').trim()==el.dataset.name&&d.children.length==0)d.click();
+      });
+     },300);}
+    }
+   };
+  });
+  page.querySelectorAll('.scContact').forEach(function(el){
+   el.onclick=function(){
+    page.style.display='none';
+    document.querySelectorAll('*').forEach(function(e){
+     if((e.innerText||'').trim()==el.dataset.name&&e.children.length==0)e.click();
+    });
+   };
+  });
+  document.getElementById('scSearch').oninput=function(){
+   let q=this.value.toLowerCase();
+   page.querySelectorAll('.scContact').forEach(function(el){
+    el.style.display=el.dataset.name.toLowerCase().indexOf(q)>=0?'flex':'none';
+   });
+  };
+ }
+ function newContact(){
+  kholo(sir('New contact')+
+  '<div style="text-align:center;padding:18px"><div style="width:110px;height:110px;margin:auto;border-radius:50%;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:54px">👤</div><p style="color:#008069;font-weight:600">Add photo</p></div>'+
+  '<div style="padding:0 20px">'+
+  '<label style="color:#008069">First name</label><input id="ncName" style="width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-size:19px;outline:none;box-sizing:border-box"><br><br>'+
+  '<label style="color:#008069">Phone</label><input id="ncPhone" type="tel" placeholder="+92" style="width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-size:19px;outline:none;box-sizing:border-box"><br><br>'+
+  '<label style="color:#008069">AinaChat ID (agar hai)</label><input id="ncId" placeholder="aina123456" style="width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-size:19px;outline:none;box-sizing:border-box">'+
+  '</div><button id="ncSave" style="position:fixed;left:18px;right:18px;bottom:26px;padding:17px;border:0;border-radius:30px;background:#00a884;color:#fff;font-size:18px;font-weight:600">Save</button>',selectContact);
+  document.getElementById('ncSave').onclick=function(){
+   let n=document.getElementById('ncName').value.trim();
+   let p=document.getElementById('ncPhone').value.trim();
+   let id=document.getElementById('ncId').value.trim();
+   if(!n){alert('Naam likho');return;}
+   let a=contacts();a.push({name:n,phone:p,id:id,sub:p});
+   localStorage.setItem('proContacts',JSON.stringify(a));
+   alert('Contact save ho gaya: '+n);
+   page.style.display='none';
+  };
+ }
+ window.addEventListener('pointerdown',function(e){
+  if(page.contains(e.target))return;
+  let el=e.target;
+  let r=el.getBoundingClientRect?el.getBoundingClientRect():null;
+  let t=(el.innerText||'').trim();
+  if(r&&r.bottom>window.innerHeight-220&&r.right>window.innerWidth-110&&r.width<90&&r.height<90&&r.top>window.innerHeight/2){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   setTimeout(selectContact,50);
+  }
+ },true);
+ setInterval(function(){
+  contacts().forEach(function(c){
+   if(document.getElementById('proRow_'+c.name))return;
+   let aba=null;
+   document.querySelectorAll('*').forEach(function(e){
+    if((e.innerText||'').trim()=='aba jan'&&e.children.length==0)aba=e;
+   });
+   if(!aba)return;
+   let rowEl=aba;
+   while(rowEl.parentElement&&rowEl.parentElement.children.length<3)rowEl=rowEl.parentElement;
+   let clone=rowEl.cloneNode(true);
+   clone.id='proRow_'+c.name;
+   clone.innerHTML=clone.innerHTML.replace(/aba jan/g,c.name).replace(/Hay aba/g,c.phone||'');
+   rowEl.parentElement.appendChild(clone);
+  });
+ },800);
+})();
+</script>
