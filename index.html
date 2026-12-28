@@ -116,4 +116,55 @@ input{width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-
 <p style="font-size:14px">Agar is number par AinaChat account hoga to save o jahay ga.</p>
 </div>
 <button class="btn" onclick="userSave()">Save</button>
+</div><style>
+#msgs{flex:1;min-height:0;overflow:auto;background:#ece5dd;padding:14px}
+.bwrap{display:flex;margin:5px 0}
+.bwrap.me{justify-content:flex-end}
+.bub{max-width:82%;background:#fff;border-radius:12px;padding:9px 12px 6px;font-size:17px;line-height:1.45;box-shadow:0 1px 2px #0002;word-break:break-word;white-space:pre-wrap}
+.me .bub{background:#d9fdd3}
+.bar{background:#f0f2f5;padding:8px;display:flex;gap:8px;align-items:center;flex:none}
+.msgBox{flex:1;background:#fff;border-radius:28px;display:flex;align-items:center;padding:0 12px;min-width:0;gap:4px}
+.msgBox input{flex:1;border:0;padding:14px 6px;font-size:17px;outline:none;min-width:0}
+.round{width:54px;height:54px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:23px;flex:none}
+.hicon{font-size:23px;cursor:pointer;flex:none;padding:4px}
+.callPage{background:#0b141a;color:#fff;align-items:center;text-align:center;padding:40px 24px}
+.callDp{width:120px;height:120px;border-radius:50%;background:#7c4dff;display:flex;align-items:center;justify-content:center;font-size:56px;margin:30px auto 18px}
+.callBtns{display:flex;gap:26px;justify-content:center;margin-top:auto}
+.callBtn{width:64px;height:64px;border:0;border-radius:50%;font-size:28px;background:#2a3942;color:#fff}
+.endBtn{background:#ea0038}
+#myVideo{position:absolute;right:16px;top:70px;width:110px;height:150px;object-fit:cover;border-radius:16px;background:#222}
+</style>
+<div class="page" id="aina">
+<div class="head" style="padding:10px 14px">
+<span class="back" onclick="show('home')">←</span>
+<div class="dp" style="width:44px;height:44px">✿</div>
+<div class="mid"><div style="font-size:18px" id="chatName">Aina AI ☑</div><div class="sub" id="ainaState">online</div></div>
+<span class="hicon" onclick="callShuru('video')">📹</span>
+<span class="hicon" onclick="callShuru('audio')">📞</span>
+<span class="hicon">⋮</span>
+</div>
+<div id="msgs"></div>
+<div class="bar">
+<div class="msgBox">
+<span class="hicon">😊</span>
+<input id="msgIn" placeholder="Message">
+<span class="hicon" onclick="document.getElementById('fileIn').click()">📎</span>
+<span class="hicon" onclick="document.getElementById('fileIn').click()">📷</span>
+</div>
+<button class="round" id="sendBtn" onclick="ainaBhejo()">🎤</button>
+</div>
+<input type="file" id="fileIn" accept="image/*,video/*" style="display:none" onchange="fileBhejo(this)">
+</div>
+<div class="page callPage" id="callScreen" style="position:relative">
+<video id="myVideo" autoplay muted playsinline style="display:none"></video>
+<div style="font-size:15px;color:#aebac1">🔒 End-to-end encrypted</div>
+<div class="callDp" id="callDp">✿</div>
+<div style="font-size:28px" id="callName">Aina AI</div>
+<div style="color:#aebac1;margin-top:8px" id="callTime">calling...</div>
+<div class="callBtns">
+<button class="callBtn">🔊</button>
+<button class="callBtn" id="micBtn" onclick="micBand()">🎤</button>
+<button class="callBtn endBtn" onclick="callBand()">📞</button>
+<button class="callBtn" onclick="callShuru('video')">📹</button>
+</div>
 </div>
