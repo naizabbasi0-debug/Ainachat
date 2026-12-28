@@ -477,6 +477,52 @@ function usersLoad(){
 }
 usersLoad();
 setTimeout(function(){var s=document.getElementById('splash');if(s.classList.contains('on')){show(localStorage.getItem('ainaMyNumber')&&localStorage.getItem('ainaAgreed')?'home':'login');}},3000);
+</script><script>
+document.getElementById('ainaBack').innerHTML='<span style="font-size:28px;cursor:pointer;padding:4px 8px">←</span>';
+document.getElementById('ainaBack').onclick=function(){show('home');};
+document.getElementById('rcBack').innerHTML='<span style="font-size:28px;cursor:pointer;padding:4px 8px">←</span>';
+document.getElementById('rcBack').onclick=function(){show('home');};
+document.getElementById('ainaEmoji').innerHTML='<span style="font-size:24px">😊</span>';
+document.getElementById('ainaAttach').innerHTML='<span style="font-size:22px">📎</span>';
+document.getElementById('ainaCam').innerHTML='<span style="font-size:22px">📷</span>';
+document.getElementById('ainaVideo').innerHTML='<span style="font-size:23px">📹</span>';
+document.getElementById('ainaCall').innerHTML='<span style="font-size:22px">📞</span>';
+document.getElementById('ainaDots').innerHTML='<span style="font-size:24px">⋮</span>';
+function ainaBhejo(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim();
+ if(!sawal)return;
+ inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal,time:Date.now()});
+ localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ document.getElementById('ainaState').innerText='typing...';
+ var dimagh='Tum Aina AI ho, AinaChat ki AI dost, tumhe Nahiz Abbasi ne banaya hai, Made in Pakistan. Har sawal ka jawab do. User ne is tarha type kiya: "'+sawal+'" Jawab bilkul isi zuban, isi script aur isi typing style me do. User short likhe jaisay tm mjy kia, to tum bhi waisay hi short likho. Urdu ka jawab Urdu me, English ka English me. Sawal: '+sawal;
+ function mang(koshish){
+  fetch('https://text.pollinations.ai/'+encodeURIComponent(dimagh)+'?model=openai')
+  .then(function(r){return r.text();})
+  .then(function(j){
+   j=(j||'').trim();
+   if(j.indexOf('Free limit')>=0||j.indexOf('Pollinations API')>=0){
+    if(koshish<2){
+     document.getElementById('ainaState').innerText='typing... thora ruko';
+     setTimeout(function(){mang(koshish+1);},46000);
+     return;
+    }
+    j='abhi bht log baat kr rahay hn, 1 mint bad phr likho';
+   }
+   log.push({from:'aina',text:j.slice(0,2000)||'dobara likho',time:Date.now()});
+   localStorage.setItem('ainaAiLog',JSON.stringify(log));
+   document.getElementById('ainaState').innerText='online';ainaRender();
+  })
+  .catch(function(){
+   if(koshish<2){setTimeout(function(){mang(koshish+1);},5000);return;}
+   log.push({from:'aina',text:'net slow hai, dobara bhejo',time:Date.now()});
+   localStorage.setItem('ainaAiLog',JSON.stringify(log));
+   document.getElementById('ainaState').innerText='online';ainaRender();
+  });
+ }
+ mang(0);
+}
+document.getElementById('sendBtn').onclick=ainaBhejo;
 </script>
 </body>
 </html>
