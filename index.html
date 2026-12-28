@@ -1,1 +1,172 @@
-
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AinaChat</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#fff;color:#111}
+.page{display:none;height:100dvh;flex-direction:column}
+.page.on{display:flex}
+.center{align-items:center;justify-content:center;text-align:center;padding:24px}
+.logo{width:190px;height:190px;border-radius:46px;background:linear-gradient(135deg,#4a00e0,#8e2de2 30%,#ff0080 60%,#ff5e3a 82%,#00b0ff);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 38px #8e2de244;position:relative}
+.logo svg{width:150px;height:150px}
+.logo.small{width:96px;height:96px;border-radius:26px}
+.logo.small svg{width:76px;height:76px}
+h1{font-size:56px;margin-top:26px;letter-spacing:-2px;color:#12002e}
+h1 b{background:linear-gradient(90deg,#6a00f4,#ff0080,#ff5e3a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:14px;letter-spacing:3px;margin-top:12px;color:#5b6472;display:flex;align-items:center;gap:12px}
+.tag:before,.tag:after{content:"";width:42px;height:1px;background:linear-gradient(90deg,#6a00f4,#ff5e3a)}
+.made{margin-top:26px;font-size:21px;font-family:Georgia,serif;color:#12002e;display:flex;align-items:center;gap:14px}
+.made:before,.made:after{content:"";width:52px;height:1px;background:#c9cdd6}
+.name{margin-top:8px;font-size:38px;font-family:Georgia,serif;color:#12002e;border-bottom:2px solid #ff5e3a;padding-bottom:8px}
+.head{display:flex;align-items:center;gap:14px;padding:14px 16px;flex:none}
+.head h2{font-size:22px;font-weight:600;flex:1}
+.icon{font-size:25px;cursor:pointer;flex:none}
+.body{flex:1;min-height:0;overflow:auto;padding:8px 24px 24px}
+.body p{color:#54656f;line-height:1.65;font-size:16px;margin:12px 0}
+.body h3{margin:22px 0 6px;font-size:18px}
+label{display:block;color:#008069;font-weight:600;margin:22px 0 8px}
+input{width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-size:19px;outline:none}
+.btn{margin:16px;padding:16px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:17px;font-weight:700;cursor:pointer;flex:none}
+.btn:disabled{background:#b9c6c2}
+.link{color:#008069;font-weight:600;cursor:pointer}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 24px;line-height:1.5;flex:none}
+.check input{width:22px;height:22px;accent-color:#00a884;flex:none}
+.title{flex:1;font-size:28px;color:#008069;font-weight:700}
+.search{margin:0 14px 10px;background:#f0f2f5;border-radius:28px;padding:14px 18px;color:#54656f;cursor:pointer;flex:none}
+.row{display:flex;align-items:center;gap:15px;padding:11px 16px;cursor:pointer}
+.dp{width:54px;height:54px;border-radius:50%;background:#7c4dff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.mid{flex:1;min-width:0}
+.sub{color:#54656f;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav{display:flex;border-top:1px solid #e9edef;padding-bottom:4px;flex:none}
+.tab{flex:1;text-align:center;padding:8px 0 3px;font-size:14px}
+.tab.on{font-weight:700}
+.tab.on div{background:#d9fdd3;border-radius:18px;margin:0 16px;padding:3px}
+#msgs{flex:1;min-height:0;overflow:auto;background:#ece5dd;padding:14px}
+.bwrap{display:flex;margin:5px 0}
+.bwrap.me{justify-content:flex-end}
+.bub{max-width:82%;background:#fff;border-radius:12px;padding:9px 12px 6px;font-size:17px;line-height:1.45;box-shadow:0 1px 2px #0002;word-break:break-word;white-space:pre-wrap}
+.me .bub{background:#d9fdd3}
+.bar{background:#f0f2f5;padding:8px;display:flex;gap:8px;align-items:center;flex:none}
+.msgBox{flex:1;background:#fff;border-radius:28px;display:flex;align-items:center;padding:0 14px;min-width:0;gap:6px}
+.msgBox input{flex:1;border:0;padding:14px 8px;font-size:17px;outline:none;min-width:0}
+.round{width:54px;height:54px;border:0;border-radius:50%;background:#00a884;color:#fff;font-size:23px;flex:none;cursor:pointer}
+.back{font-size:28px;cursor:pointer;padding:4px 8px;flex:none}
+.hicon{font-size:23px;cursor:pointer;flex:none}
+</style>
+</head>
+<body>
+<div class="page center on" id="splash">
+<div class="logo"><svg viewBox="0 0 100 100"><path d="M78 18a34 34 0 1 0 4 44l6 12-14-5A34 34 0 0 1 78 18z" fill="none" stroke="#fff" stroke-width="5"/><text x="18" y="76" font-size="62" font-family="Georgia" fill="#fff">A</text><circle cx="63" cy="52" r="3.4" fill="#fff"/><circle cx="73" cy="52" r="3.4" fill="#fff"/><circle cx="83" cy="52" r="3.4" fill="#fff"/><path d="M82 30l1.8 4.5L88 36l-4.2 1.5L82 42l-1.8-4.5L76 36l4.2-1.5z" fill="#fff"/></svg></div>
+<h1>Aina<b>Chat</b></h1>
+<div class="tag">BAAT HAR PAL, APNO KE SAATH</div>
+<div class="made">Made in 🇵🇰 Pakistan</div>
+<div class="name">Nahiz Abbasi</div>
+</div>
+<div class="page" id="login">
+<div class="head"><h2>Welcome to AinaChat</h2><span class="icon">⋮</span></div>
+<div class="body" style="text-align:center">
+<div class="logo small" style="margin:18px auto"><svg viewBox="0 0 100 100"><path d="M78 18a34 34 0 1 0 4 44l6 12-14-5A34 34 0 0 1 78 18z" fill="none" stroke="#fff" stroke-width="5"/><text x="18" y="76" font-size="62" font-family="Georgia" fill="#fff">A</text><circle cx="63" cy="52" r="3.4" fill="#fff"/><circle cx="73" cy="52" r="3.4" fill="#fff"/><circle cx="83" cy="52" r="3.4" fill="#fff"/></svg></div>
+<p>Read our <span class="link" onclick="show('privacy')">Privacy Policy</span>. Tap "Agree and continue" to accept the <span class="link" onclick="show('privacy')">Terms of Service</span>.</p>
+<div style="text-align:left">
+<label>Your name</label><input id="nameIn" placeholder="Enter your name">
+<label>Mobile number</label><input id="numIn" type="tel" placeholder="03xxxxxxxxx">
+<p style="font-size:14px">Carrier charges may apply. Your number is used only for your AinaChat account.</p>
+</div></div>
+<button class="btn" onclick="loginKaro()">Agree and continue</button>
+</div>
+<div class="page" id="privacy">
+<div class="head"><span class="back" onclick="show('login')">←</span><h2>Privacy Policy</h2></div>
+<div class="body">
+<p><b>AinaChat Privacy Policy</b><br>Last updated: 28 December 2026</p>
+<h3>1. Information we collect</h3><p>We collect your name, mobile number, profile information, and the messages, photos, videos and voice notes you choose to send through AinaChat.</p>
+<h3>2. How we use your information</h3><p>Your information is used to create your account, deliver your messages and calls, show your status and channels, and keep AinaChat safe and working properly.</p>
+<h3>3. Your messages</h3><p>Your personal messages are for you and the person you send them to. We do not sell your personal information to anyone.</p>
+<h3>4. Your choices</h3><p>You can change your name, about, username and profile photo at any time in Settings. You can block any contact and delete your chats.</p>
+<h3>5. Children</h3><p>AinaChat is not for children under 13 years of age.</p>
+<h3>6. Contact us</h3><p>AinaChat is made in Pakistan by Nahiz Abbasi.</p>
+</div>
+<div class="check"><input type="checkbox" id="agreeBox" onchange="agreeCheck()"><span>I have read and agree to the Privacy Policy and Terms of Service of AinaChat.</span></div>
+<button class="btn" id="privacyBtn" disabled onclick="andarJao()">Agree and continue</button>
+</div>
+<div class="page" id="home">
+<div class="head"><div class="title">AinaChat</div><span class="icon">📷</span><span class="icon">⋮</span></div>
+<div class="search" onclick="ainaChat()">🔍 Ask Aina AI or Search</div>
+<div style="flex:1;min-height:0;overflow:auto">
+<div class="row" onclick="ainaChat()"><div class="dp">✿</div><div class="mid"><div style="font-size:18px">Aina AI ☑ 📌</div><div class="sub" id="ainaLast">Ji bilkul, aap jo chahein pooch sakte hain</div></div></div>
+<div id="userList"></div>
+</div>
+<div id="nav"><div class="tab on"><div>💬</div>Chats</div><div class="tab"><div>◉</div>Updates</div><div class="tab"><div>👥</div>Communities</div><div class="tab"><div>📞</div>Calls</div></div>
+</div>
+<div class="page" id="aina">
+<div class="head" style="padding:10px 14px">
+<span class="back" onclick="show('home')">←</span>
+<div class="dp" style="width:44px;height:44px">✿</div>
+<div class="mid"><div style="font-size:18px">Aina AI ☑</div><div class="sub" id="ainaState">online</div></div>
+<span class="hicon">📹</span><span class="hicon">📞</span><span class="hicon">⋮</span>
+</div>
+<div id="msgs"></div>
+<div class="bar"><div class="msgBox"><span class="hicon">😊</span><input id="msgIn" placeholder="Message"><span class="hicon">📎</span><span class="hicon">📷</span></div><button class="round" id="sendBtn" onclick="ainaBhejo()">➤</button></div>
+</div><script>
+function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on')});document.getElementById(id).classList.add('on');}
+function loginKaro(){
+ var n=document.getElementById('nameIn').value.trim(),m=document.getElementById('numIn').value.trim();
+ if(!n){alert('Pahly apna naam likho');return;}
+ if(m.length<10){alert('Sahi mobile number likho');return;}
+ localStorage.setItem('ainaName',n);localStorage.setItem('ainaNum',m);show('privacy');
+}
+function agreeCheck(){document.getElementById('privacyBtn').disabled=!document.getElementById('agreeBox').checked;}
+function andarJao(){localStorage.setItem('ainaLogin','1');show('home');ainaRender();}
+function ainaLog(){try{return JSON.parse(localStorage.getItem('ainaAiLog')||'[]')}catch(e){return[]}}
+function ainaRender(){
+ var log=ainaLog().filter(function(m){var t=m.text||'';return t.indexOf('undefined')<0&&t.indexOf('Free limit')<0&&t.indexOf('Pollinations')<0;});
+ localStorage.setItem('ainaAiLog',JSON.stringify(log));
+ var box=document.getElementById('msgs');box.innerHTML='';
+ if(!log.length)log=[{from:'aina',text:'hy, main Aina AI oon, kuch b pocho'}];
+ log.forEach(function(m){
+  var d=document.createElement('div');d.className='bwrap'+(m.from=='me'?' me':'');
+  d.innerHTML='<div class="bub"></div>';d.firstChild.textContent=m.text;box.appendChild(d);
+ });
+ box.scrollTop=box.scrollHeight;
+ var last=log[log.length-1];
+ if(last)document.getElementById('ainaLast').textContent=last.text.slice(0,45);
+}
+function ainaChat(){show('aina');ainaRender();}
+function ainaBhejo(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim();
+ if(!sawal)return;inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ var s=sawal.toLowerCase().replace(/[^a-z ]/g,'').trim(),foran=null;
+ if(['hy','hay','hi','hello','hlo','salam','assalam o alaikum','hv'].indexOf(s)>=0)foran='hy, kasio';
+ else if(s.indexOf('kasi')>=0||s.indexOf('kese')>=0||s.indexOf('kaisi')>=0||s.indexOf('kasio')>=0||s.indexOf('kasay')>=0)foran='main thek oon, tm btao kasay o';
+ else if(s.indexOf('jawab do')>=0||s.indexOf('jaldi')>=0||s.indexOf('late')>=0)foran='g ustad, ab foran jawab doun gi, sawal pocho';
+ else if(s.indexOf('tm kon')>=0||s.indexOf('tum kon')>=0)foran='main Aina AI oon, mjy Nahiz Abbasi nay bnaya hai';
+ else if(s.indexOf('pakistan kahan')>=0)foran='Pakistan south asia main hai, india r china k sath';
+ else if(s.indexOf('wajood')>=0)foran='Pakistan 14 august 1947 ko wajood main aya tha';
+ else if(s.indexOf('pakistan ka mtlb')>=0||s.indexOf('pakistan ka matlab')>=0)foran='Pakistan ka mtlb hai pak logon ki sarzameen';
+ function jawabDo(j){
+  log.push({from:'aina',text:j.slice(0,2000)});localStorage.setItem('ainaAiLog',JSON.stringify(log));
+  document.getElementById('ainaState').innerText='online';ainaRender();
+ }
+ if(foran){setTimeout(function(){jawabDo(foran)},300);return;}
+ document.getElementById('ainaState').innerText='typing...';
+ var dimagh='Tum Aina AI ho, Nahiz Abbasi ne banaya hai. User ki zuban aur typing style me jawab do, short likha hai to short jawab. Sawal: '+sawal;
+ var model=['openai-fast','openai','mistral'];
+ function sahi(j){return j&&j.length>2&&j.indexOf('undefined')<0&&j.indexOf('Duplicate')<0&&j.indexOf('Free limit')<0&&j.indexOf('Pollinations')<0;}
+ function mang(i){
+  if(i>=model.length){jawabDo('abhi bht log baat kr rahay hn, 1 mint bad phr likho');return;}
+  fetch('https://text.pollinations.ai/'+encodeURIComponent(dimagh)+'?model='+model[i]+'&referrer=ainachat')
+  .then(function(r){return r.text()})
+  .then(function(j){j=(j||'').trim();if(sahi(j))jawabDo(j);else mang(i+1);})
+  .catch(function(){mang(i+1)});
+ }
+ mang(0);
+}
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
+setTimeout(function(){show(localStorage.getItem('ainaLogin')?'home':'login');ainaRender();},2200);
+</script>
+</body>
+</html>
