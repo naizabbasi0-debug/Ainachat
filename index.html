@@ -1,1 +1,42 @@
-
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AinaChat</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+html,body{position:fixed;inset:0;overflow:hidden;background:#fff;color:#111}
+.page{display:none;height:100dvh;flex-direction:column}
+.page.on{display:flex}
+.center{align-items:center;justify-content:center;text-align:center;padding:24px}
+.logo{width:190px;height:190px;border-radius:46px;background:linear-gradient(135deg,#4a00e0,#8e2de2 30%,#ff0080 60%,#ff5e3a 82%,#00b0ff);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 38px #8e2de244}
+.logo svg{width:150px;height:150px}
+.logo.small{width:96px;height:96px;border-radius:26px}
+.logo.small svg{width:76px;height:76px}
+h1{font-size:56px;margin-top:26px;letter-spacing:-2px;color:#12002e}
+h1 b{background:linear-gradient(90deg,#6a00f4,#ff0080,#ff5e3a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:14px;letter-spacing:3px;margin-top:12px;color:#5b6472}
+.made{margin-top:26px;font-size:21px;font-family:Georgia,serif;color:#12002e}
+.name{margin-top:8px;font-size:38px;font-family:Georgia,serif;color:#12002e;border-bottom:2px solid #ff5e3a;padding-bottom:8px}
+.head{display:flex;align-items:center;gap:14px;padding:14px 16px;flex:none}
+.head h2{font-size:22px;font-weight:600;flex:1}
+.body{flex:1;min-height:0;overflow:auto;padding:8px 24px 24px}
+.body p{color:#54656f;line-height:1.65;font-size:16px;margin:12px 0}
+.body h3{margin:22px 0 6px;font-size:18px}
+label{display:block;color:#008069;font-weight:600;margin:22px 0 8px}
+input{width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-size:19px;outline:none}
+.btn{margin:16px;padding:16px;border:0;border-radius:28px;background:#00a884;color:#fff;font-size:17px;font-weight:700;flex:none}
+.btn:disabled{background:#b9c6c2}
+.link{color:#008069;font-weight:600}
+.check{display:flex;gap:12px;padding:10px 24px;line-height:1.5;flex:none}
+.check input{width:22px;height:22px;accent-color:#00a884;flex:none}
+</style>
+</head>
+<body>
+<div class="page center on" id="splash">
+<div class="logo"><svg viewBox="0 0 100 100"><path d="M78 18a34 34 0 1 0 4 44l6 12-14-5A34 34 0 0 1 78 18z" fill="none" stroke="#fff" stroke-width="5"/><text x="18" y="76" font-size="62" font-family="Georgia" fill="#fff">A</text><circle cx="63" cy="52" r="3.4" fill="#fff"/><circle cx="73" cy="52" r="3.4" fill="#fff"/><circle cx="83" cy="52" r="3.4" fill="#fff"/><path d="M82 30l1.8 4.5L88 36l-4.2 1.5L82 42l-1.8-4.5L76 36l4.2-1.5z" fill="#fff"/></svg></div>
+<h1>Aina<b>Chat</b></h1>
+<div class="tag">BAAT HAR PAL, APNO KE SAATH</div>
+<div class="made">Made in 🇵🇰 Pakistan</div>
+<div class="name">Nahiz Abbasi</div>
+</div>
