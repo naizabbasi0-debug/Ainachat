@@ -523,6 +523,43 @@ function ainaBhejo(){
  mang(0);
 }
 document.getElementById('sendBtn').onclick=ainaBhejo;
+</script><script>
+function ainaBhejo(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim();
+ if(!sawal)return;
+ inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal,time:Date.now()});
+ localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ document.getElementById('ainaState').innerText='typing...';
+ var dimagh='Tum Aina AI ho, AinaChat ki AI dost, tumhe Nahiz Abbasi ne banaya hai, Made in Pakistan. Har sawal ka jawab do. User ne is tarha type kiya: "'+sawal+'" Jawab bilkul isi zuban, isi script aur isi typing style me do. User short likhe jaisay tm mjy kia, to tum bhi waisay hi short likho. Urdu ka jawab Urdu me, English ka English me. Sawal: '+sawal;
+ var model=['openai','mistral','llama','qwen-coder','openai-fast'];
+ var hoGya=false;
+ function jawabDo(j){
+  if(hoGya)return;hoGya=true;
+  log.push({from:'aina',text:j.slice(0,2000),time:Date.now()});
+  localStorage.setItem('ainaAiLog',JSON.stringify(log));
+  document.getElementById('ainaState').innerText='online';ainaRender();
+ }
+ function mang(i){
+  if(hoGya)return;
+  if(i>=model.length){
+   document.getElementById('ainaState').innerText='typing... thora ruko';
+   setTimeout(function(){mang(0);},20000);
+   return;
+  }
+  fetch('https://text.pollinations.ai/'+encodeURIComponent(dimagh)+'?model='+model[i]+'&referrer=ainachat')
+  .then(function(r){return r.text();})
+  .then(function(j){
+   j=(j||'').trim();
+   if(!j||j.indexOf('Free limit')>=0||j.indexOf('Pollinations API')>=0){mang(i+1);return;}
+   jawabDo(j);
+  })
+  .catch(function(){mang(i+1);});
+ }
+ mang(0);
+}
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 </script>
 </body>
 </html>
