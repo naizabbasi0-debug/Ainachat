@@ -167,6 +167,25 @@ function ainaBhejo(){
 }
 document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 setTimeout(function(){show(localStorage.getItem('ainaLogin')?'home':'login');ainaRender();},2200);
+</script><script>
+var puranaBhejo=ainaBhejo;
+ainaBhejo=function(){
+ var inp=document.getElementById('msgIn'),s=inp.value.toLowerCase();
+ var foran=null;
+ if(s.indexOf('calture')>=0||s.indexOf('culture')>=0||s.indexOf('saqafat')>=0)foran='Pakistan ka culture bht rang biranga hai, punjabi, sindhi, pashtun, balochi r kashmiri, sab ki apni zuban, libas r khana hai';
+ else if(s.indexOf('abadi')>=0)foran='Pakistan ki abadi takreeban 25 crore hai';
+ else if(s.indexOf('cancer')>=0)foran='cancer ki medicine har mareez ki alag hoti hai, khud say koi medicine nai leni, cancer k doctor say checkup krwana lazmi hai';
+ else if(s.indexOf('logo')>=0)foran='logo to bnaya oya hai ustad, app khultay e A wala rang biranga logo nazar aata hai, naya logo chahiay to mjy btao kaisa bnana hai';
+ else if(s.indexOf('darul')>=0||s.indexOf('capital')>=0)foran='Pakistan ka darul hukumat Islamabad hai';
+ if(!foran){puranaBhejo();return;}
+ var sawal=inp.value.trim();inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ setTimeout(function(){
+  log.push({from:'aina',text:foran});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ },300);
+};
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 </script>
 </body>
 </html>
