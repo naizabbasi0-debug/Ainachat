@@ -560,6 +560,46 @@ function ainaBhejo(){
 }
 document.getElementById('sendBtn').onclick=ainaBhejo;
 document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
+</script><script>
+function ainaBhejo(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim();
+ if(!sawal)return;
+ inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal,time:Date.now()});
+ localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ var s=sawal.toLowerCase().replace(/[^a-z ]/g,'').trim();
+ var foran=null;
+ if(['hy','hay','hi','hello','hlo','salam','assalam o alaikum'].indexOf(s)>=0)foran='hy, kasio';
+ else if(s.indexOf('kasi')>=0||s.indexOf('kese')>=0||s.indexOf('kaisi')>=0||s.indexOf('kasio')>=0)foran='main thek oon, tm btao kasay o';
+ else if(s.indexOf('late')>=0)foran='sorry ustad, ab foran jawab doun gi';
+ else if(s.indexOf('tm kon')>=0||s.indexOf('tum kon')>=0)foran='main Aina AI oon, mjy Nahiz Abbasi nay bnaya hai';
+ if(foran){
+  setTimeout(function(){
+   log.push({from:'aina',text:foran,time:Date.now()});
+   localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+  },300);
+  return;
+ }
+ document.getElementById('ainaState').innerText='typing...';
+ var dimagh='Tum Aina AI ho, Nahiz Abbasi ne banaya hai. User ki zuban aur typing style me jawab do, short likha hai to short jawab. Sawal: '+sawal;
+ var hoGya=false;
+ function jawabDo(j){
+  if(hoGya)return;hoGya=true;
+  log.push({from:'aina',text:j.slice(0,2000),time:Date.now()});
+  localStorage.setItem('ainaAiLog',JSON.stringify(log));
+  document.getElementById('ainaState').innerText='online';ainaRender();
+ }
+ var base='https://text.pollinations.ai/'+encodeURIComponent(dimagh);
+ [base+'?model=openai-fast&referrer=ainachat',base+'?model=openai&referrer=ainachat',base+'?model=mistral&referrer=ainachat',base+'?referrer=ainachat'].forEach(function(u){
+  fetch(u).then(function(r){return r.text();}).then(function(j){
+   j=(j||'').trim();
+   if(j&&j.indexOf('Free limit')<0&&j.indexOf('Pollinations API')<0)jawabDo(j);
+  }).catch(function(){});
+ });
+ setTimeout(function(){if(!hoGya)jawabDo('abhi bht log baat kr rahay hn, 1 mint bad phr likho');},20000);
+}
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 </script>
 </body>
 </html>
