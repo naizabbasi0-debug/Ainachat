@@ -39,4 +39,29 @@ input{width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-
 <div class="tag">BAAT HAR PAL, APNO KE SAATH</div>
 <div class="made">Made in 🇵🇰 Pakistan</div>
 <div class="name">Nahiz Abbasi</div>
+</div><div class="page" id="login">
+<div class="head"><h2>Welcome to AinaChat</h2><span>⋮</span></div>
+<div class="body" style="text-align:center">
+<div class="logo small" style="margin:18px auto"><svg viewBox="0 0 100 100"><path d="M78 18a34 34 0 1 0 4 44l6 12-14-5A34 34 0 0 1 78 18z" fill="none" stroke="#fff" stroke-width="5"/><text x="18" y="76" font-size="62" font-family="Georgia" fill="#fff">A</text><circle cx="63" cy="52" r="3.4" fill="#fff"/><circle cx="73" cy="52" r="3.4" fill="#fff"/><circle cx="83" cy="52" r="3.4" fill="#fff"/></svg></div>
+<p>Read our <span class="link" onclick="show('privacy')">Privacy Policy</span>. Tap "Agree and continue" to accept the <span class="link" onclick="show('privacy')">Terms of Service</span>.</p>
+<div style="text-align:left">
+<label>Your name</label><input id="nameIn" placeholder="Enter your name">
+<label>Mobile number</label><input id="numIn" type="tel" placeholder="03xxxxxxxxx">
+<p style="font-size:14px">Carrier charges may apply. Your number is used only for your AinaChat account.</p>
+</div></div>
+<button class="btn" onclick="loginKaro()">Agree and continue</button>
+</div>
+<div class="page" id="privacy">
+<div class="head"><span onclick="show('login')" style="font-size:28px">←</span><h2>Privacy Policy</h2></div>
+<div class="body">
+<p><b>AinaChat Privacy Policy</b><br>Last updated: 28 December 2026</p>
+<h3>1. Information we collect</h3><p>We collect your name, mobile number, profile information, and the messages, photos, videos and voice notes you choose to send through AinaChat.</p>
+<h3>2. How we use your information</h3><p>Your information is used to create your account, deliver your messages and calls, show your status and channels, and keep AinaChat safe and working properly.</p>
+<h3>3. Your messages</h3><p>Your personal messages are for you and the person you send them to. We do not sell your personal information to anyone.</p>
+<h3>4. Your choices</h3><p>You can change your name, about, username and profile photo at any time in Settings. You can block any contact and delete your chats.</p>
+<h3>5. Children</h3><p>AinaChat is not for children under 13 years of age.</p>
+<h3>6. Contact us</h3><p>AinaChat is made in Pakistan by Nahiz Abbasi.</p>
+</div>
+<div class="check"><input type="checkbox" id="agreeBox" onchange="agreeCheck()"><span>I have read and agree to the Privacy Policy and Terms of Service of AinaChat.</span></div>
+<button class="btn" id="privacyBtn" disabled onclick="andarJao()">Agree and continue</button>
 </div>
