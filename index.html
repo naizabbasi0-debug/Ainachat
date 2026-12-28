@@ -167,4 +167,56 @@ input{width:100%;border:0;border-bottom:2px solid #00a884;padding:13px 2px;font-
 <button class="callBtn endBtn" onclick="callBand()">📞</button>
 <button class="callBtn" onclick="callShuru('video')">📹</button>
 </div>
-</div>
+</div><script>
+function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on')});document.getElementById(id).classList.add('on');}
+function loginKaro(){
+ var n=document.getElementById('nameIn').value.trim(),m=document.getElementById('numIn').value.trim();
+ if(!n){alert('Pahly apna naam likho');return;}
+ if(m.length<10){alert('Sahi mobile number likho');return;}
+ localStorage.setItem('ainaName',n);localStorage.setItem('ainaNum',m);show('privacy');
+}
+function agreeCheck(){document.getElementById('privacyBtn').disabled=!document.getElementById('agreeBox').checked;}
+function andarJao(){localStorage.setItem('ainaLogin','1');show('home');ainaRender();userRender();}
+function tabBadlo(id,el){
+ show(id);
+ document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
+ if(el)el.classList.add('on');
+}
+function userList(){try{return JSON.parse(localStorage.getItem('ainaUsers')||'[]')}catch(e){return[]}}
+function userSave(){
+ var n=document.getElementById('newName').value.trim(),m=document.getElementById('newNum').value.trim();
+ if(!n){alert('Naam likho');return;}
+ if(m.length<10){alert('Sahi mobile number likho');return;}
+ var users=userList();
+ if(users.some(function(u){return u.num==m})){alert('Yah number pahly say save hai');return;}
+ users.push({name:n,num:m});
+ localStorage.setItem('ainaUsers',JSON.stringify(users));
+ document.getElementById('newName').value='';document.getElementById('newNum').value='';
+ alert(n+' save o gya');show('home');userRender();
+}
+function userRender(){
+ var box=document.getElementById('userList');box.innerHTML='';
+ userList().forEach(function(u){
+  var d=document.createElement('div');d.className='row';
+  d.innerHTML='<div class="dp" style="background:#00a884"></div><div class="mid"><div style="font-size:18px"></div><div class="sub"></div></div>';
+  d.children[0].textContent=u.name.charAt(0).toUpperCase();
+  d.children[1].children[0].textContent=u.name;
+  d.children[1].children[1].textContent=u.num;
+  d.onclick=function(){userChat(u);};
+  box.appendChild(d);
+ });
+}
+var mojoodaUser=null;
+function userChat(u){
+ mojoodaUser=u;
+ document.getElementById('chatName').textContent=u.name;
+ document.getElementById('ainaState').textContent=u.num;
+ show('aina');ainaRender();
+}
+function ainaChat(){
+ mojoodaUser=null;
+ document.getElementById('chatName').textContent='Aina AI ☑';
+ document.getElementById('ainaState').textContent='online';
+ show('aina');ainaRender();
+}
+</script>
