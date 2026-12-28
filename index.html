@@ -224,3 +224,39 @@ ainaBhejo=function(){
 document.getElementById('sendBtn').onclick=ainaBhejo;
 document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 </script>
+<script>
+var puranaBhejo3=ainaBhejo;
+ainaBhejo=function(){
+ var inp=document.getElementById('msgIn'),s=inp.value.toLowerCase(),foran=null;
+ if(s.indexOf('develop')>=0||s.indexOf('kis nay bnaya')>=0||s.indexOf('kisne banaya')>=0)
+  foran='mjy Nahiz Abbasi nay develop kia hai, Pakistan say';
+ if(s.indexOf('logo')<0&&s.indexOf('post')<0&&!foran){puranaBhejo3();return;}
+ var sawal=inp.value.trim();inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ if(foran){
+  setTimeout(function(){log.push({from:'aina',text:foran});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();},300);
+  return;
+ }
+ var naam='AinaChat';
+ var m=sawal.match(/([A-Za-z]+)\s+(ka|ki)\s+(logo|post)/i);
+ if(m&&m[1].toLowerCase()!='ai')naam=m[1];
+ var svg="<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'>"
+ +"<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
+ +"<stop offset='0' stop-color='#4a00e0'/><stop offset='.45' stop-color='#ff0080'/>"
+ +"<stop offset='.8' stop-color='#ff5e3a'/><stop offset='1' stop-color='#00b0ff'/></linearGradient></defs>"
+ +"<rect width='800' height='800' fill='white'/>"
+ +"<rect x='190' y='80' width='420' height='420' rx='105' fill='url(#g)'/>"
+ +"<circle cx='435' cy='290' r='132' fill='none' stroke='white' stroke-width='17'/>"
+ +"<text x='290' y='415' font-size='225' font-family='Georgia' fill='white'>"+naam[0].toUpperCase()+"</text>"
+ +"<circle cx='505' cy='320' r='13' fill='white'/><circle cx='545' cy='320' r='13' fill='white'/><circle cx='585' cy='320' r='13' fill='white'/>"
+ +"<text x='400' y='620' font-size='90' font-weight='bold' font-family='Arial' text-anchor='middle' fill='#12002e'>"+naam+"</text>"
+ +"<text x='400' y='682' font-size='29' letter-spacing='6' font-family='Arial' text-anchor='middle' fill='#5b6472'>BAAT HAR PAL, APNO KE SAATH</text>"
+ +"<text x='400' y='742' font-size='34' font-family='Georgia' text-anchor='middle' fill='#12002e'>Made in Pakistan - Nahiz Abbasi</text></svg>";
+ setTimeout(function(){
+  log.push({from:'aina',text:'LOGOIMG:data:image/svg+xml;utf8,'+encodeURIComponent(svg)});
+  localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ },300);
+};
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
+</script>
