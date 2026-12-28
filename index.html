@@ -277,3 +277,25 @@ https://github.com/naizabbasi0-debug/Ainachat/edit/main/index.html
 
 - **3.** Sab say neechay **line 196 </script>** k akhir main dabao, **Enter, Paste**
 - **4.** **Commit** kro, phr **o gya** likho
+<script>
+var asalBhejo=ainaBhejo;
+ainaBhejo=function(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim(),s=sawal.toLowerCase();
+ if(!sawal||mojoodaUser){asalBhejo();return;}
+ var jawab=null,naam=localStorage.getItem('ainaName')||'ustad';
+ if(s=='hy'||s=='hi'||s=='hello'||s=='salam'||s=='assalamualaikum')jawab='hy ustad, kasio';
+ else if(s.indexOf('kasio')>=0||s.indexOf('kaisay')>=0||s.indexOf('kese ho')>=0)jawab='main theek oon ustad, tm sunao';
+ else if(s.indexOf('mera naam')>=0)jawab='tmhara naam '+naam+' hai ustad';
+ else if(s.indexOf('tmhara naam')>=0||s.indexOf('tumhara naam')>=0)jawab='mera naam Aina AI hai ustad';
+ else if(s.indexOf('kis nay bnaya')>=0||s.indexOf('kis ne banaya')>=0||s.indexOf('develop')>=0)jawab='mjy Nahiz Abbasi nay Pakistan main develop kiya hai ustad';
+ else if(s=='shukriya'||s=='thanks')jawab='koi baat nai ustad';
+ else if(s=='o gya'||s=='ho gya'||s=='ho gaya')jawab='shabash ustad ✅';
+ if(!jawab){asalBhejo();return;}
+ inp.value='';document.getElementById('sendBtn').textContent='🎤';
+ var log=ainaLog();log.push({from:'me',text:sawal});ainaSave(log);ainaRender();
+ jawabAdd(jawab);
+};
+document.getElementById('sendBtn').onclick=ainaBhejo;
+</script>
+</body>
+</html>
