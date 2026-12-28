@@ -188,4 +188,39 @@ document.getElementById('sendBtn').onclick=ainaBhejo;
 document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 </script>
 </body>
-</html>
+</html><script>
+if(localStorage.getItem('ainaLogin')){
+ document.getElementById('splash').style.display='none';
+ show('home');ainaRender();
+}
+var puranaRender=ainaRender;
+ainaRender=function(){
+ puranaRender();
+ document.querySelectorAll('.bub').forEach(function(b){
+  if(b.textContent.indexOf('LOGOIMG:')==0){
+   b.innerHTML='<img src="'+b.textContent.slice(8)+'" style="width:220px;max-width:100%;border-radius:14px;display:block">lo ustad, naya logo bna diya';
+  }
+ });
+ var box=document.getElementById('msgs');box.scrollTop=box.scrollHeight;
+};
+ainaRender();
+var puranaBhejo2=ainaBhejo;
+ainaBhejo=function(){
+ var inp=document.getElementById('msgIn'),s=inp.value.toLowerCase(),foran=null;
+ if(s.indexOf('logo')>=0||s.indexOf('bna do')>=0||s.indexOf('bana do')>=0)
+  foran='LOGOIMG:https://image.pollinations.ai/prompt/modern%20chat%20app%20logo%20letter%20A%20purple%20pink%20orange%20gradient%20chat%20bubble?width=512&height=512&nologo=true';
+ else if(s.indexOf('kia hoa')>=0||s.indexOf('kya hoa')>=0)foran='kuch nai ustad, tmharay jawab ka intizar kr rae thi';
+ else if(s.indexOf('bzy')>=0||s.indexOf('busy')>=0)foran='nai ustad, tmharay liye free oon, btao';
+ else if(s.indexOf('kia kr')>=0)foran='tm say baat kr rae oon, tm btao kia kr rahay o';
+ else if(s.indexOf('han g')>=0||s=='han'||s=='g')foran='g ustad, btao kia krna hai';
+ else if(s.indexOf('acha')>=0||s.indexOf('thek hai')>=0||s.indexOf('thk hai')>=0)foran='g ustad, aur btao';
+ if(!foran){puranaBhejo2();return;}
+ var sawal=inp.value.trim();inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ setTimeout(function(){
+  log.push({from:'aina',text:foran});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ },300);
+};
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
+</script>
