@@ -259,4 +259,40 @@ ainaBhejo=function(){
 };
 document.getElementById('sendBtn').onclick=ainaBhejo;
 document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
+</script><script>
+var puranaBhejo5=ainaBhejo;
+ainaBhejo=function(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim(),s=sawal.toLowerCase();
+ if(!sawal)return;
+ if(s.indexOf('logo')>=0||s.indexOf('post')>=0||s.indexOf('proffesional')>=0||s.indexOf('bnao')>=0){puranaBhejo5();return;}
+ inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ document.getElementById('ainaState').innerText='typing...';
+ var history=log.slice(-8).filter(function(m){return (m.text||'').indexOf('LOGOIMG')<0;}).map(function(m){
+  return {role:m.from=='me'?'user':'assistant',content:m.text};
+ });
+ var system={role:'system',content:'Tum Aina AI ho, AinaChat app ki AI, tumhe Nahiz Abbasi ne Pakistan me banaya hai. User Roman Urdu me short typing karta hai, jaise hy, kasio, tmhn msg kar raha. Tum usi style me jawab do, short sawal ka short jawab, 1 ya 2 line. Kabhi English me Sure ya How can I help mat kaho. Pichli baat yaad rakho aur usi se jod kar jawab do. Agar user kahe tmhn msg kar raha to matlab hai woh tumhe message kar raha hai, jawab do g ustad main sun rahi hoon btao. Sawal ka seedha jawab do, ulta sawal mat karo.'};
+ function jawabDo(j){
+  log.push({from:'aina',text:j.slice(0,2000)});localStorage.setItem('ainaAiLog',JSON.stringify(log));
+  document.getElementById('ainaState').innerText='online';ainaRender();
+ }
+ function sahi(j){return j&&j.length>2&&j.indexOf('undefined')<0&&j.indexOf('Free limit')<0&&j.indexOf('Pollinations')<0;}
+ fetch('https://text.pollinations.ai/openai',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({model:'openai',messages:[system].concat(history)})
+ }).then(function(r){return r.json();})
+ .then(function(d){
+  var j=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+  if(sahi(j))jawabDo(j.trim());
+  else throw 0;
+ }).catch(function(){
+  var dimagh=system.content+' Pichli baat: '+history.map(function(m){return m.role+': '+m.content;}).join(' | ');
+  fetch('https://text.pollinations.ai/'+encodeURIComponent(dimagh)+'?model=openai&referrer=ainachat')
+  .then(function(r){return r.text();})
+  .then(function(j){j=(j||'').trim();jawabDo(sahi(j)?j:'sorry ustad, net slow hai, phr likho');})
+  .catch(function(){jawabDo('sorry ustad, net slow hai, phr likho');});
+ });
+};
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 </script>
