@@ -295,4 +295,39 @@ ainaBhejo=function(){
 };
 document.getElementById('sendBtn').onclick=ainaBhejo;
 document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
+</script><script>
+var puranaBhejo7=ainaBhejo;
+ainaBhejo=function(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim(),s=sawal.toLowerCase();
+ if(!sawal)return;
+ if(s.indexOf('logo')>=0||s.indexOf('post')>=0||s.indexOf('develop')>=0||s.indexOf('net')>=0){puranaBhejo7();return;}
+ inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal});localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ document.getElementById('ainaState').innerText='typing...';
+ var naam=localStorage.getItem('ainaName')||'ustad';
+ var history=log.slice(-10).filter(function(m){return (m.text||'').indexOf('LOGOIMG')<0;}).map(function(m){
+  return {role:m.from=='me'?'user':'assistant',content:m.text};
+ });
+ var system={role:'system',content:'Tum Aina AI ho, larki ho, AinaChat ki AI. Tumhe Nahiz Abbasi ne Pakistan me develop kia. User ka naam '+naam+' hai, use aksar ustad kaho. User Roman Urdu short typing karta hai: hy, kasio, tmhn, mjy, q, btao, o gya. Tum bilkul usi andaz me jawab do, jaise dost baat karta hai. Short sawal ka 1 line jawab, bara sawal ho to tafseel. Kabhi English Sure, How can I help, As an AI mat kaho. Apne liye leti hoon, kar rahi hoon, gayi, aisi larki wali zuban use karo. Pichli baat yaad rakho. Galti ho to sorry ustad kaho. Sawal ka seedha jawab do, ulta sawal kam karo.'};
+ function jawabDo(j){
+  log.push({from:'aina',text:j.slice(0,2000)});localStorage.setItem('ainaAiLog',JSON.stringify(log));
+  document.getElementById('ainaState').innerText='online';ainaRender();
+ }
+ function sahi(j){return j&&j.length>2&&j.indexOf('undefined')<0&&j.indexOf('Free limit')<0&&j.indexOf('Pollinations')<0;}
+ fetch('https://text.pollinations.ai/openai',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({model:'openai',messages:[system].concat(history)})
+ }).then(function(r){return r.json();})
+ .then(function(d){
+  var j=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+  if(sahi(j))jawabDo(j.trim());else throw 0;
+ }).catch(function(){
+  fetch('https://text.pollinations.ai/'+encodeURIComponent(system.content+' Baat: '+history.map(function(m){return m.role+': '+m.content;}).join(' | '))+'?model=openai&referrer=ainachat')
+  .then(function(r){return r.text();})
+  .then(function(j){j=(j||'').trim();jawabDo(sahi(j)?j:'sorry ustad, net slow hai, phr likho');})
+  .catch(function(){jawabDo('sorry ustad, net slow hai, phr likho');});
+ });
+};
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
 </script>
