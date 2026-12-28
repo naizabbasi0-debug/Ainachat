@@ -419,3 +419,64 @@ function usersLoad(){
 usersLoad();<style>.page{height:100dvh}.body{flex:1;min-height:0;overflow:auto}.btn{flex:none}.check{flex:none;padding-bottom:10px;background:#fff}</style>
 setTimeout(function(){var s=document.getElementById('splash');if(s.classList.contains('on')){show(localStorage.getItem('ainaMyNumber')&&localStorage.getItem('ainaAgreed')?'home':'login');}},3000);
 </script>
+<style>.page{height:100dvh}.body{flex:1;min-height:0;overflow:auto}.btn{flex:none}.check{flex:none;padding-bottom:10px;background:#fff}html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}.from{display:none!important}</style>
+<script>
+function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});document.getElementById(id).classList.add('on');}
+function loginKaro(){
+ var n=document.getElementById('nameIn').value.trim(),num=document.getElementById('numIn').value.replace(/[^0-9]/g,'');
+ if(!n){alert('Apna naam likho');return;}
+ if(num.length<10){alert('Sahi mobile number likho');return;}
+ localStorage.setItem('ainaMyName',n);localStorage.setItem('ainaMyNumber',num);
+ try{firebase.database().ref('users/'+num).set({name:n,lastSeen:Date.now()});}catch(e){}
+ show('privacy');
+}
+function agreeCheck(){document.getElementById('privacyBtn').disabled=!document.getElementById('agreeBox').checked;}
+function andarJao(){localStorage.setItem('ainaAgreed','yes');show('home');usersLoad();}
+function ainaChat(){show('aina');ainaRender();}
+function ainaLog(){try{return JSON.parse(localStorage.getItem('ainaAiLog')||'[]');}catch(e){return[];}}
+function ainaRender(){
+ var log=ainaLog(),box=document.getElementById('msgs');
+ box.innerHTML='<div class="date"><span>Today</span></div><div class="bwrap"><div class="bub">Assalam o Alaikum! Main Aina AI hun. Jo chahein pooch sakte hain.</div></div>'+
+ log.map(function(m){return '<div class="bwrap '+(m.from=='me'?'me':'')+'"><div class="bub">'+(m.type=='image'?'<img src="'+m.text+'">':m.text.replace(/</g,'&lt;'))+'</div></div>';}).join('');
+ box.scrollTop=box.scrollHeight;
+}
+document.getElementById('ainaBack').onclick=function(){show('home');};
+document.getElementById('sendBtn').innerHTML='➤';
+document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('msgIn').onkeydown=function(e){if(e.key=='Enter')ainaBhejo();};
+function ainaBhejo(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim();
+ if(!sawal)return;
+ inp.value='';
+ var log=ainaLog();log.push({from:'me',text:sawal,time:Date.now()});
+ localStorage.setItem('ainaAiLog',JSON.stringify(log));ainaRender();
+ document.getElementById('ainaState').innerText='typing...';
+ var dimagh='Tum Aina AI ho, AinaChat ki AI dost, tumhe Nahiz Abbasi ne banaya hai, Made in Pakistan. Har sawal ka jawab do. User ne is tarha type kiya: "'+sawal+'" Jawab bilkul isi zuban, isi script aur isi typing style me do. User short likhe jaisay tm mjy kia, to tum bhi waisay hi short likho. Urdu ka jawab Urdu me, English ka English me. Sawal: '+sawal;
+ fetch('https://text.pollinations.ai/'+encodeURIComponent(dimagh)).then(function(r){return r.text();}).then(function(j){
+  log.push({from:'aina',text:(j||'').trim().slice(0,2000)||'dobara likho',time:Date.now()});
+  localStorage.setItem('ainaAiLog',JSON.stringify(log));
+  document.getElementById('ainaState').innerText='online';ainaRender();
+ }).catch(function(){
+  log.push({from:'aina',text:'net slow hai, dobara bhejo',time:Date.now()});
+  localStorage.setItem('ainaAiLog',JSON.stringify(log));
+  document.getElementById('ainaState').innerText='online';ainaRender();
+ });
+}
+function usersLoad(){
+ try{
+  firebase.database().ref('users').on('value',function(s){
+   var users=s.val()||{},html='',me=localStorage.getItem('ainaMyNumber');
+   Object.keys(users).forEach(function(num){
+    if(num==me)return;
+    var n=users[num].name||num;
+    html+='<div class="row"><div class="dp" style="background:#dfe5e7;color:#54656f">'+n.charAt(0).toUpperCase()+'</div><div class="mid"><div style="font-size:18px">'+n+'</div><div class="sub">'+num+'</div></div></div>';
+   });
+   document.getElementById('userList').innerHTML=html;
+  });
+ }catch(e){}
+}
+usersLoad();
+setTimeout(function(){var s=document.getElementById('splash');if(s.classList.contains('on')){show(localStorage.getItem('ainaMyNumber')&&localStorage.getItem('ainaAgreed')?'home':'login');}},3000);
+</script>
+</body>
+</html>
