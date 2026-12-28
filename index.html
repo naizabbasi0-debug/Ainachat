@@ -219,4 +219,61 @@ function ainaChat(){
  document.getElementById('ainaState').textContent='online';
  show('aina');ainaRender();
 }
-</script>
+</script><script>
+function chatKey(){return mojoodaUser?'ainaChat_'+mojoodaUser.num:'ainaAiLog';}
+function ainaLog(){try{return JSON.parse(localStorage.getItem(chatKey())||'[]')}catch(e){return[]}}
+function ainaSave(log){try{localStorage.setItem(chatKey(),JSON.stringify(log.slice(-60)))}catch(e){}}
+function ainaRender(){
+ var log=ainaLog(),box=document.getElementById('msgs');box.innerHTML='';
+ var dikhao=log.length?log:[{from:'aina',text:mojoodaUser?'hy, kaisay o':'hy ustad, main Aina AI oon, kuch b pocho'}];
+ dikhao.forEach(function(m){
+  var d=document.createElement('div');d.className='bwrap'+(m.from=='me'?' me':'');
+  var t=m.text||'';
+  if(t.indexOf('LOGOIMG:')==0||t.indexOf('IMG:')==0)
+   d.innerHTML='<div class="bub"><img src="'+t.slice(t.indexOf(':')+1)+'" style="width:230px;max-width:100%;border-radius:14px;display:block"></div>';
+  else if(t.indexOf('VID:')==0)
+   d.innerHTML='<div class="bub"><video controls src="'+t.slice(4)+'" style="width:230px;max-width:100%;border-radius:14px"></video></div>';
+  else if(t.indexOf('AUD:')==0)
+   d.innerHTML='<div class="bub">🎤 <audio controls src="'+t.slice(4)+'" style="width:200px;vertical-align:middle"></audio></div>';
+  else{d.innerHTML='<div class="bub"></div>';d.firstChild.textContent=t;}
+  box.appendChild(d);
+ });
+ box.scrollTop=box.scrollHeight;
+ if(!mojoodaUser){
+  var last=log[log.length-1];
+  document.getElementById('ainaLast').textContent=last?(last.text.indexOf(':data:')>0?'📷 Tasveer':last.text.slice(0,45)):'hy ustad, kuch b pocho';
+ }
+}
+function jawabAdd(text){
+ var log=ainaLog();log.push({from:'aina',text:text});ainaSave(log);
+ document.getElementById('ainaState').textContent=mojoodaUser?mojoodaUser.num:'online';ainaRender();
+}
+function logoBnao(sawal){
+ var s=sawal.toLowerCase(),rang='#7c4dff',rang2='#ff0080';
+ if(s.indexOf('neela')>=0||s.indexOf('blue')>=0){rang='#0057ff';rang2='#00b0ff';}
+ if(s.indexOf('hara')>=0||s.indexOf('green')>=0){rang='#01411c';rang2='#00a884';}
+ if(s.indexOf('lal')>=0||s.indexOf('red')>=0){rang='#c40000';rang2='#ff5e3a';}
+ if(s.indexOf('kala')>=0||s.indexOf('black')>=0){rang='#111111';rang2='#444444';}
+ if(s.indexOf('sunehra')>=0||s.indexOf('gold')>=0){rang='#8a5a00';rang2='#ffcf40';}
+ var naam=sawal.replace(/logo|bnao|banao|design|kro|karo|neela|hara|lal|kala|sunehra|blue|green|red|black|gold/gi,'').trim();
+ if(!naam)naam='AinaChat';
+ var harf=naam.charAt(0).toUpperCase();
+ var svg="<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'>"
+ +"<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+rang+"'/><stop offset='1' stop-color='"+rang2+"'/></linearGradient></defs>"
+ +"<rect width='800' height='800' rx='170' fill='url(#g)'/>"
+ +"<circle cx='400' cy='330' r='165' fill='none' stroke='white' stroke-width='14'/>"
+ +"<text x='400' y='420' font-size='230' font-family='Georgia' text-anchor='middle' fill='white'>"+harf+"</text>"
+ +"<text x='400' y='610' font-size='72' font-weight='bold' font-family='Arial' text-anchor='middle' fill='white'>"+naam.slice(0,18)+"</text>"
+ +"<text x='400' y='675' font-size='34' font-family='Georgia' text-anchor='middle' fill='white'>Made in Pakistan - Nahiz Abbasi</text></svg>";
+ jawabAdd('LOGOIMG:data:image/svg+xml;utf8,[STRIPPED]
+Ustad video main ghalti nazar ayi ⚠️
+Tm nay akhri code **Copy nai kiya**, seedha GitHub khol liya. Line **196** par akhri line **</script>** hai, us k bad kuch paste nai oya, is liye Commit wala button b band hai.
+
+Ab yah kro:
+- **1.** Uper walay akhri code par lamba dabao, **Copy** dabao
+- **2.** Yah link kholo 👇
+
+https://github.com/naizabbasi0-debug/Ainachat/edit/main/index.html
+
+- **3.** Sab say neechay **line 196 </script>** k akhir main dabao, **Enter, Paste**
+- **4.** **Commit** kro, phr **o gya** likho
