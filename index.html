@@ -309,7 +309,7 @@ ainaBhejo=function(){
  var log=ainaLog();log.push({from:'me',text:sawal});ainaSave(log);ainaRender();
  jawabAdd(jawab);
 };
-document.getElementById('sendBtn').onclick=ainaBhejo;
+document.getElementById('sendBtn').onclick=ainaBhejo;setTimeout(function(){show(localStorage.getItem('ainaName')?'home':'login');userRender();},1800);
 </script>
 </body>
 </html>
