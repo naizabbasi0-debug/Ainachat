@@ -265,7 +265,27 @@ function logoBnao(sawal){
  +"<text x='400' y='420' font-size='230' font-family='Georgia' text-anchor='middle' fill='white'>"+harf+"</text>"
  +"<text x='400' y='610' font-size='72' font-weight='bold' font-family='Arial' text-anchor='middle' fill='white'>"+naam.slice(0,18)+"</text>"
  +"<text x='400' y='675' font-size='34' font-family='Georgia' text-anchor='middle' fill='white'>Made in Pakistan - Nahiz Abbasi</text></svg>";
- jawabAdd('LOGOIMG:data:image/svg+xml;utf8,[STRIPPED]
+ jawabAdd('LOGOIMG:data:image/svg+xml;utf8,[STRIPPED]}
+function ainaBhejo(){
+ var inp=document.getElementById('msgIn'),sawal=inp.value.trim(),s=sawal.toLowerCase();
+ if(!sawal){voiceShuru();return;}
+ inp.value='';document.getElementById('sendBtn').textContent='🎤';
+ var log=ainaLog();log.push({from:'me',text:sawal});ainaSave(log);ainaRender();
+ if(mojoodaUser)return;
+ if(s.indexOf('pakistan zindabad')>=0){
+  var svg="<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'><rect width='800' height='800' fill='#01411c'/><rect width='200' height='800' fill='white'/><circle cx='500' cy='310' r='150' fill='white'/><circle cx='552' cy='285' r='135' fill='#01411c'/><text x='615' y='278' font-size='95' fill='white'>★</text><text x='400' y='590' font-size='84' font-weight='bold' font-family='Arial' text-anchor='middle' fill='white'>PAKISTAN</text><text x='400' y='682' font-size='84' font-weight='bold' font-family='Arial' text-anchor='middle' fill='white'>ZINDABAD</text></svg>";
+  jawabAdd('LOGOIMG:data:image/svg+xml;utf8,'+encodeURIComponent(svg));return;
+ }
+ if(s.indexOf('logo')>=0){logoBnao(sawal);return;}
+ document.getElementById('ainaState').textContent='typing...';
+ var naam=localStorage.getItem('ainaName')||'ustad';
+ var history=log.slice(-10).filter(function(m){return (m.text||'').indexOf(':data:')<0;}).map(function(m){return {role:m.from=='me'?'user':'assistant',content:m.text};});
+ var system={role:'system',content:'Tum Aina AI ho, larki ho, AinaChat ki AI. Tumhe Nahiz Abbasi ne Pakistan me develop kia. User ka naam '+naam+' hai, use ustad kaho. User Roman Urdu short typing karta hai: hy, kasio, tmhn, mjy, q, btao. Usi andaz me jawab do. Short sawal ka short jawab, bara sawal ho to tafseel. Har sawal ka sahi jawab do. Kabhi English Sure ya As an AI mat kaho. Apne liye leti hoon, kar rahi hoon wali zuban use karo.'};
+ fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[system].concat(history)})})
+ .then(function(r){return r.json();})
+ .then(function(d){var j=d.choices[0].message.content;jawabAdd(j.trim().slice(0,2000));})
+ .catch(function(){jawabAdd('sorry ustad, net slow hai, phr likho');});
+}
 
 
 
