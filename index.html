@@ -314,3 +314,4 @@ document.getElementById('sendBtn').onclick=ainaBhejo;setTimeout(function(){show(
 </body>
 </html>
 <script>setTimeout(function(){show(localStorage.getItem('ainaName')?'home':'login');userRender();},1800);</script>
+<script>var mi=document.getElementById('msgIn'),sb=document.getElementById('sendBtn');mi.addEventListener('input',function(){sb.innerHTML=mi.value.trim()?'➤':'🎤'});</script>
